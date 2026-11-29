@@ -47,9 +47,10 @@
     .map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![A-Za-z0-9])', 'g');
   const linkNames = s => s.replace(ENTRE, m => extLink('wk', ENT[m], m, `title="${ENT[m].startsWith(WIKI) ? 'Wikipedia' : 'Source'}: ${m}"`));
   const money = s => s.replace(MONEY, m => `<span class="money">${m}</span>`);
-  // A block of prose as bullets: one per sentence and per semicolon clause (a sentence ends after a lowercase letter, digit or closing mark, so "U.S. Army" stays whole); `commas` splits a list of names instead.
+  // A block of prose as bullets: one per sentence and per semicolon clause (a sentence ends after a lowercase letter, digit or closing mark, so "U.S. Army" stays whole, but never after a title or other abbreviation, so "Sen. Jon Tester" does too); `commas` splits a list of names instead.
+  const SENTENCE_END = /(?<=[a-z0-9)"'%][.!?])(?<!\b(?:Sens?|Reps?|Gov|Gen|Fr|Dr|Mr|Mrs|Ms|Jr|Sr|St|Inc|incl|vs)\.)\s+/;
   const bulletList = (text, commas, render) => {
-    const parts = commas ? String(text).split(/,\s+(?![^(]*\))/) : String(text).split(/(?<=[a-z0-9)"'%][.!?])\s+/).flatMap(t => t.split(/;\s+/));
+    const parts = commas ? String(text).split(/,\s+(?![^(]*\))/) : String(text).split(SENTENCE_END).flatMap(t => t.split(/;\s+/));
     return `<ul class="blist">${parts.map(p => `<li>${render(p)}</li>`).join('')}</ul>`;
   };
   const fmt = s => money(linkNames(esc(s)));         // body text: links + money
