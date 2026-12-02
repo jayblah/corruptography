@@ -138,7 +138,7 @@ const DATA={
   {"a":"T","b":"Kratsios","label":"worked at several Thiel companies and was his chief of staff; helped lead DOGE staffing; White House science adviser","kind":"plain","type":"gov"},
   {"a":"T","b":"Mercer","label":"fellow major Rockbridge donor","kind":"normal","type":"pol"},
   {"a":"T","b":"Buskirk","label":"cofounded Rockbridge, whose major donors include Thiel; described as his confidant","kind":"normal","type":"pol"},
-  {"a":"T","b":"TrumpJr","label":"Reuters reported he was an instrumental force behind the creation of 1789 Capital, where Trump Jr. is a partner. The fund invested in the Thiel-backed Enhanced Games","kind":"normal","type":"fund"},
+  {"a":"T","b":"TrumpJr","label":"was an instrumental force behind the creation of 1789 Capital, where Trump Jr. is a partner. The fund invested in the Thiel-backed Enhanced Games","kind":"normal","type":"fund"},
   {"a":"T","b":"Boyle","label":"interned at Founders Fund in 2015, the start of her VC career","kind":"normal","type":"co"},
   {"a":"T","b":"Altman","label":"funded Hydrazine; close friend; OpenAI backer","kind":"strong","type":"fund"},
   {"a":"T","b":"Tan","label":"tried to recruit him to Palantir; wrote a $72K check (his Microsoft salary) so he would quit Microsoft","kind":"strong","type":"co"},

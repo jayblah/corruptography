@@ -16,6 +16,8 @@
   --on-accent: light-dark(#ffffff, #0f121a); /* text on an accent background */
   --money-light: #006b24; --money-dark: #39ff7a; /* >= 4.5:1 on every card tint in the matching theme */
   --money: light-dark(var(--money-light), var(--money-dark));
+  --num-light: #8a3b00; --num-dark: #ffc15e; /* other figures (counts, percentages, months): >= 4.5:1 on every card tint */
+  --num: light-dark(var(--num-light), var(--num-dark));
 
   /* the hub card is dark in both themes */
   --hero-bg: linear-gradient(135deg, #1d2433, #2f3a58);
@@ -238,7 +240,7 @@ button.pill:hover { filter: brightness(1.12); }
 .card .r { font-size: .8rem; margin-top: 5px; padding-top: 5px; border-top: 1px dashed color-mix(in srgb, var(--c) 55%, transparent); }
 .card.anti { border: 3px dashed var(--gold); padding: 8px 10px 7px; }
 .card.sel { outline: 4px solid var(--accent); outline-offset: 2px; }
-.card.hero { text-align: center; grid-column: 1 / -1; background: var(--hero-bg); color: var(--hero-white); border-color: #000; border-radius: 16px; margin-bottom: 8px; --money: var(--money-dark); } /* dark in both themes, so money uses the bright green even in light mode */
+.card.hero { text-align: center; grid-column: 1 / -1; background: var(--hero-bg); color: var(--hero-white); border-color: #000; border-radius: 16px; margin-bottom: 8px; --money: var(--money-dark); --num: var(--num-dark); } /* dark in both themes, so money uses the bright green even in light mode */
 .card.hero:hover { transform: none; }
 .card.hero .n { color: var(--hero-white); font-size: 1.75rem; text-align: center; }
 .card.hero .s, .card.hero .r { color: var(--hero-ink); }
@@ -362,6 +364,7 @@ dialog h2 { margin: 0 0 8px; font-size: 1.15rem; }
 
 /* text helpers */
 .money { color: var(--money); font-weight: 800; letter-spacing: .01em; }
+.fig { color: var(--num); font-weight: 700; }
 :root[data-theme=dark] .money { text-shadow: 0 0 8px rgba(57,255,122,.35); }
 .wk { color: inherit; text-decoration: underline dotted; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: var(--accent); }
 .wk:hover { color: var(--accent); text-decoration-style: solid; }
@@ -389,7 +392,7 @@ marker.line path, marker.hollow path { fill: none; stroke: var(--c); stroke-widt
   .card .n { color: #000; }
   .herobg { display: none; }
   .card.hero { padding-left: 11px; min-height: 0; }
-  .card.hero { margin-bottom: 12px; background: #fff; color: #000; border: 2px solid #000; --money: var(--money-light); }
+  .card.hero { margin-bottom: 12px; background: #fff; color: #000; border: 2px solid #000; --money: var(--money-light); --num: var(--num-light); }
   .card.hero .n, .reach .rh, .totals .rh { color: #000; }
   .card.hero .s, .card.hero .r, .reach, .totals, .beliefs { color: #222; }
   .pill, .sw, .glabel { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
