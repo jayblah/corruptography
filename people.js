@@ -1,6 +1,9 @@
 // The people the site has a map for, in the order the picker lists them. Each entry is one page with its own data file.
-// id: short name used in the address; name: shown in the picker; hub: the card id of that person in their data file; pic: img/<hub>.webp exists (else initials); href: the page.
+// Read by the page (the person picker) and by the Node tools (data-loader.js builds PAGES from it), so a new person is added here once.
+// id: short name used in the address; name: shown in the picker; hub: the card id of that person in their data file; pic: img/<hub>.webp exists (else initials);
+// href: the page (the home page is './'); data: the data file that page loads.
 const DIRECTORY = [
- { id: 'trump', name: 'Donald Trump', hub: 'Trump', pic: true, href: './' },
- { id: 'thiel', name: 'Peter Thiel', hub: 'T', pic: true, href: './thiel.html' },
+ { id: 'trump', name: 'Donald Trump', hub: 'Trump', pic: true, href: './', data: 'data-trump.js' },
+ { id: 'thiel', name: 'Peter Thiel', hub: 'T', pic: true, href: './thiel.html', data: 'data.js' },
 ];
+if (typeof module !== 'undefined') module.exports = DIRECTORY;

@@ -3,7 +3,7 @@
 // Exits with a non-zero status (and lists the problems) if anything is wrong. Needs no packages.
 const fs = require('fs');
 const crypto = require('crypto');
-const { loadData, isWikipedia, PAGES } = require('./data-loader');
+const { loadData, isWikipedia, PAGES, TEXT_FIELDS } = require('./data-loader');
 const { render, inject, pageFor } = require('./build-static');
 
 const appSource = fs.readFileSync('app.js', 'utf8');
@@ -56,7 +56,7 @@ for (const [id, n] of Object.entries(N)) {
     if (!['ok', 'blocked'].includes(s.s)) bad(`${at}: source state must be ok or blocked`);
   }
   if (n.party && !['gop', 'dem', 'both'].includes(n.party)) bad(`${at}: party must be "gop", "dem" or "both"`);
-  for (const f of ['cos', 'fund', 'views', 'faith', 'crypto', 'foreign', 'pardon', 'dropped', 'settle']) if (n[f] === '') bad(`${at}: empty ${f} (leave empty fields out)`);
+  for (const [f] of TEXT_FIELDS) if (n[f] === '') bad(`${at}: empty ${f} (leave empty fields out)`);
 }
 
 // portraits: every credited person has both image files and a full credit
