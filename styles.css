@@ -242,6 +242,9 @@ button.pill:hover { filter: brightness(1.12); }
 .card.sel { outline: 4px solid var(--accent); outline-offset: 2px; }
 .card.hero { text-align: center; grid-column: 1 / -1; background: var(--hero-bg); color: var(--hero-white); border-color: #000; border-radius: 16px; margin-bottom: 8px; --money: var(--money-dark); --num: var(--num-dark); } /* dark in both themes, so money uses the bright green even in light mode */
 .card.hero:hover { transform: none; }
+/* wide screens: the text sits in the vertical middle of the card, and from 1200px up it is centred on the whole card, portrait included (the right padding mirrors the portrait) */
+@media (min-width: 901px) { .card.hero { display: flex; flex-direction: column; justify-content: center; } .card.hero .reach { padding-bottom: 0; } }
+@media (min-width: 1200px) { .card.hero { padding-right: calc(var(--herow) + 11px); } }
 .card.hero .n { color: var(--hero-white); font-size: 1.75rem; text-align: center; }
 .card.hero .s, .card.hero .r { color: var(--hero-ink); }
 .beliefs { list-style: none; margin: 14px auto 0; padding: 0; max-width: 64rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; text-align: left; font-size: .9rem; color: var(--hero-ink); }
