@@ -6,7 +6,7 @@ Live site: https://jayblah.github.io/corruptography/
 
 ## Status
 
-This is a work in progress. It began as a map of Peter Thiel's network as described in *The Nerd Reich* by Gil Duran, and the current map is still that network. It is no longer limited to the book: cards, figures and connections are added from public records (FEC filings, USAspending) and press reporting, and other maps may follow.
+This is a work in progress. It began as a map of Peter Thiel's network as described in *The Nerd Reich* by Gil Duran, and that map is now at `thiel.html`. The home page shows the Donald Trump map (`data-trump.js`). Neither map is limited to the book: cards, figures and connections are added from public records (FEC filings, USAspending) and press reporting, and other maps may follow.
 
 Expect change. Cards are added, merged and removed, badges and groups are renamed, and figures are corrected as better sources turn up. Each card lists its sources, and every dollar figure should cite one. The version badge in the footer opens a dated log of the content that changed. Report an error from the link on any card.
 

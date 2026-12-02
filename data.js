@@ -9,6 +9,7 @@ const DATA={
  repo:"https://github.com/jayblah/corruptography", // where corrections are reported (the footer link and each card's correction link)
  hubShort:"Thiel", // the hub as named in running text ("Link to Thiel", "Without Thiel")
  hub:"T", // id of the central card (Peter Thiel); app.js, build-static.js and the digest read it from here
+ description:"Sourced maps of the money, power and relationships around powerful people ruining American democracy. Now showing Peter Thiel's network, as described in The Nerd Reich by Gil Duran. Filter by badge, trace connections and find how any two are linked.",
  ingest:{ // whom the weekly digest looks up (ingest/ingest.js)
   contracts:{label:"Palantir",search:"PALANTIR",parent:"1ea8a9a4-3726-3491-9040-66950bb67606-P"},
   donors:[{name:"Thiel, Peter",match:"^THIEL, PETER$",employer:"FOUNDERS|THIEL|VALAR|MITHRIL|INVEST|SELF"}]
@@ -137,7 +138,7 @@ const DATA={
   {"a":"T","b":"Kratsios","label":"worked at several Thiel companies and was his chief of staff; helped lead DOGE staffing; White House science adviser","kind":"plain","type":"gov"},
   {"a":"T","b":"Mercer","label":"fellow major Rockbridge donor","kind":"normal","type":"pol"},
   {"a":"T","b":"Buskirk","label":"cofounded Rockbridge, whose major donors include Thiel; described as his confidant","kind":"normal","type":"pol"},
-  {"a":"T","b":"TrumpJr","label":"Reuters reported he was an instrumental force behind the creation of 1789 Capital, where Trump Jr. is a partner. The fund invested in the Thiel-backed Enhanced Games","kind":"normal","type":"fund"},
+  {"a":"T","b":"TrumpJr","label":"was an instrumental force behind the creation of 1789 Capital, where Trump Jr. is a partner. The fund invested in the Thiel-backed Enhanced Games","kind":"normal","type":"fund"},
   {"a":"T","b":"Boyle","label":"interned at Founders Fund in 2015, the start of her VC career","kind":"normal","type":"co"},
   {"a":"T","b":"Altman","label":"funded Hydrazine; close friend; OpenAI backer","kind":"strong","type":"fund"},
   {"a":"T","b":"Tan","label":"tried to recruit him to Palantir; wrote a $72K check (his Microsoft salary) so he would quit Microsoft","kind":"strong","type":"co"},
