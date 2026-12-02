@@ -19,7 +19,7 @@ function render(data) {
   const rel = id => { const e = consOf(id).find(x => other(x, id) === HUB); return e ? e.label : ''; };
 
   const facts = n => [
-    ['Companies', n.cos], ['Money', n.fund], ['Crypto', n.crypto], ['Foreign money', n.foreign], ['Pardon', n.pardon], ['Settlement', n.settle], ['Party', n.partyNote], ['Views', n.views],
+    ['Companies', n.cos], ['Money', n.fund], ['Crypto', n.crypto], ['Foreign money', n.foreign], ['Pardon', n.pardon], ['Case dropped', n.dropped], ['Settlement', n.settle], ['Party', n.partyNote], ['Views', n.views],
     ['Christian nationalism', n.faith], ['Core beliefs', n.beliefs && n.beliefs.join(' ')], ['Power', n.gov && n.gov.text],
   ].filter(([, v]) => v).map(([k, v]) => `<br>${k}: ${esc(v)}`).join('');
 
