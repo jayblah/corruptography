@@ -72,6 +72,7 @@
     dem: '<path d="M8.5 9.5 11 3M12.5 8 15 3.5"/><path d="M8.5 9.5C6 10 3.5 12.5 3 16c-.2 1.5.8 2.5 2 2.5h3L12 15.5V22M12.5 8c3 .5 5.5 3 5.5 6.5V22"/><circle cx="10.5" cy="12" r=".7"/>', // a donkey
     politics: '<path d="M5 21V4M5 5h12l-2.5 4 2.5 4H5"/>', // a flag
     filter: '<path d="M3 5h18l-7 8.5V20l-4-2v-4.5z"/>', // a funnel
+    dropped: '<path d="M3 6h7l2 2h9v11H3z"/><path d="M9.5 11.5l5 4M14.5 11.5l-5 4"/>', // a closed case file
     pardon: '<path d="M6 3h9l3 3v15H6z"/><path d="M15 3v3h3M9 14l2 2 4-4"/>', // a signed document
     settle: '<path d="M12 4v16M7 20h10M5 8h14M5 8l-2.5 6a2.8 2.8 0 0 0 5 0zM19 8l-2.5 6a2.8 2.8 0 0 0 5 0z"/>', // scales
     abroad: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.5 3.2 3.5 14.8 0 18M12 3c-3.5 3.2-3.5 14.8 0 18"/>',
@@ -133,6 +134,8 @@
       head: 'Pardon', chip: 'Pardons' }),
     facet({ key: 'foreign', color: 'purple', icon: 'abroad', label: 'Foreign money', desc: 'Money from a foreign government or its funds',
       head: 'Foreign money', chip: 'Foreign money' }),
+    facet({ key: 'dropped', color: 'slate', icon: 'dropped', label: 'Case dropped', desc: 'Prosecution dropped or investigation closed',
+      head: 'Case dropped', chip: 'Cases dropped' }),
     facet({ key: 'settle', color: 'pink', icon: 'settle', label: 'Settlement', desc: 'Paid Trump or his library fund to settle a suit',
       head: 'Settlement', chip: 'Settlements' }),
   ];
@@ -149,7 +152,7 @@
     { fixed: true, keys: ['fund'] },
     { fixed: true, id: 'power', name: 'Power', color: 'navy', icon: 'official', keys: GOV.map(g => `gov:${g.key}`) },
     { fixed: true, id: 'politics', name: 'Politics', color: 'slate', icon: 'politics', keys: ['gop', 'dem'] },
-    { keys: ['anti'] }, { keys: ['faith'] }, { keys: ['crypto'] }, { keys: ['pardon'] }, { keys: ['foreign'] }, { keys: ['settle'] },
+    { keys: ['anti'] }, { keys: ['faith'] }, { keys: ['crypto'] }, { keys: ['pardon'] }, { keys: ['dropped'] }, { keys: ['foreign'] }, { keys: ['settle'] },
   ];
 
   const facetHtml = {

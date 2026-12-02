@@ -50,7 +50,7 @@ for (const [id, n] of Object.entries(N)) {
     if (!['ok', 'blocked'].includes(s.s)) bad(`${at}: source state must be ok or blocked`);
   }
   if (n.party && !['gop', 'dem', 'both'].includes(n.party)) bad(`${at}: party must be "gop", "dem" or "both"`);
-  for (const f of ['cos', 'fund', 'views', 'faith', 'crypto', 'foreign', 'pardon', 'settle']) if (n[f] === '') bad(`${at}: empty ${f} (leave empty fields out)`);
+  for (const f of ['cos', 'fund', 'views', 'faith', 'crypto', 'foreign', 'pardon', 'dropped', 'settle']) if (n[f] === '') bad(`${at}: empty ${f} (leave empty fields out)`);
 }
 
 // portraits: every credited person has both image files and a full credit
