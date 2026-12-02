@@ -1,8 +1,8 @@
 // Reads a map's data file for the Node tools (check.js, check-links.js, build-static.js). The page itself loads its data file with a <script> tag.
 // PAGES: one entry per person's map: the page, its data file and the picker id (people.js lists the same people for the browser).
 const PAGES = [
-  { html: 'index.html', data: 'data.js' },
-  { html: 'trump.html', data: 'data-trump.js' },
+  { html: 'index.html', data: 'data-trump.js' },
+  { html: 'thiel.html', data: 'data.js' },
 ];
 const fs = require('fs');
 const vm = require('vm');
