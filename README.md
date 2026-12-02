@@ -21,12 +21,13 @@ Expect change. Cards are added, merged and removed, badges and groups are rename
 
 ## Files
 
-- `index.html`: the interactive page. Open it in a browser; no build or internet needed. It loads the three files below from the same folder, so keep them together.
-- `data.js`: all map content (people, connections, sources, Wikipedia names, summary facts). Edit content here.
+- `index.html`: the interactive page, showing the Trump map. It is the master shell. `thiel.html` is generated from it by `build-static.js` (same shell, the Thiel data file, its own description and text copy). Open either in a browser; no build or internet needed. They load the files below from the same folder, so keep them together.
+- `people.js`: the one list of people with a map (name, hub card, portrait, page, data file). The person picker reads it in the browser and `data-loader.js` reads it in Node, so adding a person starts here.
+- `data-trump.js` and `data.js`: the map content for Trump and Thiel (cards, connections, sources, Wikipedia names, summary facts). Edit content here.
 - `app.js`: behaviour. Each kind of badge, detail block and filter chip is one entry in `FACETS`; kinds of government reach are in `GOV`.
 - `styles.css`: look and feel. Light/dark colours are defined once each with `light-dark()`; category text colours are checked for WCAG 2.1 AA contrast.
-- `bump-version.js`: `node bump-version.js 1.17` updates the version shown in the header and in the `?v=` cache-busting suffix on the three files above (do this on every release so browsers never mix new and cached old files).
-- `data-loader.js`: how the Node tools (`check.js`, `check-links.js`, `build-static.js`) read `data.js`.
+- `bump-version.js`: `node bump-version.js 1.17` updates the version shown in the header and in the `?v=` cache-busting suffix on the stylesheet and every script (do this on every release so browsers never mix new and cached old files).
+- `data-loader.js`: how the Node tools (`check.js`, `check-links.js`, `build-static.js`) read the data files.
 - `img/`: portraits of the people on the map (Wikimedia Commons, freely licensed; credits live in `data.js` under `portraits`). People without a free photo show initials.
 - `build-static.js`: `node build-static.js` writes a plain-text copy of the whole map into `index.html` (inside `<noscript>`) for search engines, social-media crawlers and visitors with JavaScript off. Rerun it after changing `data.js`; `node check.js` fails if the copy is stale.
 - `social.png`: the preview image shown when the site is shared.
