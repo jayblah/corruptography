@@ -5,6 +5,7 @@
 const DATA={
  repo:"https://github.com/jayblah/corruptography",
  hubShort:"Trump",
+ reachLabel:"Government ties on this map", // the heading of the counts under his name (the default, "Reach into government", suits someone outside government)
  hub:"Trump",
  ingest:{ // whom the weekly digest looks up (ingest/ingest.js)
   donors:[{name:"Musk, Elon"},{name:"Adelson, Miriam"},{name:"Milton, Trevor"},{name:"Sacks, David"},{name:"Lutnick, Howard"}],
