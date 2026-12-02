@@ -72,6 +72,8 @@
     dem: '<path d="M8.5 9.5 11 3M12.5 8 15 3.5"/><path d="M8.5 9.5C6 10 3.5 12.5 3 16c-.2 1.5.8 2.5 2 2.5h3L12 15.5V22M12.5 8c3 .5 5.5 3 5.5 6.5V22"/><circle cx="10.5" cy="12" r=".7"/>', // a donkey
     politics: '<path d="M5 21V4M5 5h12l-2.5 4 2.5 4H5"/>', // a flag
     filter: '<path d="M3 5h18l-7 8.5V20l-4-2v-4.5z"/>', // a funnel
+    pardon: '<path d="M6 3h9l3 3v15H6z"/><path d="M15 3v3h3M9 14l2 2 4-4"/>', // a signed document
+    settle: '<path d="M12 4v16M7 20h10M5 8h14M5 8l-2.5 6a2.8 2.8 0 0 0 5 0zM19 8l-2.5 6a2.8 2.8 0 0 0 5 0z"/>', // scales
     abroad: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.5 3.2 3.5 14.8 0 18M12 3c-3.5 3.2-3.5 14.8 0 18"/>',
   };
   const icon = name => `<svg class="ic${name === 'gop' || name === 'dem' ? ' party' : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
@@ -127,6 +129,12 @@
       head: 'Companies / Projects', commas: true }),
     facet({ key: 'crypto', color: 'sky', icon: 'crypto', label: 'Crypto', desc: 'Crypto tie',
       head: 'Crypto', chip: 'Crypto' }),
+    facet({ key: 'pardon', color: 'orange', icon: 'pardon', label: 'Pardon', desc: 'Pardon or commutation',
+      head: 'Pardon', chip: 'Pardons' }),
+    facet({ key: 'foreign', color: 'purple', icon: 'abroad', label: 'Foreign money', desc: 'Money from a foreign government or its funds',
+      head: 'Foreign money', chip: 'Foreign money' }),
+    facet({ key: 'settle', color: 'pink', icon: 'settle', label: 'Settlement', desc: 'Paid Trump or his library fund to settle a suit',
+      head: 'Settlement', chip: 'Settlements' }),
   ];
 
   // Filters: one per facet (the anti-democracy one has its own id) and one per kind of government reach.
@@ -141,7 +149,7 @@
     { fixed: true, keys: ['fund'] },
     { fixed: true, id: 'power', name: 'Power', color: 'navy', icon: 'official', keys: GOV.map(g => `gov:${g.key}`) },
     { fixed: true, id: 'politics', name: 'Politics', color: 'slate', icon: 'politics', keys: ['gop', 'dem'] },
-    { keys: ['anti'] }, { keys: ['faith'] }, { keys: ['crypto'] },
+    { keys: ['anti'] }, { keys: ['faith'] }, { keys: ['crypto'] }, { keys: ['pardon'] }, { keys: ['foreign'] }, { keys: ['settle'] },
   ];
 
   const facetHtml = {
@@ -183,7 +191,7 @@
     const lg = (mark, desc) => `<span class="lg">${mark}${desc}</span>`;
     $('#legend').innerHTML =
       row('Marks', [
-        lg('<i class="sw anti"></i>', 'Gold dashed border: anti-democracy views'),
+        ...(Object.values(N).some(n => n.anti) ? [lg('<i class="sw anti"></i>', 'Gold dashed border: anti-democracy views')] : []),
         lg('<span class="wk">underlined</span>', 'Link for a name in the text'),
       ]) +
       row('Lines', [
@@ -196,7 +204,7 @@
   // the person picker: the current person's portrait and name, and a menu of everyone with a map (each is a page of its own)
   const picker = () => {
     const who = typeof DIRECTORY === 'undefined' ? [] : DIRECTORY, me = who.find(p => p.hub === HUB) || { name: N[HUB].name };
-    const item = p => `<a class="opt" href="${esc(p.href)}"${p === me ? ' aria-current="page"' : ''}>${avatar(p.hub, '', 24, 'loading="lazy"')}<span>${esc(p.name)}</span></a>`;
+    const item = p => `<a class="opt" href="${esc(p.href)}"${p === me ? ' aria-current="page"' : ''}>${p.pic ? `<img class="pic" src="img/${esc(p.hub)}.webp" alt="" width="24" height="24" loading="lazy">` : `<span class="pic mono" aria-hidden="true">${esc(initials(p.name))}</span>`}<span>${esc(p.name)}</span></a>`;
     return `<div class="dd who"><button type="button" class="btn chip parent who-btn" data-dd="who" aria-expanded="false" aria-controls="dd-who" title="Choose whose network to show"><span>${esc(me.name)}</span></button>`
       + `<div class="ddmenu" id="dd-who" role="group" aria-label="Person" hidden>${who.map(item).join('')}</div></div>`;
   };

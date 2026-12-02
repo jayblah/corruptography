@@ -8,7 +8,7 @@ const { chromium } = require('playwright-core');
 const axe = require('axe-core');
 const path = require('path');
 
-const page = 'file://' + path.resolve(__dirname, '..', 'index.html').replace(/\\/g, '/');
+const pageUrl = file => 'file://' + path.resolve(__dirname, '..', file).replace(/\\/g, '/');
 
 const STATES = [
   ['home', async () => {}],
@@ -17,16 +17,26 @@ const STATES = [
   ['a dropdown open with a choice made', async p => { await p.click('[data-dd=power]'); await p.click('input[data-f="gov:official"]'); }],
   ['help panel open', async p => { await p.click('#helpBtn'); }],
 ];
+// Every person's page and the states worth scanning on it.
+const PAGES = [
+  { file: 'index.html', states: STATES },
+  { file: 'trump.html', states: [
+    ['home', async () => {}],
+    ['card pinned', async p => { await p.click('.card[data-id=Tahnoon] .n'); }],
+    ['filtered by a chip', async p => { await p.click('.chip[data-f=pardon]'); }],
+    ['the person menu open', async p => { await p.click('[data-dd=who]'); }],
+  ] },
+];
 
 // Opens the page in the given scheme and reaches the given state; returns the page and any errors it logged.
-async function visit(browser, scheme, setup, extra = {}) {
+async function visit(browser, file, scheme, setup, extra = {}) {
   const context = await browser.newContext({ viewport: { width: 1400, height: 900 }, colorScheme: scheme, ...extra });
   const p = await context.newPage();
   const errors = [];
   p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   p.on('pageerror', e => errors.push(String(e)));
   await p.addInitScript(() => document.addEventListener('securitypolicyviolation', e => console.error(`CSP violation: ${e.violatedDirective} ${e.blockedURI}`)));
-  await p.goto(page);
+  await p.goto(pageUrl(file));
   await p.waitForSelector('.card');
   await setup(p);
   await p.waitForTimeout(250);
@@ -36,11 +46,11 @@ async function visit(browser, scheme, setup, extra = {}) {
 (async () => {
   const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
   let failures = 0;
-  for (const scheme of ['light', 'dark']) {
-    for (const [name, setup] of STATES) {
-      const label = `${scheme} / ${name}`;
+  for (const { file, states } of PAGES) for (const scheme of ['light', 'dark']) {
+    for (const [name, setup] of states) {
+      const label = `${file} / ${scheme} / ${name}`;
 
-      const served = await visit(browser, scheme, setup);
+      const served = await visit(browser, file, scheme, setup);
       if (served.errors.length) {
         failures += served.errors.length;
         console.error(`FAIL ${label}: page errors`);
@@ -48,7 +58,7 @@ async function visit(browser, scheme, setup, extra = {}) {
       }
       await served.context.close();
 
-      const scan = await visit(browser, scheme, setup, { bypassCSP: true });
+      const scan = await visit(browser, file, scheme, setup, { bypassCSP: true });
       await scan.p.evaluate(axe.source);
       const result = await scan.p.evaluate(() => axe.run(document, { resultTypes: ['violations'] }));
       if (result.violations.length) {

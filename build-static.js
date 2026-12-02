@@ -1,9 +1,10 @@
 // Usage: node build-static.js
-// Writes a plain-HTML copy of everything on the map (people, what the book says about them, their connections) into index.html,
+// Writes a plain-HTML copy of everything on each map (people, what the sources say about them, their connections) into the page,
 // inside <noscript>. Search engines and social-media crawlers that do not run scripts read it, and so do visitors with JavaScript off.
-// It is generated from data.js, so rerun this after changing data.js; `node check.js` fails if the copy is out of date.
+// index.html is the master page (Peter Thiel). Every other person's page is generated from it: same shell, their own data file, description and text copy.
+// Rerun this after changing a data file or index.html; `node check.js` fails if a page is out of date.
 const fs = require('fs');
-const { loadData } = require('./data-loader');
+const { loadData, PAGES } = require('./data-loader');
 
 const START = '<!-- static-content:start -->';
 const END = '<!-- static-content:end -->';
@@ -18,7 +19,7 @@ function render(data) {
   const rel = id => { const e = consOf(id).find(x => other(x, id) === HUB); return e ? e.label : ''; };
 
   const facts = n => [
-    ['Companies', n.cos], ['Money', n.fund], ['Crypto', n.crypto], ['Party', n.partyNote], ['Views', n.views],
+    ['Companies', n.cos], ['Money', n.fund], ['Crypto', n.crypto], ['Foreign money', n.foreign], ['Pardon', n.pardon], ['Settlement', n.settle], ['Party', n.partyNote], ['Views', n.views],
     ['Christian nationalism', n.faith], ['Core beliefs', n.beliefs && n.beliefs.join(' ')], ['Power', n.gov && n.gov.text],
   ].filter(([, v]) => v).map(([k, v]) => `<br>${k}: ${esc(v)}`).join('');
 
@@ -52,13 +53,32 @@ function inject(html, block) {
   return html.slice(0, a + START.length) + '\n' + block + '\n' + html.slice(b);
 }
 
-module.exports = { render, inject };
+// The page for one person: the master page with this person's data file, address, description and text copy.
+function pageFor(master, page, data) {
+  if (page.html === PAGES[0].html) return inject(master, render(data));
+  const setContent = (html, tag, value) => { // sets the content="" of the <meta> that starts with tag
+    const at = html.indexOf(tag);
+    if (at < 0) throw new Error('index.html has no ' + tag);
+    const from = at + tag.length, to = html.indexOf('"', from);
+    return html.slice(0, from) + value.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + html.slice(to);
+  };
+  const siteUrl = master.match(/<meta property="og:url" content="([^"]*)"/)[1];
+  let html = master.split(PAGES[0].data + '?v=').join(page.data + '?v=');
+  html = setContent(html, '<meta name="description" content="', data.description);
+  html = setContent(html, '<meta property="og:description" content="', data.description);
+  html = setContent(html, '<meta property="og:url" content="', siteUrl + page.html);
+  return inject(html, render(data));
+}
+
+module.exports = { render, inject, pageFor };
 
 if (require.main === module) {
-  const file = 'index.html';
-  const raw = fs.readFileSync(file, 'utf8');
+  const raw = fs.readFileSync(PAGES[0].html, 'utf8');
   const crlf = raw.includes('\r\n');
-  const html = inject(raw.replace(/\r\n/g, '\n'), render(loadData()));
-  fs.writeFileSync(file, crlf ? html.replace(/\n/g, '\r\n') : html);
-  console.log(`wrote the text version of the map into ${file} (${html.length} characters)`);
+  const master = inject(raw.replace(/\r\n/g, '\n'), render(loadData(PAGES[0].data))); // the master first, so the others copy its fresh shell
+  for (const page of PAGES) {
+    const html = pageFor(master, page, loadData(page.data));
+    fs.writeFileSync(page.html, crlf ? html.replace(/\n/g, '\r\n') : html);
+    console.log(`wrote ${page.html} (${html.length} characters)`);
+  }
 }
