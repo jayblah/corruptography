@@ -1,28 +1,32 @@
 // Usage: node check.js
-// Validates data.js: every connection points at a real card, no duplicates, nothing orphaned, and the fields have the shapes app.js expects.
+// Validates every map's data file and page: every connection points at a real card, no duplicates, nothing orphaned, and the fields have the shapes app.js expects.
 // Exits with a non-zero status (and lists the problems) if anything is wrong. Needs no packages.
 const fs = require('fs');
 const crypto = require('crypto');
-const { loadData, isWikipedia } = require('./data-loader');
-
-const DATA = loadData();
-const { nodes: N, edges: E, cats: CAT, sections: SECTIONS, ent: ENT, govKinds, hub: HUB } = DATA;
+const { loadData, isWikipedia, PAGES } = require('./data-loader');
+const { render, inject, pageFor } = require('./build-static');
 
 const appSource = fs.readFileSync('app.js', 'utf8');
+const readPage = file => fs.readFileSync(file, 'utf8').split('\r\n').join('\n');
+const problems = [];
+
+// Checks one person's data file and the page generated for it.
+function checkPage(page) {
+const bad = msg => problems.push(`${page.data}: ${msg}`);
+const DATA = loadData(page.data);
+const { nodes: N, edges: E, cats: CAT, sections: SECTIONS, ent: ENT, govKinds, hub: HUB } = DATA;
+
 const GOV_KEYS = new Set((govKinds || []).map(g => g.key));
 const KINDS = new Set(['strong', 'normal', 'weak', 'plain']);
 const EDGE_TYPES = new Set((DATA.edgeTypes || []).map(t => t[0]));
 
-const problems = [];
-const bad = msg => problems.push(msg);
-
-if (!GOV_KEYS.size) bad('data.js has no govKinds');
+if (!GOV_KEYS.size) bad('no govKinds');
 if (!N[HUB]) bad(`hub "${HUB}" is not a card`);
-if (!/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/.test(DATA.repo || '')) bad('data.js needs repo: the https://github.com/<owner>/<name> address of the repository');
+if (!/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/.test(DATA.repo || '')) bad('needs repo: the https://github.com/<owner>/<name> address of the repository');
 
 // the data-updates log: dated, newest first, each with at least one line
 const UPD = DATA.updates || [];
-if (!UPD.length) bad('data.js has no updates log');
+if (!UPD.length) bad('no updates log');
 UPD.forEach((u, i) => { if (!/^\d{4}-\d\d-\d\d$/.test(u.date) || !u.items || !u.items.length) bad(`updates[${i}] needs a date (YYYY-MM-DD) and items`); if (i && u.date >= UPD[i - 1].date) bad(`updates[${i}] is not older than the one before it`); });
 
 // categories and sections
@@ -46,7 +50,7 @@ for (const [id, n] of Object.entries(N)) {
     if (!['ok', 'blocked'].includes(s.s)) bad(`${at}: source state must be ok or blocked`);
   }
   if (n.party && !['gop', 'dem', 'both'].includes(n.party)) bad(`${at}: party must be "gop", "dem" or "both"`);
-  for (const f of ['cos', 'fund', 'views', 'faith', 'crypto']) if (n[f] === '') bad(`${at}: empty ${f} (leave empty fields out)`);
+  for (const f of ['cos', 'fund', 'views', 'faith', 'crypto', 'foreign', 'pardon', 'settle']) if (n[f] === '') bad(`${at}: empty ${f} (leave empty fields out)`);
 }
 
 // portraits: every credited person has both image files and a full credit
@@ -76,19 +80,19 @@ E.forEach((e, i) => {
 for (const id of Object.keys(N)) if (!degree[id]) bad(`card ${id}: has no connections`);
 
 // the page's Content Security Policy: every inline script must be allowed by its hash, and inline style attributes are forbidden
-const html = fs.readFileSync('index.html', 'utf8').split('\r\n').join('\n');
+const html = readPage(page.html);
 const csp = (html.match(/http-equiv="Content-Security-Policy" content="([^"]*)"/) || [])[1];
-if (!csp) bad('index.html has no Content-Security-Policy meta tag');
+if (!csp) bad(`${page.html} has no Content-Security-Policy meta tag`);
 else {
   const allowed = [...csp.matchAll(/'sha256-([^']+)'/g)].map(m => m[1]);
   for (const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
     const hash = crypto.createHash('sha256').update(m[1]).digest('base64');
-    if (!allowed.includes(hash)) bad(`an inline script in index.html has hash sha256-${hash}, which the Content-Security-Policy does not allow (update the meta tag)`);
+    if (!allowed.includes(hash)) bad(`an inline script in ${page.html} has hash sha256-${hash}, which the Content-Security-Policy does not allow (update the meta tag)`);
   }
 }
-// the plain-text copy of the map (for crawlers and visitors without scripts) must match data.js
-const { render, inject } = require('./build-static');
-if (inject(html, render(DATA)) !== html) bad('the text copy of the map in index.html is out of date: run node build-static.js');
+// the plain-text copy of the map (for crawlers and visitors without scripts) must match its data file
+const master = inject(readPage(PAGES[0].html), render(loadData(PAGES[0].data)));
+if (pageFor(master, page, DATA) !== html) bad(`${page.html} is out of date (text copy, data file or description): run node build-static.js`);
 if (/\sstyle="/.test(html) || /style="/.test(appSource)) bad('inline style attributes are blocked by the Content-Security-Policy; set the property from script instead');
 
 // text links: each must be a Wikipedia address or a source the map already cites (an essay, an article), and must actually be used somewhere in the text
@@ -102,8 +106,11 @@ for (const [name, url] of Object.entries(ENT || {})) {
   if (!new RegExp('(?<![A-Za-z0-9])' + escapeRe(name) + '(?![A-Za-z0-9])').test(corpus)) bad(`ent "${name}": not mentioned anywhere in the text, so it can never link (remove it)`);
 }
 
+if (!problems.some(p => p.startsWith(page.data))) console.log(`${page.data} ok: ${Object.keys(N).length} cards, ${E.length} connections`);
+}
+
+PAGES.forEach(checkPage);
 if (problems.length) {
-  console.error(`${problems.length} problem${problems.length === 1 ? '' : 's'} in data.js:\n- ` + problems.join('\n- '));
+  console.error(`${problems.length} problem${problems.length === 1 ? '' : 's'}:\n- ` + problems.join('\n- '));
   process.exit(1);
 }
-console.log(`data.js ok: ${Object.keys(N).length} cards, ${E.length} connections`);
