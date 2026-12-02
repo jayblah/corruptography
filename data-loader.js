@@ -1,9 +1,6 @@
 // Reads a map's data file for the Node tools (check.js, check-links.js, build-static.js). The page itself loads its data file with a <script> tag.
-// PAGES: one entry per person's map: the page, its data file and the picker id (people.js lists the same people for the browser).
-const PAGES = [
-  { html: 'index.html', data: 'data-trump.js' },
-  { html: 'thiel.html', data: 'data.js' },
-];
+// PAGES: one entry per person's map (the page and its data file), taken from people.js, which the browser reads too.
+const PAGES = require('./people').map(p => ({ html: p.href === './' ? 'index.html' : p.href.slice(2), data: p.data }));
 const fs = require('fs');
 const vm = require('vm');
 
@@ -17,4 +14,7 @@ function loadData(file = 'data.js') {
 const WIKI_PREFIX = 'https://en.wikipedia.org/wiki/';
 const isWikipedia = u => typeof u === 'string' && u.startsWith(WIKI_PREFIX);
 
-module.exports = { loadData, isWikipedia, PAGES };
+// The plain-text fields a card may carry, in the order the text copy lists them: [field, label]. Used by build-static.js (the text copy) and check.js (no empty fields).
+const TEXT_FIELDS = [['cos', 'Companies'], ['fund', 'Money'], ['crypto', 'Crypto'], ['foreign', 'Foreign money'], ['pardon', 'Pardon'], ['dropped', 'Case dropped'], ['settle', 'Settlement'], ['partyNote', 'Party'], ['views', 'Views'], ['faith', 'Christian nationalism']];
+
+module.exports = { loadData, isWikipedia, PAGES, TEXT_FIELDS };

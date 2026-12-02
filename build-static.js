@@ -4,7 +4,7 @@
 // index.html is the master page (Donald Trump). Every other person's page is generated from it: same shell, their own data file, description and text copy.
 // Rerun this after changing a data file or index.html; `node check.js` fails if a page is out of date.
 const fs = require('fs');
-const { loadData, PAGES } = require('./data-loader');
+const { loadData, PAGES, TEXT_FIELDS } = require('./data-loader');
 
 const START = '<!-- static-content:start -->';
 const END = '<!-- static-content:end -->';
@@ -19,8 +19,7 @@ function render(data) {
   const rel = id => { const e = consOf(id).find(x => other(x, id) === HUB); return e ? e.label : ''; };
 
   const facts = n => [
-    ['Companies', n.cos], ['Money', n.fund], ['Crypto', n.crypto], ['Foreign money', n.foreign], ['Pardon', n.pardon], ['Case dropped', n.dropped], ['Settlement', n.settle], ['Party', n.partyNote], ['Views', n.views],
-    ['Christian nationalism', n.faith], ['Core beliefs', n.beliefs && n.beliefs.join(' ')], ['Power', n.gov && n.gov.text],
+    ...TEXT_FIELDS.map(([key, label]) => [label, n[key]]), ['Core beliefs', n.beliefs && n.beliefs.join(' ')], ['Power', n.gov && n.gov.text],
   ].filter(([, v]) => v).map(([k, v]) => `<br>${k}: ${esc(v)}`).join('');
 
   const person = n => {
