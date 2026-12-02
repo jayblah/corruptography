@@ -9,6 +9,7 @@ const DATA={
  repo:"https://github.com/jayblah/corruptography", // where corrections are reported (the footer link and each card's correction link)
  hubShort:"Thiel", // the hub as named in running text ("Link to Thiel", "Without Thiel")
  hub:"T", // id of the central card (Peter Thiel); app.js, build-static.js and the digest read it from here
+ description:"Sourced maps of the money, power and relationships around powerful people ruining American democracy. Now showing Peter Thiel's network, as described in The Nerd Reich by Gil Duran. Filter by badge, trace connections and find how any two are linked.",
  ingest:{ // whom the weekly digest looks up (ingest/ingest.js)
   contracts:{label:"Palantir",search:"PALANTIR",parent:"1ea8a9a4-3726-3491-9040-66950bb67606-P"},
   donors:[{name:"Thiel, Peter",match:"^THIEL, PETER$",employer:"FOUNDERS|THIEL|VALAR|MITHRIL|INVEST|SELF"}]

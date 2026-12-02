@@ -19,8 +19,8 @@ const STATES = [
 ];
 // Every person's page and the states worth scanning on it.
 const PAGES = [
-  { file: 'index.html', states: STATES },
-  { file: 'trump.html', states: [
+  { file: 'thiel.html', states: STATES },
+  { file: 'index.html', states: [
     ['home', async () => {}],
     ['card pinned', async p => { await p.click('.card[data-id=Tahnoon] .n'); }],
     ['filtered by a chip', async p => { await p.click('.chip[data-f=pardon]'); }],
