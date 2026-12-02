@@ -1,7 +1,7 @@
 name: Weekly research digest
 
-# Every Monday: gather facts from official sources (USAspending, the FEC, Wikipedia) and open an issue listing what to look at.
-# It never edits the map. Changes are still made by hand, with a source, in a pull request.
+# Every Monday: gather facts from official sources (USAspending, the FEC, Wikipedia) for every person's map and open an issue listing what to look at.
+# Whom to look up comes from the `ingest` block in each map's data file. It never edits a map. Changes are still made by hand, with a source, in a pull request.
 on:
   schedule:
     - cron: '0 13 * * 1'

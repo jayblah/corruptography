@@ -29,6 +29,12 @@ const UPD = DATA.updates || [];
 if (!UPD.length) bad('no updates log');
 UPD.forEach((u, i) => { if (!/^\d{4}-\d\d-\d\d$/.test(u.date) || !u.items || !u.items.length) bad(`updates[${i}] needs a date (YYYY-MM-DD) and items`); if (i && u.date >= UPD[i - 1].date) bad(`updates[${i}] is not older than the one before it`); });
 
+// the weekly digest's subjects
+const ING = DATA.ingest || {};
+for (const d of ING.donors || []) if (!d.name) bad('ingest.donors: every entry needs a name');
+for (const c of ING.committees || []) if (!/^C\d{8}$/.test(c.id || '') || !(c.min > 0) || !c.name) bad('ingest.committees: every entry needs an FEC id (C and 8 digits), a name and a minimum amount');
+if (ING.contracts && !(ING.contracts.search && ING.contracts.parent && ING.contracts.label)) bad('ingest.contracts needs label, search and parent');
+
 // categories and sections
 for (const [k] of SECTIONS) if (!CAT[k]) bad(`section "${k}" is not in cats`);
 for (const k of Object.keys(CAT)) if (k !== 'center' && !SECTIONS.some(([s]) => s === k)) bad(`category "${k}" has no section`);
