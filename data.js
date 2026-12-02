@@ -9,6 +9,10 @@ const DATA={
  repo:"https://github.com/jayblah/corruptography", // where corrections are reported (the footer link and each card's correction link)
  hubShort:"Thiel", // the hub as named in running text ("Link to Thiel", "Without Thiel")
  hub:"T", // id of the central card (Peter Thiel); app.js, build-static.js and the digest read it from here
+ ingest:{ // whom the weekly digest looks up (ingest/ingest.js)
+  contracts:{label:"Palantir",search:"PALANTIR",parent:"1ea8a9a4-3726-3491-9040-66950bb67606-P"},
+  donors:[{name:"Thiel, Peter",match:"^THIEL, PETER$",employer:"FOUNDERS|THIEL|VALAR|MITHRIL|INVEST|SELF"}]
+ },
  // Data added or corrected, newest first, shown from the version number in the footer. Describe content only, never code.
  updates:[
   {"date":"2026-12-01","items":["Added a Donald Trump Jr. card with his 1789 Capital partnership, the Hadrian loan reporting and the Raskin records request, each sourced","Removed the 1789 Capital card. Its details, sources and connections (Thiel, Buskirk, Mercer, Luckey, Hadrian) now sit on Donald Trump Jr.'s card"]},
