@@ -1,14 +1,15 @@
 // Usage: node check-links.js   (Node 18 or newer; needs internet)
-// Checks that every Wikipedia address in data.js still resolves. Publisher addresses in `sources` are not checked
+// Checks that every Wikipedia address in every map's data file still resolves. Publisher addresses in `sources` are not checked
 // because many block automated requests (that is what their ok/blocked flag records).
-const { loadData, isWikipedia } = require('./data-loader');
-
-const { nodes: N, ent: ENT } = loadData();
+const { loadData, isWikipedia, PAGES } = require('./data-loader');
 
 const urls = new Map(); // address -> who uses it
 const add = (u, who) => { if (u) urls.set(u, [...(urls.get(u) || []), who]); };
-for (const [id, n] of Object.entries(N)) add(n.wiki, `card ${id}`);
-for (const [name, u] of Object.entries(ENT || {})) if (isWikipedia(u)) add(u, `text link "${name}"`); // cited publisher addresses are not checked, like the rest of the sources
+for (const page of PAGES) {
+  const { nodes: N, ent: ENT } = loadData(page.data);
+  for (const [id, n] of Object.entries(N)) add(n.wiki, `${page.data} card ${id}`);
+  for (const [name, u] of Object.entries(ENT || {})) if (isWikipedia(u)) add(u, `${page.data} text link "${name}"`); // cited publisher addresses are not checked, like the rest of the sources
+}
 
 async function check(url) {
   for (let attempt = 0; attempt < 3; attempt++) {
