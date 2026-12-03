@@ -5,6 +5,7 @@ const fs = require('fs');
 const crypto = require('crypto');
 const { loadData, isWikipedia, PAGES, TEXT_FIELDS } = require('./data-loader');
 const { render, inject, pageFor } = require('./build-static');
+const DIRECTORY = require('./people');
 
 const appSource = fs.readFileSync('app.js', 'utf8');
 const readPage = file => fs.readFileSync(file, 'utf8').split('\r\n').join('\n');
@@ -44,6 +45,11 @@ for (const [id, n] of Object.entries(N)) {
   const at = `card ${id}`;
   if (!n.name) bad(`${at}: no name`);
   if (!CAT[n.cat]) bad(`${at}: unknown category "${n.cat}"`);
+  if (n.also) {
+    const dir = DIRECTORY.find(p => p.id === n.also);
+    if (!dir || dir.data === page.data) bad(`${at}: also must name another person's id from people.js`);
+    else if (!loadData(dir.data).nodes[id]) bad(`${at}: also names ${n.also}, whose map has no card "${id}"`);
+  }
   if (n.wiki && !isWikipedia(n.wiki)) bad(`${at}: wiki is not an English Wikipedia address`);
   if (n.link && !(n.link.u && n.link.l && /^https:\/\//.test(n.link.u))) bad(`${at}: link needs an https u and a label l`);
   if (n.gov) {
