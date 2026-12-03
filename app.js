@@ -653,7 +653,60 @@
     else if (e.shiftKey && at === first) { last.focus(); e.preventDefault(); }
     else if (!e.shiftKey && at === last) { first.focus(); e.preventDefault(); }
   }
-  [cardDlg, $('#updates'), helpPanel].forEach(d => {
+  // ---------- overview: every card and link on one page ----------
+  // One dot per card on a ring, grouped by category, with every link as a thin line (the hub's own links are fainter, there are dozens).
+  // Hovering or focusing a dot draws its links bold and names its neighbours; selecting it opens the card. Dots the filters or the search leave out are faded.
+  const overview = $('#overview'), ovMap = $('#ovMap'), ovCap = $('#ovCap');
+  const OV = { size: 720, cx: 360, cy: 360, ring: 262, inner: 214, r: 8 };
+  const OV_IDLE = 'Hover or focus a dot to see its links. Select it to open the card.';
+  const f1 = x => x.toFixed(1);
+  function renderOverview() {
+    const cats = Object.keys(CAT).filter(c => c !== 'center'), ids = Object.keys(N).filter(id => !isHub(id));
+    const order = cats.flatMap(c => ids.filter(id => N[id].cat === c)).concat(ids.filter(id => !cats.includes(N[id].cat)));
+    const gap = 1.6, step = 2 * Math.PI / (order.length + gap * cats.length);
+    const pos = { [HUB]: { x: OV.cx, y: OV.cy, a: 0 } };
+    let slot = 0, last = null;
+    order.forEach((id, i) => {
+      if (N[id].cat !== last) { if (last !== null) slot += gap; last = N[id].cat; }
+      const a = -Math.PI / 2 + (slot++) * step, r = order.length > 36 && i % 2 ? OV.inner : OV.ring; // a crowded ring alternates between two radii
+      pos[id] = { x: OV.cx + r * Math.cos(a), y: OV.cy + r * Math.sin(a), a };
+    });
+    const t = term.trim().toLowerCase(), active = sel.size > 0 || !!t;
+    const hit = n => !active || (matchesFilters(n) && (!t || haystack(n).includes(t)));
+    const edges = E.map(e => {
+      const A = pos[e.a], B = pos[e.b], hub = isHub(e.a) || isHub(e.b);
+      const d = hub ? `M${f1(A.x)},${f1(A.y)} L${f1(B.x)},${f1(B.y)}`
+        : `M${f1(A.x)},${f1(A.y)} Q${f1(OV.cx + (A.x + B.x - 2 * OV.cx) * .22)},${f1(OV.cy + (A.y + B.y - 2 * OV.cy) * .22)} ${f1(B.x)},${f1(B.y)}`; // a link bends toward the middle so it does not cross the dots
+      return `<path class="ovedge ${e.kind}${hub ? ' hub' : ''}" data-a="${esc(e.a)}" data-b="${esc(e.b)}" d="${d}"/>`;
+    }).join('');
+    const dot = id => {
+      const n = N[id], p = pos[id], right = Math.cos(p.a) >= 0, hubDot = isHub(id), k = consOf(id).length;
+      const label = hubDot ? `<text class="ovlbl" x="${p.x}" y="${p.y + 30}" text-anchor="middle">${esc(n.name)}</text>`
+        : `<text class="ovlbl" x="${f1(p.x + (right ? 12 : -12))}" y="${f1(p.y + 4)}" text-anchor="${right ? 'start' : 'end'}">${esc(n.name)}</text>`;
+      return `<g class="ovn cat-${n.cat}${hit(n) ? '' : ' off'}" data-id="${esc(id)}" tabindex="0" role="button" aria-label="${esc(n.name)}, ${k} connection${k === 1 ? '' : 's'}"><circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="${hubDot ? 14 : OV.r}"/>${label}</g>`;
+    };
+    ovMap.innerHTML = `<svg viewBox="-110 0 ${OV.size + 220} ${OV.size}" role="group" aria-label="Every card and link on the map"><g>${edges}</g>${[HUB, ...order].map(dot).join('')}</svg>`;
+    $('#ovKey').innerHTML = [...cats, 'center'].filter(c => CAT[c]).map(c => `<span class="cat-${c}"><i></i>${esc(CAT[c])}</span>`).join('');
+    ovMap.classList.remove('focus'); ovCap.textContent = OV_IDLE;
+  }
+  function ovFocus(id) {
+    const near = new Set([id]);
+    ovMap.querySelectorAll('.ovedge').forEach(p => { const on = p.dataset.a === id || p.dataset.b === id; p.classList.toggle('hot', on); if (on) { near.add(p.dataset.a); near.add(p.dataset.b); } });
+    ovMap.querySelectorAll('.ovn').forEach(g => { g.classList.toggle('hot', g.dataset.id === id); g.classList.toggle('nb', g.dataset.id !== id && near.has(g.dataset.id)); });
+    ovMap.classList.toggle('focus', !!id);
+    const n = id && N[id], k = id ? consOf(id).length : 0;
+    ovCap.innerHTML = n ? `<b>${esc(n.name)}</b>, ${k} connection${k === 1 ? '' : 's'}${n.sub && n.sub[0] ? `. ${esc(n.sub[0])}` : ''}` : OV_IDLE;
+  }
+  const ovNode = el => el && el.closest ? el.closest('.ovn') : null;
+  ['mouseover', 'focusin'].forEach(t => ovMap.addEventListener(t, e => { const g = ovNode(e.target); if (g) ovFocus(g.dataset.id); }));
+  ['mouseout', 'focusout'].forEach(t => ovMap.addEventListener(t, e => { if (ovNode(e.target) && !ovNode(e.relatedTarget)) ovFocus(null); }));
+  const ovOpen = g => { overview.close(); pin(g.dataset.id); };
+  ovMap.addEventListener('click', e => { const g = ovNode(e.target); if (g) ovOpen(g); });
+  ovMap.addEventListener('keydown', e => { const g = ovNode(e.target); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ovOpen(g); } });
+  const toggleOverview = () => { if (overview.open) overview.close(); else { renderOverview(); openModal(overview); } };
+  $('#overviewBtn').addEventListener('click', toggleOverview);
+
+  [cardDlg, $('#updates'), helpPanel, overview].forEach(d => {
     d.addEventListener('keydown', e => trapTab(e, d));
     d.addEventListener('close', () => { // focus returns to where it was, unless the reader has moved it elsewhere (a filter chip, say)
       const o = openers.get(d), at = document.activeElement;
@@ -669,7 +722,7 @@
   $('#helpBtn').addEventListener('click', toggleHelp);
 
   // keyboard shortcuts (ignored while typing)
-  const keyActions = { '?': toggleHelp, '/': () => { searchBox.focus(); searchBox.select(); }, escape: () => { const m = menuOpen(); if (m) { toggleMenu(null); $(`[data-dd="${m.id.slice(3)}"]`).focus(); } else if (pinned) clearSelection(); else if (helpPanel.open) helpPanel.close(); } }; // Esc closes the card on top first (clearSelection closes its dialog)
+  const keyActions = { '?': toggleHelp, o: toggleOverview, '/': () => { searchBox.focus(); searchBox.select(); }, escape: () => { const m = menuOpen(); if (m) { toggleMenu(null); $(`[data-dd="${m.id.slice(3)}"]`).focus(); } else if (pinned) clearSelection(); else if (helpPanel.open) helpPanel.close(); } }; // Esc closes the card on top first (clearSelection closes its dialog)
   addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || document.activeElement.matches('textarea, input:not([type=checkbox])')) return;
     const act = keyActions[e.key.toLowerCase()];

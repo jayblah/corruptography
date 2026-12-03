@@ -185,6 +185,15 @@ frame.addEventListener('load', async () => {
     lastCard.dispatchEvent(new win.MouseEvent('mouseout', { bubbles: true, relatedTarget: doc.body }));
     if (view.scrollTop > 100) check('the strip clears when the lines do', $('#offUp').hidden && $('#offDown').hidden);
     view.scrollTop = 0;
+    // the overview: one dot per card, a line for every connection, and selecting a dot opens that card
+    $('#overviewBtn').click();
+    check('the overview opens with a dot for every card', $('#overview').open && $$('#ovMap .ovn').length === Object.keys(N).length, $$('#ovMap .ovn').length + ' dots for ' + Object.keys(N).length + ' cards');
+    check('the overview draws a line for every connection', $$('#ovMap .ovedge').length === E.length);
+    const ovDot = $('#ovMap .ovn:not(.cat-center)');
+    ovDot.dispatchEvent(new win.Event('focusin', { bubbles: true }));
+    check('focusing a dot draws its links bold', $$('#ovMap .ovedge.hot').length > 0 && $('#ovMap').classList.contains('focus'));
+    ovDot.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+    check('selecting a dot closes the overview and opens that card', !$('#overview').open && $('#card').open && $('#cardTitle').textContent === N[ovDot.dataset.id].name);
   } catch (e) {
     check('test ran without an exception', false, String(e && e.stack || e));
   }
