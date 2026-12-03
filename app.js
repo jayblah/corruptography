@@ -278,7 +278,7 @@
     return `<div class="card cat-${n.cat} ${flags}" data-id="${esc(n.id)}">`
       + (hero && PICS[n.id] ? `<img class="herobg" src="img/${n.id}-lg.webp" alt="" width="240" height="240" fetchpriority="high" decoding="async">` : '')
       + `<div class="hd">${portrait(n)}${title}${party ? `<span class="party">${party}</span>` : ''}</div>`
-      + (rel[n.id] ? `<div class="r">${plain(brief(rel[n.id]))}</div>` : '')
+      + (n.hook || rel[n.id] ? `<div class="r">${plain(n.hook || brief(rel[n.id]))}</div>` : '') // the card's one-line hook; a card without one shows its tie to the hub
       + lines
       + badges
       + tail + '</div>';
@@ -407,7 +407,7 @@
   function neighbours(id) { const s = new Set([id]); mapConsOf(id).forEach(e => s.add(other(e, id))); return s; }
   // everything a search can match on a card, including its connection labels and badge names
   const HAYSTACKS = {};
-  const haystack = n => HAYSTACKS[n.id] ||= [n.name, n.beliefs, n.sub.join(' '), rel[n.id], ...consOf(n.id).map(e => e.label),
+  const haystack = n => HAYSTACKS[n.id] ||= [n.name, n.hook, n.story, n.beliefs, n.sub.join(' '), rel[n.id], ...consOf(n.id).map(e => e.label),
     ...FACETS.filter(f => f.has(n)).map(f => f.text(n)), ...FACETS.flatMap(f => f.badges ? f.badges(n).map(s => s.label) : [])].filter(Boolean).join(' ').toLowerCase();
   const TOTAL = Object.keys(N).length;
   const showCount = k => {
@@ -615,7 +615,9 @@
     cardBody.innerHTML = portraitCredit(id) + `<div class="dtitle"><h2 id="cardTitle">${esc(n.name)}</h2>${facetHtml.pills(n, f => f.partyBadge)}${n.id === HUB ? '' : `<span class="cat cat-${n.cat}">${CAT[n.cat] || ''}</span>`}${links}</div>`
       + (n.sub.length ? `<div class="hint">${subText(n)}</div>` : '')
       + alsoLink(n)
-      + (rel[id] ? `<p><b>Link to ${esc(HUB_SHORT)}:</b> ${fmt(rel[id])}</p>` : '')
+      + (n.hook ? `<p class="dhook">${fmt(n.hook)}</p>` : '')
+      + (rel[id] ? `<p><b>Connection to ${esc(HUB_SHORT)}:</b> ${fmt(rel[id])}</p>` : '')
+      + (n.story ? `<p class="story">${fmt(n.story)}</p>` : '')
       + '<hr class="dsep"><div class="dtools"><button type="button" class="linkbtn" data-toggleall>Collapse all</button></div>'
       + facetHtml.panel(n)
       + pathBox(n)
