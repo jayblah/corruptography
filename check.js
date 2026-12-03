@@ -22,6 +22,7 @@ const KINDS = new Set(['strong', 'normal', 'weak', 'plain']);
 const EDGE_TYPES = new Set((DATA.edgeTypes || []).map(t => t[0]));
 
 if (!GOV_KEYS.size) bad('no govKinds');
+if (!DATA.pageTitle) bad('needs pageTitle: the page title, such as the person\'s name and "network"');
 if (!N[HUB]) bad(`hub "${HUB}" is not a card`);
 if (!/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/.test(DATA.repo || '')) bad('needs repo: the https://github.com/<owner>/<name> address of the repository');
 

@@ -680,7 +680,7 @@
   });
   addEventListener('click', e => { if (e.target === document.body && cardDlg.open && !cardDlg.matches(':modal')) cardDlg.close(); }); // a click on the scrim behind the card
   cardDlg.addEventListener('close', () => { if (pinned) clearSelection(); }); // closed by the reader (not reopened for another card)
-  $('#helpBody').innerHTML = $('#howto').innerHTML;
+  $('#helpBody').innerHTML = $('#howto').innerHTML.replace(/{hub}/g, esc(HUB_SHORT)); // the how-to text names this map's person
   $('#helpBtn').addEventListener('click', toggleHelp);
 
   // keyboard shortcuts (ignored while typing)
