@@ -173,9 +173,14 @@
 
   // ---------- help panel ----------
   const NARROW = matchMedia('(max-width: 700px)');
-  const openModal = d => { if (!d.open) d.showModal(); };
+  const TOUCH = matchMedia('(hover: none)'); // no pointer to hover with: a tap has to do the reading
+  let armed = null; // the bubble in the connection graph that a first tap has already read
+  // where focus was when a dialog opened, so it can go back there when the dialog closes
+  const openers = new Map();
+  const remember = d => { if (!d.open) openers.set(d, document.activeElement); };
+  const openModal = d => { remember(d); if (!d.open) d.showModal(); };
   // The help panel opens beside the map on a wide screen (the map makes room for it) and as a modal on a phone; a card's details open as a panel too.
-  const openPanel = d => { if (!d.open) { if (NARROW.matches) d.showModal(); else d.show(); } };
+  const openPanel = d => { remember(d); if (!d.open) { if (NARROW.matches) d.showModal(); else d.show(); } };
   const helpPanel = $('#helpPanel');
   const toggleHelp = () => { if (helpPanel.open) helpPanel.close(); else openPanel(helpPanel); };
 
@@ -213,6 +218,12 @@
     return `<div class="dd who"><button type="button" class="btn chip parent who-btn" data-dd="who" aria-expanded="false" aria-controls="dd-who" title="Choose whose network to show"><span>${esc(me.name)}</span></button>`
       + `<div class="ddmenu" id="dd-who" role="group" aria-label="Person" hidden>${who.map(item).join('')}</div></div>`;
   };
+  // A key to the badges on the cards: the same coloured badges, with their words, for the ones this map uses (in the order a card shows them).
+  function renderKey() {
+    const seen = new Set(), specs = [];
+    FACETS.forEach(f => Object.values(N).forEach(n => (f.badges ? f.badges(n) : []).forEach(sp => { if (!seen.has(sp.label)) { seen.add(sp.label); specs.push(sp); } })));
+    $('#key').innerHTML = '<span class="kt">Badges on cards:</span> ' + specs.map(sp => pill(sp.label, sp.color, { icon: sp.icon, title: sp.title })).join(' ');
+  }
   function renderChips() {
     const chip = k => `<button class="btn chip tinted c-${FILTERS[k].color}" data-f="${k}">${iconed(FILTERS[k].icon, esc(FILTERS[k].name))}</button>`;
     const option = k => `<label class="opt c-${FILTERS[k].color}"><input type="checkbox" data-f="${k}">${iconed(FILTERS[k].icon, `<span>${esc(FILTERS[k].name)}</span>`)}<span class="fig">${countWhere(FILTERS[k].test)}</span></label>`;
@@ -555,6 +566,7 @@
   };
   // Initials for a person with no photo. Kept out of the link itself (text inside a link must be part of its accessible name), so the outer ones sit in their own aria-hidden layer that ignores the pointer.
   const mono = (id, x, y, cls = '') => PICS[id] || !PERSON.has(id) ? '' : `<text class="ini ${cls}" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central">${esc(initials(N[id].name))}</text>`;
+  const GRAPH_HINT = TOUCH.matches ? 'Tap a bubble to see how it connects; tap it again to open its card.' : 'Hover or focus a bubble to see how it connects; select it to open its card.';
   function connectionGraph(id) {
     const cons = consOf(id), k = cons.length, { r, rc, w, h } = GRAPH, cx = w / 2, cy = h / 2;
     const spots = cons.map((e, i) => {
@@ -578,7 +590,7 @@
       return `<g class="gnode cat-${n.cat}" data-go="${esc(o)}" data-cap="${esc(cap)}" tabindex="0" role="link" aria-label="${esc(n.name)}: ${esc(e.label || '')}">${bubble(o, x, y, r)}<text class="lbl" aria-hidden="true" x="${lx}" y="${ly}" text-anchor="${anchor}" dominant-baseline="middle">${label}</text></g>`;
     }).join('');
     return `<svg class="graph cat-${N[id].cat}" viewBox="0 0 ${w} ${h}" role="group" aria-label="Connections of ${esc(N[id].name)}"><defs>${markerDefs(cons, 'dg-')}</defs>${lines}<g class="gnode centre" aria-hidden="true">${bubble(id, cx, cy, rc)}${mono(id, cx, cy, 'big')}</g>${nodes}<g class="inis" aria-hidden="true">${spots.map(({ e, x, y }) => mono(other(e, id), x, y)).join('')}</g></svg>`
-      + `<div class="gcap" aria-hidden="true" data-idle="Hover or focus a bubble to see how it connects; select it to open its card.">Hover or focus a bubble to see how it connects; select it to open its card.</div>`;
+      + `<div class="gcap" aria-hidden="true" data-idle="${GRAPH_HINT}">${GRAPH_HINT}</div>`;
   }
   // A crowd of connections (the hub has dozens) is grouped by the kind of tie instead, money first: a star chart stops being readable past about 16.
   const EDGE_TYPES = DATA.edgeTypes || [];
@@ -612,6 +624,7 @@
     return o ? `<div class="hint"><a href="${esc(o.hub === n.id ? o.href : `${o.href}#card=${n.id}`)}">Also on the ${esc(o.name)} map</a></div>` : '';
   };
   function showDetails(id) {
+    armed = null;
     const n = N[id], cons = consOf(id);
     const links = cornerLinks(n, 'inline'); // the same round links as on the card, beside the name, in the hub's plain style
     cardBody.innerHTML = portraitCredit(id) + `<div class="dtitle"><h2 id="cardTitle">${esc(n.name)}</h2>${facetHtml.pills(n, f => f.partyBadge)}${n.id === HUB ? '' : `<span class="cat cat-${n.cat}">${CAT[n.cat] || ''}</span>`}${links}</div>`
@@ -640,11 +653,28 @@
 
   renderLegend();
   renderChips();
+  renderKey();
   renderStage();
   syncButtons();
 
   // the dialogs: native <dialog> gives Esc-to-close and focus handling; a modal also closes on a click on its backdrop
+  // A panel beside the map is not modal (the legend must stay usable), so the browser does not keep Tab inside it: wrap it round by hand.
+  const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+  function trapTab(e, d) {
+    if (e.key !== 'Tab' || d.matches(':modal')) return;
+    const items = [...d.querySelectorAll(FOCUSABLE)].filter(el => el.getClientRects().length), first = items[0], last = items[items.length - 1], at = document.activeElement;
+    if (!first) return;
+    if (!d.contains(at)) { first.focus(); e.preventDefault(); }
+    else if (e.shiftKey && at === first) { last.focus(); e.preventDefault(); }
+    else if (!e.shiftKey && at === last) { first.focus(); e.preventDefault(); }
+  }
   [cardDlg, $('#updates'), helpPanel].forEach(d => {
+    d.addEventListener('keydown', e => trapTab(e, d));
+    d.addEventListener('close', () => { // focus returns to where it was, unless the reader has moved it elsewhere (a filter chip, say)
+      const o = openers.get(d), at = document.activeElement;
+      openers.delete(d);
+      if (o && o.isConnected && (at === document.body || d.contains(at))) o.focus({ preventScroll: true });
+    });
     d.addEventListener('click', e => { if (e.target === d && d.matches(':modal')) d.close(); });
     d.querySelector('.x').addEventListener('click', () => d.close());
   });
@@ -685,7 +715,8 @@
     if (f) { setFilter(f.dataset.f); return; }
     if (e.target.closest('[data-toggleall]')) { const open = !sections().some(d => d.open); sections().forEach(d => { d.open = open; }); syncToggleAll(); return; }
     const go = e.target.closest('[data-go]');
-    if (go) { pin(go.dataset.go); return; }
+    if (go && TOUCH.matches && go.matches('.gnode') && armed !== go.dataset.go) { armed = go.dataset.go; capOf(go); cardBody.querySelectorAll('.gnode.armed').forEach(g => g.classList.remove('armed')); go.classList.add('armed'); return; } // touch: the first tap reads
+    if (go) { armed = null; pin(go.dataset.go); return; }
     if (e.target.closest('a')) return; // external links
     const c = cardOf(e.target);
     if (c) pin(c.dataset.id);
