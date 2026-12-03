@@ -46,7 +46,7 @@ Expect change. Cards are added, merged and removed, badges and groups are rename
 
 ## Weekly research digest
 
-`.github/workflows/weekly-ingest.yml` runs every Monday (and on demand from the Actions tab) and opens an issue titled "Weekly research digest". `ingest/ingest.js` fills it from official sources: federal contracts to Palantir (USAspending.gov), Peter Thiel's political contributions (FEC), Wikipedia pages on the map that changed since last week, source links that no longer resolve, and cards with no cited source. It never edits the map: someone reads the issue and makes any change by hand, with a source, in a pull request. Run it yourself with `npm run ingest`. Optional: add a `FEC_API_KEY` repository secret (free from api.data.gov); without one the shared demo key is used.
+`.github/workflows/weekly-ingest.yml` runs every Monday (and on demand from the Actions tab) and opens an issue titled "Weekly research digest". `ingest/ingest.js` fills it from official sources: federal contracts to Palantir (USAspending.gov), Peter Thiel's political contributions (FEC), insider and large-holder filings (SEC EDGAR), Wikipedia pages on the map that changed since last week, source links that no longer resolve, and cards with no cited source. It never edits the map: someone reads the issue and makes any change by hand, with a source, in a pull request. Run it yourself with `npm run ingest`. Optional: add a `FEC_API_KEY` repository secret (free from api.data.gov); without one the shared demo key is used. Also optional: a `SEC_CONTACT` secret holding an email address, which the SEC requires in the User-Agent of automated requests. Without it the EDGAR step is skipped.
 
 ## Working on it
 
