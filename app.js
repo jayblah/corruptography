@@ -585,7 +585,7 @@
       const below = s > .7, above = s < -.7, side = !below && !above;
       const lx = side ? x + (c > 0 ? 1 : -1) * (r + 8) : x, ly = (below ? y + r + 17 : above ? y - r - 8 - 18 * (parts.length - 1) : y - 9 * (parts.length - 1));
       const anchor = side ? (c > 0 ? 'start' : 'end') : 'middle';
-      const label = parts.map((t, i) => `<tspan x="${lx}" dy="${i ? 18 : 0}">${esc(t)}</tspan>`).join('');
+      const label = parts.map((t, i) => `<tspan x="${lx}" dy="${i ? 18 : 0}">${esc(t)}${i < parts.length - 1 ? ' ' : ''}</tspan>`).join(''); // the space the name was split at stays in the text, so a screen reader and the name check read "Donald Trump Jr." and not "Donald TrumpJr."
       const cap = `${arrow(e, id)} ${esc(n.name)}: ${plain(e.label || '')}`;
       return `<g class="gnode cat-${n.cat}" data-go="${esc(o)}" data-cap="${esc(cap)}" tabindex="0" role="link" aria-label="${esc(n.name)}: ${esc(e.label || '')}">${bubble(o, x, y, r)}<text class="lbl" aria-hidden="true" x="${lx}" y="${ly}" text-anchor="${anchor}" dominant-baseline="middle">${label}</text></g>`;
     }).join('');
