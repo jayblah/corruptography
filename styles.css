@@ -183,11 +183,14 @@ svg#ov { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; 
 /* phones: keep the chrome small so the cards get the screen. The header is one row (title, search, filter funnel, help) and the filter chips open below it from the funnel. */
 .ftoggle { display: none; }
 @media (max-width: 700px) {
-  header { padding: 6px 12px; gap: 4px 10px; flex-wrap: nowrap; }
+  header { padding: 6px 12px; gap: 6px 8px; flex-wrap: wrap; align-items: center; }
   h1 { font-size: 1.3rem; }
   .tagline { display: none; }
-  .tools { margin-left: 0; flex: 1; min-width: 0; flex-wrap: nowrap; gap: 6px; }
-  .search { flex: 1; min-width: 0; }
+  /* two rows: the title and the buttons, then the search box across the full width (squeezed beside four buttons it showed only "Sea") */
+  .tools { display: contents; }
+  .brand { order: 1; flex: 1; min-width: 0; }
+  header .ftoggle, #helpBtn, #overviewBtn { order: 2; }
+  .search { order: 3; flex: 1 0 100%; min-width: 0; }
   input[type=search] { width: 100%; box-sizing: border-box; height: 36px; padding-top: 0; padding-bottom: 0; }
   header #helpBtn, header #overviewBtn { width: 36px; height: 36px; min-height: 0; } /* the same height as the search box (a touch screen would otherwise make the button 40px) */
   .bar { padding: 4px 12px; gap: 6px; }
