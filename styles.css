@@ -223,6 +223,8 @@ button.pill:hover { filter: brightness(1.12); }
 .ic.party { width: 1.6em; height: 1.6em; stroke-width: 1.7; margin: -.25em 0; } /* the elephant and donkey are drawn larger so they read at badge size */
 .dsec .h .ic { vertical-align: -.17em; margin-right: 4px; }
 .dsec .h .pill .ic { margin: 0; vertical-align: baseline; } /* the badge beside a heading keeps its own spacing */
+.dhook { margin: 10px 0 6px; font-size: 1.05rem; font-weight: 600; line-height: 1.4; } /* the card's one-line hook, first in the details */
+.story { margin: 8px 0; }
 .dtitle .cat { margin: 0; } /* centred on the name: its bottom margin pushed it up */
 
 /* group tabs and cards */
