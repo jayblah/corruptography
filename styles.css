@@ -130,6 +130,10 @@ input[type=search] { padding: 7px 12px; border: 1px solid var(--ctl); border-rad
 .opt { text-decoration: none; }
 .opt[aria-current=page] { font-weight: 700; }
 .sep { align-self: center; width: 1px; height: 22px; margin: 0 4px; background: var(--line); } /* between the picker, the fixed filters and this person's filters */
+.key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: .72rem; color: var(--mute); }
+.key .kt { margin-right: 2px; }
+.key .pill { font-size: .7rem; padding: 1px 7px; cursor: default; }
+.gnode.armed .rim { stroke-width: 4; }
 .filters { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 8px; }
 #legend { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
 .lrow { align-self: stretch; display: grid; grid-template-columns: 1fr; gap: 4px 12px; align-items: start; }
@@ -191,6 +195,7 @@ svg#ov { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; 
   .ftoggle .dd-n:empty { display: none; }
   .sep { flex-basis: 100%; width: auto; height: 0; margin: 0; background: none; } /* a break: each group gets its own row */
   .bar:not(.open) .filters > :is(.chip, .dd, .sep) { display: none; } /* collapsed: only the match count and Clear show, and the whole bar goes when there is no filter or search */
+  .bar:not(.open) .key { display: none; } /* the key opens with the filters on a phone */
   .bar:not(.open):has(#count:empty) { display: none; }
   .dd { position: static; } /* the menu opens across the whole bar, not under a button near the edge */
   .ddmenu { left: 12px; right: 12px; min-width: 0; }
