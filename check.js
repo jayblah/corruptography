@@ -11,6 +11,14 @@ const appSource = fs.readFileSync('app.js', 'utf8');
 const readPage = file => fs.readFileSync(file, 'utf8').split('\r\n').join('\n');
 const problems = [];
 
+// facets.js: each kind of fact has a key, colour, icon and label, keys are unique, and a field that app.js's facet() would read as code (has, text, filter...) is not used as data.
+const FACET_DEFS = require('./facets');
+FACET_DEFS.forEach((f, i) => {
+  for (const k of ['key', 'color', 'icon', 'label']) if (!f[k]) problems.push(`facets.js: entry ${i} has no ${k}`);
+  if (FACET_DEFS.findIndex(g => g.key === f.key) !== i) problems.push(`facets.js: key ${f.key} is used twice`);
+  for (const k of ['has', 'text', 'filter', 'badges', 'specs', 'chipTest', 'inPanel']) if (k in f) problems.push(`facets.js: ${f.key} sets ${k}, which is code and belongs in FACET_LOGIC in app.js`);
+});
+
 // Checks one person's data file and the page generated for it.
 function checkPage(page) {
 const bad = msg => problems.push(`${page.data}: ${msg}`);
