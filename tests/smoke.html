@@ -29,7 +29,7 @@ frame.addEventListener('load', async () => {
     const shown = () => $$('.card').length - dimmed();
     // cards to use, chosen from the data so the same test runs on every map
     const hubId = DATA.hub, others = Object.values(N).filter(n => n.id !== hubId);
-    const deg = id => E.filter(e => e.a === id || e.b === id).length;
+    const deg = id => E.filter(e => e.type !== 'idea' && (e.a === id || e.b === id)).length; // the map draws money and power ties; a tie typed 'idea' shows only in the details
     const pinId = others.find(n => deg(n.id) >= 3 && deg(n.id) <= 12).id;   // a card with a connection graph
     const toId = others.filter(n => n.id !== pinId && deg(n.id) >= 1).pop().id; // somewhere to find a path to
     const partyId = others.find(n => n.party === 'gop').id;
@@ -56,21 +56,20 @@ frame.addEventListener('load', async () => {
 
     // filters, badges and the result count
     const chip = id => $(`.chip[data-f="${id}"], input[data-f="${id}"]`); // a chip, or a checkbox in a dropdown
-    if (chip('anti')) {
-      chip('anti').click();
-      const isNet = id => N[id].cat === 'net' || E.some(e => (e.a === id && N[e.b].cat === 'net') || (e.b === id && N[e.a].cat === 'net'));
-      const antiExpected = expected(n => n.anti || isNet(n.id));
-      check('anti-democracy chip spotlights the flagged cards', shown() === antiExpected, `${shown()} shown, expected ${antiExpected}`);
+    if (chip('fund')) {
+      chip('fund').click();
+      const moneyExpected = expected(n => n.fund);
+      check('Money chip spotlights the cards that carry it', shown() === moneyExpected, `${shown()} shown, expected ${moneyExpected}`);
       check('result count is shown', /of \d+ shown/.test($('#count').textContent), $('#count').textContent);
-      check('the status line names the active filter', $('#count').textContent.includes('Anti-Democracy'), $('#count').textContent);
+      check('the status line names the active filter', $('#count').textContent.includes('Money'), $('#count').textContent);
       $('#count [data-clear]').click();
       check('the status line has a Clear button', dimmed() === 0 && $('#count').textContent === '');
-      chip('anti').click();
-      chip('anti').click();
+      chip('fund').click();
+      chip('fund').click();
       check('clicking the chip again clears the filter', dimmed() === 0 && $('#count').textContent === '');
     }
     // each filter that suits this map: it finds exactly the cards that carry the field
-    for (const k of ['faith', 'crypto', 'pardon', 'dropped', 'foreign', 'settle'].filter(k => chip(k))) {
+    for (const k of ['crypto', 'pardon', 'dropped', 'foreign', 'settle'].filter(k => chip(k))) {
       chip(k).click();
       const want = expected(n => k === 'faith' ? n.faith || n.cat === 'faith' : n[k]);
       check('the ' + k + ' chip finds the cards that carry it', shown() === want, shown() + ' shown, expected ' + want);
@@ -188,8 +187,8 @@ frame.addEventListener('load', async () => {
     // the overview: one dot per card, a line for every connection, and selecting a dot opens that card
     $('#overviewBtn').click();
     check('the overview opens with a dot for every card', $('#overview').open && $$('#ovMap .ovn').length === Object.keys(N).length, $$('#ovMap .ovn').length + ' dots for ' + Object.keys(N).length + ' cards');
-    check('the overview draws a line for every connection', $$('#ovMap .ovedge').length === E.length);
-    const ovDot = $('#ovMap .ovn:not(.cat-center)');
+    check('the overview draws a line for every money and power connection', $$('#ovMap .ovedge').length === E.filter(e => e.type !== 'idea').length);
+    const ovId = Object.keys(N).find(id => id !== DATA.hub && deg(id) > 0), ovDot = $(`#ovMap .ovn[data-id="${ovId}"]`);
     ovDot.dispatchEvent(new win.Event('focusin', { bubbles: true }));
     check('focusing a dot draws its links bold', $$('#ovMap .ovedge.hot').length > 0 && $('#ovMap').classList.contains('focus'));
     ovDot.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
