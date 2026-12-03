@@ -10,6 +10,7 @@ const DIRECTORY = require('./people');
 const appSource = fs.readFileSync('app.js', 'utf8');
 const readPage = file => fs.readFileSync(file, 'utf8').split('\r\n').join('\n');
 const problems = [];
+const HOOKED = ['data.js']; // maps whose every card has a hook; add a data file here when its hooks are written
 
 // facets.js: each kind of fact has a key, colour, icon and label, keys are unique, and a field that app.js's facet() would read as code (has, text, filter...) is not used as data.
 const FACET_DEFS = require('./facets');
@@ -73,6 +74,11 @@ for (const [id, n] of Object.entries(N)) {
   }
   if (n.party && !['gop', 'dem', 'both'].includes(n.party)) bad(`${at}: party must be "gop", "dem" or "both"`);
   for (const [f] of TEXT_FIELDS) if (n[f] === '') bad(`${at}: empty ${f} (leave empty fields out)`);
+  // the one-line hook: one complete sentence (it ends with a full stop, has no semicolon and fits a small card); the story is a short paragraph
+  if (n.hook !== undefined) {
+    if (typeof n.hook !== 'string' || !/[.!?"]$/.test(n.hook) || /;/.test(n.hook) || n.hook.length > 170) bad(`${at}: hook must be one complete sentence of at most 170 characters, without a semicolon`);
+  } else if (HOOKED.includes(page.data) && id !== DATA.hub) bad(`${at}: no hook (every card on this map has one line that says why it is here)`);
+  if (n.story !== undefined && (typeof n.story !== 'string' || n.story.length < 40 || n.story.length > 900)) bad(`${at}: story must be a paragraph of 40 to 900 characters`);
 }
 
 // portraits: every credited person has both image files and a full credit
