@@ -14,7 +14,7 @@ function loadData(file = 'data.js') {
 const WIKI_PREFIX = 'https://en.wikipedia.org/wiki/';
 const isWikipedia = u => typeof u === 'string' && u.startsWith(WIKI_PREFIX);
 
-// The plain-text fields a card may carry, in the order the text copy lists them: [field, label]. Used by build-static.js (the text copy) and check.js (no empty fields).
-const TEXT_FIELDS = [['cos', 'Companies'], ['fund', 'Money'], ['crypto', 'Crypto'], ['foreign', 'Foreign money'], ['pardon', 'Pardon'], ['dropped', 'Case dropped'], ['settle', 'Settlement'], ['partyNote', 'Party'], ['views', 'Views'], ['faith', 'Christian nationalism']];
+// The plain-text fields a card may carry, taken from facets.js, in the order the text copy lists them: [field, label]. Used by build-static.js (the text copy) and check.js (no empty fields).
+const TEXT_FIELDS = require('./facets').filter(f => f.textLabel).map(f => [f.field || f.key, f.textLabel]);
 
 module.exports = { loadData, isWikipedia, PAGES, TEXT_FIELDS };
