@@ -17,3 +17,4 @@ CLAUDE.local.md
 
 # Local secrets (FEC API key)
 .env.local
+hooks-edit.txt
