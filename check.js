@@ -10,7 +10,7 @@ const DIRECTORY = require('./people');
 const appSource = fs.readFileSync('app.js', 'utf8');
 const readPage = file => fs.readFileSync(file, 'utf8').split('\r\n').join('\n');
 const problems = [];
-const HOOKED = ['data.js']; // maps whose every card has a hook; add a data file here when its hooks are written
+const HOOKED = ['data.js', 'data-trump.js', 'data-trumpjr.js', 'data-erictrump.js']; // maps whose every card has a hook
 
 // facets.js: each kind of fact has a key, colour, icon and label, keys are unique, and a field that app.js's facet() would read as code (has, text, filter...) is not used as data.
 const FACET_DEFS = require('./facets');
