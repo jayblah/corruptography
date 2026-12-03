@@ -36,6 +36,9 @@
   const EDGES_OF = {};
   E.forEach(e => { (EDGES_OF[e.a] ||= []).push(e); (EDGES_OF[e.b] ||= []).push(e); });
   const consOf = id => EDGES_OF[id] || [];
+  // The map (lines, spotlight, overview) draws money and power ties. A tie typed 'idea' (shared ideas, a book, a speech) shows only in a card's details.
+  const onMap = e => e.type !== 'idea';
+  const mapConsOf = id => consOf(id).filter(onMap);
   // how each node relates to the hub: the label of its first edge to or from it
   const rel = {};
   consOf(HUB).forEach(e => { const o = other(e, HUB); if (!(o in rel)) rel[o] = e.label; });
@@ -100,12 +103,12 @@
   //   head                     card dialog heading (string or fn); no head: no panel block
   //   fallback                 text for a block whose node field is empty (the views block of a flagged card)
   //   lead                     show the badges inside the block heading too (government)
-  //   chip                     the filter's name; chipId/chipTest make it a filter of its own (anti-democracy)
+  //   chip                     the filter's name; chipId/chipTest make it a filter of its own
   //   filter(n)                what the filter matches (default: has)
   const facet = def => {
     const f = { has: n => n[def.key], text: n => n[def.key], ...def };
     if (def.headAlt) f.head = n => n[def.headAlt[0]] ? def.headAlt[1] : def.head; // a card with that field gets the other heading
-    if (f.label) {
+    if (f.label && def.badge !== false) {
       f.specs ||= [{ label: f.label, color: f.color, icon: f.icon, f: f.key, title: f.desc }];
       f.badges ||= n => f.has(n) ? f.specs : [];
     }
@@ -115,13 +118,13 @@
     gov: { has: n => n.gov, text: n => n.gov.text, specs: GOV.map(govSpec), badges: n => n.gov ? n.gov.kinds.map(k => govSpec(GOV_BY_KEY[k])) : [] },
     gop: { has: n => n.party === 'gop' || n.party === 'both', text: n => n.partyNote || 'Republican', partyBadge: true },
     dem: { has: n => n.party === 'dem' || n.party === 'both', text: n => n.partyNote || 'Democrat', partyBadge: true, inPanel: n => n.party === 'dem' },
-    views: { has: n => n.anti || n.views, chipTest: n => n.anti || n.cat === 'net' || consOf(n.id).some(e => N[other(e, n.id)].cat === 'net') }, // network states and startup cities, and the people tied to one, count as anti-
+    views: { has: n => n.anti || n.views },
     faith: { filter: n => n.faith || n.cat === 'faith' },
   };
   // The order of the badges and of the blocks of a card's details: money first, then power, then politics, then the rest alphabetically (the order of facets.js).
   const FACETS = FACET_DEFS.map(d => facet({ ...d, ...FACET_LOGIC[d.key] }));
 
-  // Filters: one per facet (the anti-democracy one has its own id) and one per kind of government reach.
+  // Filters: one per facet that has a chip and one per kind of government reach.
   const FILTERS = {};
   FACETS.filter(f => f.chip).forEach(f => {
     FILTERS[f.chipId || f.key] = { test: f.chipTest || f.filter || f.has, name: f.chip || f.label, color: f.color, icon: f.icon };
@@ -133,7 +136,7 @@
     { fixed: true, keys: ['fund'] },
     { fixed: true, id: 'power', name: 'Power', color: 'navy', icon: 'official', keys: GOV.map(g => `gov:${g.key}`) },
     { fixed: true, id: 'politics', name: 'Politics', color: 'slate', icon: 'politics', keys: ['gop', 'dem'] },
-    { keys: ['anti'] }, { keys: ['faith'] }, { keys: ['crypto'] }, { keys: ['pardon'] }, { keys: ['dropped'] }, { keys: ['foreign'] }, { keys: ['settle'] },
+    { keys: ['crypto'] }, { keys: ['pardon'] }, { keys: ['dropped'] }, { keys: ['foreign'] }, { keys: ['settle'] },
   ];
 
   const facetHtml = {
@@ -180,7 +183,6 @@
     const lg = (mark, desc) => `<span class="lg">${mark}${desc}</span>`;
     $('#legend').innerHTML =
       row('Marks', [
-        ...(Object.values(N).some(n => n.anti) ? [lg('<i class="sw anti"></i>', 'Gold dashed border: anti-democracy views')] : []),
         lg('<span class="wk">underlined</span>', 'Link for a name in the text'),
       ]) +
       row('Lines', [
@@ -268,7 +270,7 @@
   const brief = text => BRIEF.reduce((t, re) => t.replace(re, ''), text).replace(/\s+([;,])/g, '$1').trim();
   const subText = n => fmt(n.sub.join(' · '));
   function card(n, { cls = '', lines = '', tail = '' } = {}) {
-    const flags = [n.anti && 'anti', cls].filter(Boolean).join(' ');
+    const flags = cls || '';
     const hero = cls.includes('hero'); // the hub card has no row of badges: its portrait sits beside the name, its companies under it
     const pills = hero ? '' : facetHtml.pills(n), party = hero ? facetHtml.pills(n, f => f.partyBadge) : ''; // badges along the bottom, the party badge first; the hub shows only its party badge, in its corner
     const title = `<div class="t"><button type="button" class="n">${esc(n.name)}</button>` + (n.sub.length ? `<div class="s">${plain(n.sub.join(' · '))}</div>` : '') + (hero && n.cos ? `<div class="r">${plain(n.cos)}</div>` : '') + '</div>';
@@ -339,7 +341,7 @@
   }
   // The hub has dozens of connections; drawn all at once they are a tangle nobody can read. Its card spotlights its neighbours without lines,
   // and each neighbour draws its own line to the hub when hovered or selected.
-  const draw = id => { offFor = { id, list: isHub(id) ? [] : consOf(id).filter(e => shown(other(e, id))) }; refreshLines(); };
+  const draw = id => { offFor = { id, list: isHub(id) ? [] : mapConsOf(id).filter(e => shown(other(e, id))) }; refreshLines(); };
   // `targets` maps a card id to another element the line should end at instead (the pill that stands in for a card scrolled out of view)
   function drawEdges(list, targets = {}) {
     ov.setAttribute('width', stage.scrollWidth); ov.setAttribute('height', stage.scrollHeight);
@@ -402,7 +404,7 @@
   // Hovering greys the cards outside the spotlight but never moves anything (a card that moved from under the pointer would flicker); cards a filter hid stay hidden.
   const dimOthers = show => Object.entries(els).forEach(([id, el]) => el.classList.toggle('dim', !!show && !show.has(id) && !isHub(id) && !el.classList.contains('gone')));
   const shown = id => els[id] && !els[id].classList.contains('gone');
-  function neighbours(id) { const s = new Set([id]); consOf(id).forEach(e => s.add(other(e, id))); return s; }
+  function neighbours(id) { const s = new Set([id]); mapConsOf(id).forEach(e => s.add(other(e, id))); return s; }
   // everything a search can match on a card, including its connection labels and badge names
   const HAYSTACKS = {};
   const haystack = n => HAYSTACKS[n.id] ||= [n.name, n.beliefs, n.sub.join(' '), rel[n.id], ...consOf(n.id).map(e => e.label),
@@ -671,14 +673,14 @@
     });
     const t = term.trim().toLowerCase(), active = sel.size > 0 || !!t;
     const hit = n => !active || (matchesFilters(n) && (!t || haystack(n).includes(t)));
-    const edges = E.map(e => {
+    const edges = E.filter(onMap).map(e => {
       const A = pos[e.a], B = pos[e.b], hub = isHub(e.a) || isHub(e.b);
       const d = hub ? `M${f1(A.x)},${f1(A.y)} L${f1(B.x)},${f1(B.y)}`
         : `M${f1(A.x)},${f1(A.y)} Q${f1(OV.cx + (A.x + B.x - 2 * OV.cx) * .22)},${f1(OV.cy + (A.y + B.y - 2 * OV.cy) * .22)} ${f1(B.x)},${f1(B.y)}`; // a link bends toward the middle so it does not cross the dots
       return `<path class="ovedge ${e.kind}${hub ? ' hub' : ''}" data-a="${esc(e.a)}" data-b="${esc(e.b)}" d="${d}"/>`;
     }).join('');
     const dot = id => {
-      const n = N[id], p = pos[id], right = Math.cos(p.a) >= 0, hubDot = isHub(id), k = consOf(id).length;
+      const n = N[id], p = pos[id], right = Math.cos(p.a) >= 0, hubDot = isHub(id), k = mapConsOf(id).length;
       const label = hubDot ? `<text class="ovlbl" x="${p.x}" y="${p.y + 30}" text-anchor="middle">${esc(n.name)}</text>`
         : `<text class="ovlbl" x="${f1(p.x + (right ? 12 : -12))}" y="${f1(p.y + 4)}" text-anchor="${right ? 'start' : 'end'}">${esc(n.name)}</text>`;
       return `<g class="ovn cat-${n.cat}${hit(n) ? '' : ' off'}" data-id="${esc(id)}" tabindex="0" role="button" aria-label="${esc(n.name)}, ${k} connection${k === 1 ? '' : 's'}"><circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="${hubDot ? 14 : OV.r}"/>${label}</g>`;
@@ -692,7 +694,7 @@
     ovMap.querySelectorAll('.ovedge').forEach(p => { const on = p.dataset.a === id || p.dataset.b === id; p.classList.toggle('hot', on); if (on) { near.add(p.dataset.a); near.add(p.dataset.b); } });
     ovMap.querySelectorAll('.ovn').forEach(g => { g.classList.toggle('hot', g.dataset.id === id); g.classList.toggle('nb', g.dataset.id !== id && near.has(g.dataset.id)); });
     ovMap.classList.toggle('focus', !!id);
-    const n = id && N[id], k = id ? consOf(id).length : 0;
+    const n = id && N[id], k = id ? mapConsOf(id).length : 0;
     ovCap.innerHTML = n ? `<b>${esc(n.name)}</b>, ${k} connection${k === 1 ? '' : 's'}${n.sub && n.sub[0] ? `. ${esc(n.sub[0])}` : ''}` : OV_IDLE;
   }
   const ovNode = el => el && el.closest ? el.closest('.ovn') : null;
