@@ -7,11 +7,12 @@
 //   ingest.donors      [{ name, match, employer, min }]: recent gifts by people on the map, from the FEC (employer: a pattern the filing must match; min: skip smaller gifts, for a name other people share)
 //   ingest.committees  [{ id, name, min }]: recent large gifts to a committee, from the FEC
 //   ingest.lobbying    [{ registrant | client }]: new lobbying filings (income, issues) from the Senate Lobbying Disclosure Act database
+//   ingest.filings     [{ ticker }]: new insider (Forms 3, 4, 5, 144) and large-holder (Schedule 13D and 13G) filings for a listed company, from SEC EDGAR
 //   ingest.clemency    true: pardons and commutations the Justice Department has listed lately, and whether each person is on the map
 // Every fact comes from an official record (FEC, USAspending, Senate LDA, Justice Department). Wikipedia only says which pages changed.
 // Then, for every map:
 //   Wikipedia pages on the map that changed since the last run, source links that no longer resolve, and cards with no cited source.
-// Optional environment: FEC_API_KEY or FEC_KEY in .env.local (the shared DEMO_KEY works but is rate limited), SNAPSHOT (path of the Wikipedia snapshot).
+// Optional environment: FEC_API_KEY or FEC_KEY in .env.local (the shared DEMO_KEY works but is rate limited), SEC_CONTACT (an email address; the SEC requires one in the User-Agent, and the filings step is skipped without it), SNAPSHOT (path of the Wikipedia snapshot).
 const fs = require('fs');
 const path = require('path');
 const { loadData, PAGES } = require('../data-loader.js');
@@ -25,8 +26,10 @@ const usd = n => n >= 1e9 ? `$${(n / 1e9).toFixed(2)}B` : n >= 1e6 ? `$${(n / 1e
 const get = async (url, opts = {}) => fetch(url, { ...opts, headers: { 'User-Agent': UA, ...(opts.headers || {}) }, signal: AbortSignal.timeout(25000) });
 const json = async (url, opts) => { const r = await get(url, opts); if (!r.ok) throw new Error(`${r.status} ${url}`); return r.json(); };
 // the key: the FEC_API_KEY variable (the workflow sets it from a repository secret), else FEC_API_KEY or FEC_KEY in .env.local (git-ignored) for a local run, else the shared DEMO_KEY
-const localKey = () => { try { const m = fs.readFileSync(path.join(__dirname, '..', '.env.local'), 'utf8').match(/^(?:FEC_API_KEY|FEC_KEY)=(.+)$/m); return m && m[1].trim(); } catch { return ''; } };
-const FEC_KEY = process.env.FEC_API_KEY || localKey() || 'DEMO_KEY';
+const localEnv = names => { try { const m = fs.readFileSync(path.join(__dirname, '..', '.env.local'), 'utf8').match(new RegExp(`^(?:${names})=(.+)$`, 'm')); return m && m[1].trim(); } catch { return ''; } };
+const FEC_KEY = process.env.FEC_API_KEY || localEnv('FEC_API_KEY|FEC_KEY') || 'DEMO_KEY';
+// the SEC asks automated visitors to name themselves with a contact address (the SEC_CONTACT repository secret, or SEC_CONTACT in .env.local); it is never written to the report
+const SEC_CONTACT = process.env.SEC_CONTACT || localEnv('SEC_CONTACT') || '';
 const cutoff = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
 const cycleOf = d => d.getFullYear() % 2 ? d.getFullYear() + 1 : d.getFullYear(); // FEC two-year periods end in even years
 const cycles = [...new Set([cycleOf(new Date(cutoff)), cycleOf(new Date())])];
@@ -103,6 +106,32 @@ async function lobbying(DATA, list) {
   // a big lobbying firm files dozens a quarter: show the newest 30
   say(rows.length ? ['Last 90 days:', '', '| Posted | Lobbyist | Client | Filing | Money | Issues | |', '|---|---|---|---|---|---|---|', ...rows.slice(0, 30), ...(rows.length > 30 ? [`| ${rows.length - 30} more filings not shown | | | | | | |`] : [])].join('\n') : 'No new filings in the last 90 days.', '',
     'A new client or issue is a lead. Read the filing before adding anything to a card.', '');
+}
+
+// ---------- SEC EDGAR: insider and large-holder filings ----------
+const SEC_FORMS = /^(3|4|5|144|SC 13[DG]|SCHEDULE 13[DG])(\/A)?$/;
+async function filings(DATA, list) {
+  say('### Insider and large-holder filings (SEC EDGAR)', '');
+  if (!SEC_CONTACT) { say('Skipped: no SEC_CONTACT set. The SEC requires a contact address in the User-Agent of automated requests.', ''); return; }
+  const sec = async url => { const r = await get(url, { headers: { 'User-Agent': `corruptography-research ${SEC_CONTACT}` } }); if (!r.ok) throw new Error(`${r.status} ${url.replace(/\?.*/, '')}`); return r.json(); };
+  const pause = () => new Promise(r => setTimeout(r, 200)); // the SEC allows 10 requests a second
+  const tickers = Object.values(await sec('https://www.sec.gov/files/company_tickers.json'));
+  const rows = [], missing = [];
+  for (const co of list) {
+    const t = tickers.find(x => x.ticker === co.ticker.toUpperCase());
+    if (!t) { missing.push(co.ticker); continue; }
+    await pause();
+    const r = (await sec(`https://data.sec.gov/submissions/CIK${String(t.cik_str).padStart(10, '0')}.json`)).filings.recent;
+    const mine = [];
+    r.form.forEach((form, i) => {
+      if (r.filingDate[i] >= cutoff && SEC_FORMS.test(form)) mine.push(row([r.filingDate[i], `${t.title} (${t.ticker})`, form, `[filing](https://www.sec.gov/Archives/edgar/data/${t.cik_str}/${r.accessionNumber[i].replace(/-/g, '')}/${r.primaryDocument[i]})`]));
+    });
+    rows.push(...mine.slice(0, 25), ...(mine.length > 25 ? [row([`${mine.length - 25} more for ${t.ticker} not shown`, '', '', ''])] : []));
+  }
+  rows.sort().reverse();
+  say(rows.length ? ['Last 90 days:', '', '| Filed | Company | Form | |', '|---|---|---|---|', ...rows].join('\n') : 'No insider or large-holder filings in the last 90 days.', '',
+    ...(missing.length ? [`No EDGAR record found for: ${missing.join(', ')}.`, ''] : []),
+    'Forms 3, 4 and 5 show what an officer, director or 10% owner holds, buys or sells. Schedules 13D and 13G show who holds more than 5%. Read the filing before adding anything to a card.', '');
 }
 
 // ---------- Justice Department: pardons and commutations ----------
@@ -202,7 +231,7 @@ function coverage(DATA) {
 
 (async () => {
   say(`# Weekly research digest, ${new Date().toISOString().slice(0, 10)}`, '',
-    'Facts gathered from official records: the Federal Election Commission, USAspending.gov, the Senate lobbying disclosure database and the Justice Department. Wikipedia is used only to point at pages that changed; it is not a source for anything on a map. Nothing here has been added to a map. Check each item, then make any change by hand with a source.', '');
+    'Facts gathered from official records: the Federal Election Commission, USAspending.gov, the Senate lobbying disclosure database, SEC EDGAR and the Justice Department. Wikipedia is used only to point at pages that changed; it is not a source for anything on a map. Nothing here has been added to a map. Check each item, then make any change by hand with a source.', '');
   // the snapshot holds the Wikipedia revisions seen last week, one entry per data file (an older flat file belonged to the first map)
   let saved = fs.existsSync(SNAPSHOT) ? JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8')) : {};
   if (saved && !PAGES.some(p => saved[p.data])) saved = Object.keys(saved).length ? { [PAGES[0].data]: saved } : {};
@@ -215,6 +244,7 @@ function coverage(DATA) {
     if (cfg.donors) steps.push(['donors', () => donors(DATA, cfg.donors)]);
     if (cfg.committees) steps.push(['committees', () => committees(DATA, cfg.committees)]);
     if (cfg.lobbying) steps.push(['lobbying', () => lobbying(DATA, cfg.lobbying)]);
+    if (cfg.filings) steps.push(['filings', () => filings(DATA, cfg.filings)]);
     if (cfg.clemency) steps.push(['clemency', () => clemency(DATA)]);
     steps.push(['wikipedia', () => wikipedia(DATA, saved[page.data], after)], ['sourceLinks', () => sourceLinks(DATA)], ['coverage', () => coverage(DATA)]);
     for (const [name, run] of steps) {

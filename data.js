@@ -13,7 +13,8 @@ const DATA={
  description:"Sourced maps of the money, power and relationships around powerful people ruining American democracy. Now showing Peter Thiel's network, as described in The Nerd Reich by Gil Duran. Filter by badge, trace connections and find how any two are linked.",
  ingest:{ // whom the weekly digest looks up (ingest/ingest.js)
   contracts:{label:"Palantir",search:"PALANTIR",parent:"1ea8a9a4-3726-3491-9040-66950bb67606-P"},
-  donors:[{name:"Thiel, Peter",match:"^THIEL, PETER$",employer:"FOUNDERS|THIEL|VALAR|MITHRIL|INVEST|SELF"}]
+  donors:[{name:"Thiel, Peter",match:"^THIEL, PETER$",employer:"FOUNDERS|THIEL|VALAR|MITHRIL|INVEST|SELF"}],
+  filings:[{ticker:"PLTR"}]
  },
  // Data added or corrected, newest first, shown from the version number in the footer. Describe content only, never code.
  updates:[
