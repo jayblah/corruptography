@@ -17,7 +17,7 @@
      so the main area can stay hidden until it is built (no layout shift). Keep the storage key in step with STORE.theme in app.js. -->
 <script>try { var t = localStorage.getItem('corruptographyTheme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) { /* storage blocked */ } document.documentElement.classList.add('js');</script>
 <!-- The ?v= on these three files is the page version (shown in the header). Change it with: node bump-version.js <version> -->
-<link rel="stylesheet" href="styles.css?v=1.219">
+<link rel="stylesheet" href="styles.css?v=1.220">
 </head><body>
 <header>
  <div class="brand">
@@ -125,6 +125,9 @@
 
 <template id="howto">
  Each card is a person, company or project connected to {hub}. The legend below explains the marks and lines. Clicking any icon, filter or count spotlights the matching cards (click it again to clear). Clicking a card opens its details, including the <b>sources</b> cited for key claims, so they can be fact-checked. The line under each name is how that card relates to {hub}. Select a card, then use <b>How is it connected to…</b> to trace the chain between two cards. Shortcuts: <b>/</b> search, <b>?</b> this panel, <b>Esc</b> close a card.
+ <h3>How this map uses the word "corruption"</h3>
+ <p>A card shows documented money, access and government action, each with a source. Where a watchdog, an official or a court has called a pattern an appearance of corruption or a conflict of interest, the card quotes them by name and links the source. The map does not decide whether a law was broken.</p>
+ <p>The standards differ by setting. Executive branch employees must avoid actions that create the appearance of violating ethics rules (5 C.F.R. 2635.101(b)(14)). In campaign finance law, courts have limited the corruption Congress may target to quid pro quo corruption or its appearance (<i>McCutcheon v. FEC</i>, <i>Citizens United v. FEC</i>). The Justice Department has long read the federal conflict of interest statute, 18 U.S.C. 208, not to apply to the president.</p>
 </template>
 
 <dialog id="helpPanel" aria-labelledby="helpTitle">
@@ -145,7 +148,7 @@
  <div id="cardBody"></div>
 </dialog>
 
-<script src="people.js?v=1.219"></script>
-<script src="data-trump.js?v=1.219"></script>
-<script src="app.js?v=1.219"></script>
+<script src="people.js?v=1.220"></script>
+<script src="data-trump.js?v=1.220"></script>
+<script src="app.js?v=1.220"></script>
 </body></html>
