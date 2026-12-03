@@ -35,6 +35,7 @@ UPD.forEach((u, i) => { if (!/^\d{4}-\d\d-\d\d$/.test(u.date) || !u.items || !u.
 const ING = DATA.ingest || {};
 for (const d of ING.donors || []) if (!d.name) bad('ingest.donors: every entry needs a name');
 for (const c of ING.committees || []) if (!/^C\d{8}$/.test(c.id || '') || !(c.min > 0) || !c.name) bad('ingest.committees: every entry needs an FEC id (C and 8 digits), a name and a minimum amount');
+for (const l of ING.lobbying || []) if (!(l.registrant || l.client)) bad('ingest.lobbying: every entry needs a registrant or a client name');
 if (ING.contracts && !(ING.contracts.search && ING.contracts.parent && ING.contracts.label)) bad('ingest.contracts needs label, search and parent');
 
 // categories and sections
@@ -46,10 +47,10 @@ for (const [id, n] of Object.entries(N)) {
   const at = `card ${id}`;
   if (!n.name) bad(`${at}: no name`);
   if (!CAT[n.cat]) bad(`${at}: unknown category "${n.cat}"`);
-  if (n.also) {
-    const dir = DIRECTORY.find(p => p.id === n.also);
+  for (const who of [].concat(n.also || [])) {
+    const dir = DIRECTORY.find(p => p.id === who);
     if (!dir || dir.data === page.data) bad(`${at}: also must name another person's id from people.js`);
-    else if (!loadData(dir.data).nodes[id]) bad(`${at}: also names ${n.also}, whose map has no card "${id}"`);
+    else if (!loadData(dir.data).nodes[id]) bad(`${at}: also names ${who}, whose map has no card "${id}"`);
   }
   if (n.wiki && !isWikipedia(n.wiki)) bad(`${at}: wiki is not an English Wikipedia address`);
   if (n.link && !(n.link.u && n.link.l && /^https:\/\//.test(n.link.u))) bad(`${at}: link needs an https u and a label l`);

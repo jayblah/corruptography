@@ -21,9 +21,9 @@ Expect change. Cards are added, merged and removed, badges and groups are rename
 
 ## Files
 
-- `index.html`: the interactive page, showing the Trump map. It is the master shell. `thiel.html` is generated from it by `build-static.js` (same shell, the Thiel data file, its own description and text copy). Open either in a browser; no build or internet needed. They load the files below from the same folder, so keep them together.
+- `index.html`: the interactive page, showing the Trump map. It is the master shell. `thiel.html`, `trumpjr.html` and `erictrump.html` are generated from it by `build-static.js` (same shell, each person's data file, description, title and text copy). Open either in a browser; no build or internet needed. They load the files below from the same folder, so keep them together.
 - `people.js`: the one list of people with a map (name, hub card, portrait, page, data file). The person picker reads it in the browser and `data-loader.js` reads it in Node, so adding a person starts here.
-- `data-trump.js` and `data.js`: the map content for Trump and Thiel (cards, connections, sources, Wikipedia names, summary facts). Edit content here.
+- `data-trump.js`, `data-trumpjr.js`, `data-erictrump.js` and `data.js`: the map content for Trump, Trump Jr., Eric Trump and Thiel (cards, connections, sources, Wikipedia names, summary facts). Edit content here.
 - `app.js`: behaviour. Each kind of badge, detail block and filter chip is one entry in `FACETS`; kinds of government reach are in `GOV`.
 - `styles.css`: look and feel. Light/dark colours are defined once each with `light-dark()`; category text colours are checked for WCAG 2.1 AA contrast.
 - `bump-version.js`: `node bump-version.js 1.17` updates the version shown in the header and in the `?v=` cache-busting suffix on the stylesheet and every script (do this on every release so browsers never mix new and cached old files).
