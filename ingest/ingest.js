@@ -6,6 +6,9 @@
 //   ingest.contracts   { search, parent, label }: federal contract totals from USAspending.gov, next to what the map says (optional)
 //   ingest.donors      [{ name, match, employer, min }]: recent gifts by people on the map, from the FEC (employer: a pattern the filing must match; min: skip smaller gifts, for a name other people share)
 //   ingest.committees  [{ id, name, min }]: recent large gifts to a committee, from the FEC
+//   ingest.lobbying    [{ registrant | client }]: new lobbying filings (income, issues) from the Senate Lobbying Disclosure Act database
+//   ingest.clemency    true: pardons and commutations the Justice Department has listed lately, and whether each person is on the map
+// Every fact comes from an official record (FEC, USAspending, Senate LDA, Justice Department). Wikipedia only says which pages changed.
 // Then, for every map:
 //   Wikipedia pages on the map that changed since the last run, source links that no longer resolve, and cards with no cited source.
 // Optional environment: FEC_API_KEY (the shared DEMO_KEY works but is rate limited), SNAPSHOT (path of the Wikipedia snapshot).
@@ -71,16 +74,62 @@ async function donors(DATA, list) {
     'Large gifts to super PACs usually appear in the filings of the receiving committee as well, so check those by hand.', '');
 }
 
+// "Last, First" (FEC) or "First Last" (a card): compare first and last names only
+const nameWords = t => t.toLowerCase().replace(/[.,]/g, ' ').split(/\s+/).filter(w => w && !['jr', 'sr', 'dr', 'mr', 'mrs', 'ms', 'iii', 'ii'].includes(w));
+const nameKey = ws => ws.length ? `${ws[0]} ${ws[ws.length - 1]}` : '';
+const onMapFinder = DATA => { const known = new Set(Object.values(DATA.nodes).map(n => nameKey(nameWords(n.name)))); return known; };
+
+// ---------- Senate lobbying disclosures ----------
+async function lobbying(DATA, list) {
+  say('### New lobbying filings (Senate Lobbying Disclosure Act database)', '');
+  const years = [...new Set([new Date(cutoff).getFullYear(), new Date().getFullYear()])];
+  const rows = [], seen = new Set();
+  for (const who of list) {
+    for (const y of years) {
+      const param = who.registrant ? `registrant_name=${encodeURIComponent(who.registrant)}` : `client_name=${encodeURIComponent(who.client)}`;
+      const d = await json(`https://lda.gov/api/v1/filings/?${param}&filing_year=${y}&ordering=-dt_posted&page_size=25`);
+      for (const f of d.results) {
+        if (f.dt_posted.slice(0, 10) < cutoff || seen.has(f.filing_uuid)) continue;
+        seen.add(f.filing_uuid);
+        const money = f.income ? `income ${usd(+f.income)}` : f.expenses ? `expenses ${usd(+f.expenses)}` : '';
+        const issues = [...new Set((f.lobbying_activities || []).map(a => a.general_issue_code_display))].join('; ');
+        rows.push(row([f.dt_posted.slice(0, 10), f.registrant.name, f.client.name, `${f.filing_type_display}, ${f.filing_period_display}`, money, issues, `[filing](${f.filing_document_url})`]));
+      }
+    }
+  }
+  rows.sort().reverse();
+  // a big lobbying firm files dozens a quarter: show the newest 30
+  say(rows.length ? ['Last 90 days:', '', '| Posted | Lobbyist | Client | Filing | Money | Issues | |', '|---|---|---|---|---|---|---|', ...rows.slice(0, 30), ...(rows.length > 30 ? [`| ${rows.length - 30} more filings not shown | | | | | | |`] : [])].join('\n') : 'No new filings in the last 90 days.', '',
+    'A new client or issue is a lead. Read the filing before adding anything to a card.', '');
+}
+
+// ---------- Justice Department: pardons and commutations ----------
+async function clemency(DATA) {
+  say('### Pardons and commutations listed by the Justice Department', '');
+  const r = await get('https://www.justice.gov/pardon/clemency-grants-president-donald-j-trump-2025-present');
+  if (!r.ok) throw new Error(`${r.status} on the clemency page`);
+  const html = await r.text(), known = onMapFinder(DATA), rows = [];
+  for (const m of html.matchAll(/<h3>(?:<a[^>]*><\/a>)?([A-Z][a-z]+ \d{1,2}, \d{4})\s*-\s*([^<]*)<\/h3>([\s\S]*?)(?=<h3>|<\/main>|$)/g)) {
+    const date = new Date(m[1] + ' 12:00:00 UTC').toISOString().slice(0, 10);
+    if (date < cutoff) continue;
+    for (const t of m[3].matchAll(/<tr><td[^>]*>(?:<a[^>]*>)?([^<]+)/g)) {
+      const name = t[1].trim();
+      rows.push(row([date, m[2].trim(), name, known.has(nameKey(nameWords(name))) ? 'on the map' : 'not on the map']));
+    }
+  }
+  rows.sort().reverse();
+  say(rows.length ? ['Last 90 days:', '', '| Date | Grant | Name | |', '|---|---|---|---|', ...rows].join('\n') : 'No grants listed in the last 90 days.', '',
+    'Look at the names that are not on the map for a donor, a lobbyist or an official. The people on the map stay current through their own cards.', '');
+}
+
 // ---------- FEC: large gifts to a committee ----------
 async function committees(DATA, list) {
   for (const c of list) {
     say(`### Gifts of ${usd(c.min)} or more to ${c.name} (FEC)`, '');
     const d = await fecJson(`https://api.open.fec.gov/v1/schedules/schedule_a/?api_key=${FEC_KEY}&committee_id=${c.id}&two_year_transaction_period=${cycleOf(new Date())}&min_amount=${c.min}&min_date=${cutoff}&sort=-contribution_receipt_date&per_page=50`);
     // FEC names read "LAST, FIRST MIDDLE"; a card reads "First Last". Compare first and last names only.
-    const words = t => t.toLowerCase().replace(/[.,]/g, ' ').split(/\s+/).filter(w => w && !['jr', 'sr', 'dr', 'mr', 'mrs', 'ms', 'iii', 'ii'].includes(w));
-    const key = ws => ws.length ? `${ws[0]} ${ws[ws.length - 1]}` : '';
-    const known = new Set(Object.values(DATA.nodes).map(n => key(words(n.name))));
-    const onMap = name => { const [last, rest = ''] = name.split(','); return known.has(key([...words(rest).slice(0, 1), ...words(last).slice(-1)])); };
+    const known = onMapFinder(DATA);
+    const onMap = name => { const [last, rest = ''] = name.split(','); return known.has(nameKey([...nameWords(rest).slice(0, 1), ...nameWords(last).slice(-1)])); };
     const rows = d.results.map(r => row([r.contribution_receipt_date, r.contributor_name, usd(r.contribution_receipt_amount), r.contributor_employer || '', onMap(r.contributor_name || '') ? 'on the map' : 'not on the map']));
     say(rows.length ? ['Last 90 days:', '', '| Date | Donor | Amount | Employer on filing | |', '|---|---|---|---|---|', ...rows].join('\n') : 'No gifts that size in the last 90 days.', '',
       'Look at the names that are not on the map: a donor with a pending government decision may belong on it.', '');
@@ -89,7 +138,7 @@ async function committees(DATA, list) {
 
 // ---------- Wikipedia: pages that changed ----------
 async function wikipedia(DATA, before, after) {
-  say('### Wikipedia pages on the map that changed', '');
+  say('### Wikipedia pages on the map that changed', '', 'A pointer only. A change here is a prompt to look for the official record, not a fact to add.', '');
   const pages = Object.values(DATA.nodes).filter(n => n.wiki).map(n => ({ id: n.id, name: n.name, title: decodeURIComponent(n.wiki.split('/wiki/')[1]) }));
   const now = {};
   for (let i = 0; i < pages.length; i += 40) {
@@ -151,7 +200,7 @@ function coverage(DATA) {
 
 (async () => {
   say(`# Weekly research digest, ${new Date().toISOString().slice(0, 10)}`, '',
-    'Facts gathered from official sources. Nothing here has been added to a map. Check each item, then make any change by hand with a source.', '');
+    'Facts gathered from official records: the Federal Election Commission, USAspending.gov, the Senate lobbying disclosure database and the Justice Department. Wikipedia is used only to point at pages that changed; it is not a source for anything on a map. Nothing here has been added to a map. Check each item, then make any change by hand with a source.', '');
   // the snapshot holds the Wikipedia revisions seen last week, one entry per data file (an older flat file belonged to the first map)
   let saved = fs.existsSync(SNAPSHOT) ? JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8')) : {};
   if (saved && !PAGES.some(p => saved[p.data])) saved = Object.keys(saved).length ? { [PAGES[0].data]: saved } : {};
@@ -163,6 +212,8 @@ function coverage(DATA) {
     if (cfg.contracts) steps.push(['contracts', () => contracts(DATA, cfg.contracts)]);
     if (cfg.donors) steps.push(['donors', () => donors(DATA, cfg.donors)]);
     if (cfg.committees) steps.push(['committees', () => committees(DATA, cfg.committees)]);
+    if (cfg.lobbying) steps.push(['lobbying', () => lobbying(DATA, cfg.lobbying)]);
+    if (cfg.clemency) steps.push(['clemency', () => clemency(DATA)]);
     steps.push(['wikipedia', () => wikipedia(DATA, saved[page.data], after)], ['sourceLinks', () => sourceLinks(DATA)], ['coverage', () => coverage(DATA)]);
     for (const [name, run] of steps) {
       try { await run(); } catch (e) { say(`_${name} could not run: ${e.message}_`, ''); }
