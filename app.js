@@ -1,5 +1,5 @@
 // Network map behaviour. Content lives in data.js, styling in styles.css.
-// To add a badge/detail type or a filter chip, add one entry to FACETS. The kinds of government reach (govKinds) are in data.js.
+// To add a badge/detail type or a filter chip, add one entry to facets.js (and, for a chip, to BAR below). The kinds of government reach (govKinds) are in data.js.
 (() => {
   'use strict';
   const { nodes: N, edges: E, cats: CAT, sections: SECTIONS, govKinds: GOV, people: PEOPLE, portraits: PICS } = DATA;
@@ -93,7 +93,8 @@
   // A section of the details view: collapsible, open by default; `extra` (badges) sits beside the heading.
   const block = (color, head, body, ic, extra = '') => `<details class="dsec c-${color}" open><summary class="h">${iconed(ic, head)}${extra}</summary>${body}</details>`;
 
-  // Facets: one entry per kind of badge / detail block / filter chip. Fields:
+  // Facets: one entry per kind of badge / detail block / filter chip. Most are plain data in facets.js (key, label, colour, icon, heading, chip name);
+  // the few that need code (their own test or text) have it in FACET_LOGIC below. Fields of a facet:
   //   key + color + icon       identity (key is also the filter id and, by default, the node field it reads)
   //   label, desc              badge text and its legend description
   //   has(n), text(n)          whether a node gets the badge/block, and the text shown (default: n[key])
@@ -104,43 +105,22 @@
   //   filter(n)                what the filter matches (default: has)
   const facet = def => {
     const f = { has: n => n[def.key], text: n => n[def.key], ...def };
+    if (def.headAlt) f.head = n => n[def.headAlt[0]] ? def.headAlt[1] : def.head; // a card with that field gets the other heading
     if (f.label) {
       f.specs ||= [{ label: f.label, color: f.color, icon: f.icon, f: f.key, title: f.desc }];
       f.badges ||= n => f.has(n) ? f.specs : [];
     }
     return f;
   };
-  // The order of the badges and of the blocks of a card's details: money first, then power, then politics, then the rest alphabetically.
-  const FACETS = [
-    facet({ key: 'fund', color: 'green', icon: 'fund', label: 'Money', desc: 'Money',
-      head: 'Money', chip: 'Money' }),
-    facet({ key: 'gov', color: 'navy', icon: 'official', label: 'Power', has: n => n.gov, text: n => n.gov.text,
-      specs: GOV.map(govSpec), badges: n => n.gov ? n.gov.kinds.map(k => govSpec(GOV_BY_KEY[k])) : [],
-      head: 'Power', lead: true }),
-    facet({ key: 'gop', color: 'red', icon: 'gop', label: 'Republican', desc: 'Republican', text: n => n.partyNote || 'Republican', partyBadge: true,
-      has: n => n.party === 'gop' || n.party === 'both', head: 'Party', chip: 'Republican' }),
-    facet({ key: 'dem', color: 'blue', icon: 'dem', label: 'Democrat', desc: 'Democrat', text: n => n.partyNote || 'Democrat', partyBadge: true,
-      has: n => n.party === 'dem' || n.party === 'both', head: 'Party', inPanel: n => n.party === 'dem', chip: 'Democrat' }),
-    facet({ key: 'views', color: 'gold', icon: 'views', label: 'Views', desc: 'Anti-democracy views',
-      has: n => n.anti || n.views, fallback: 'Flagged as echoing these views',
-      head: n => n.anti ? 'Anti-Democracy' : 'Views',
-      chip: 'Anti-Democracy', chipId: 'anti', chipTest: n => n.anti || n.cat === 'net' || consOf(n.id).some(e => N[other(e, n.id)].cat === 'net') }), // network states and startup cities, and the people tied to one, count as anti-democracy
-    facet({ key: 'faith', color: 'purple', icon: 'faith', label: 'Christian Nationalism', desc: 'Christian nationalist tie',
-      head: 'Christian Nationalist Association',
-      chip: 'Christian Nationalism', filter: n => n.faith || n.cat === 'faith' }),
-    facet({ key: 'cos', color: 'pink', icon: 'cos', label: 'Companies', desc: 'Companies listed',
-      head: 'Companies / Projects', commas: true }),
-    facet({ key: 'crypto', color: 'sky', icon: 'crypto', label: 'Crypto', desc: 'Crypto tie',
-      head: 'Crypto', chip: 'Crypto' }),
-    facet({ key: 'pardon', color: 'orange', icon: 'pardon', label: 'Pardon', desc: 'Pardon or commutation',
-      head: 'Pardon', chip: 'Pardons' }),
-    facet({ key: 'foreign', color: 'purple', icon: 'abroad', label: 'Foreign money', desc: 'Money from a foreign government or its funds',
-      head: 'Foreign money', chip: 'Foreign money' }),
-    facet({ key: 'dropped', color: 'slate', icon: 'dropped', label: 'Case dropped', desc: 'Prosecution dropped or investigation closed',
-      head: 'Case dropped', chip: 'Cases dropped' }),
-    facet({ key: 'settle', color: 'pink', icon: 'settle', label: 'Settlement', desc: 'Paid Trump or his library fund to settle a suit',
-      head: 'Settlement', chip: 'Settlements' }),
-  ];
+  const FACET_LOGIC = {
+    gov: { has: n => n.gov, text: n => n.gov.text, specs: GOV.map(govSpec), badges: n => n.gov ? n.gov.kinds.map(k => govSpec(GOV_BY_KEY[k])) : [] },
+    gop: { has: n => n.party === 'gop' || n.party === 'both', text: n => n.partyNote || 'Republican', partyBadge: true },
+    dem: { has: n => n.party === 'dem' || n.party === 'both', text: n => n.partyNote || 'Democrat', partyBadge: true, inPanel: n => n.party === 'dem' },
+    views: { has: n => n.anti || n.views, chipTest: n => n.anti || n.cat === 'net' || consOf(n.id).some(e => N[other(e, n.id)].cat === 'net') }, // network states and startup cities, and the people tied to one, count as anti-
+    faith: { filter: n => n.faith || n.cat === 'faith' },
+  };
+  // The order of the badges and of the blocks of a card's details: money first, then power, then politics, then the rest alphabetically (the order of facets.js).
+  const FACETS = FACET_DEFS.map(d => facet({ ...d, ...FACET_LOGIC[d.key] }));
 
   // Filters: one per facet (the anti-democracy one has its own id) and one per kind of government reach.
   const FILTERS = {};
