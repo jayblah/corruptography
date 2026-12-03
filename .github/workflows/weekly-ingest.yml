@@ -1,6 +1,6 @@
 name: Weekly research digest
 
-# Every Monday: gather facts from official sources (USAspending, the FEC, Wikipedia) for every person's map and open an issue listing what to look at.
+# Every Monday: gather facts from official sources (USAspending, the FEC, SEC EDGAR, Wikipedia) for every person's map and open an issue listing what to look at.
 # Whom to look up comes from the `ingest` block in each map's data file. It never edits a map. Changes are still made by hand, with a source, in a pull request.
 on:
   schedule:
@@ -29,6 +29,7 @@ jobs:
         run: node ingest/ingest.js
         env:
           FEC_API_KEY: ${{ secrets.FEC_API_KEY }} # optional; the shared DEMO_KEY is used when this is empty
+          SEC_CONTACT: ${{ secrets.SEC_CONTACT }} # an email address the SEC requires in the User-Agent; the filings step is skipped when empty
       - name: Open an issue
         env:
           GH_TOKEN: ${{ github.token }}
