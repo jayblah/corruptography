@@ -26,6 +26,14 @@ const PAGES = [
     ['filtered by a chip', async p => { await p.click('.chip[data-f=pardon]'); }],
     ['the person menu open', async p => { await p.click('[data-dd=who]'); }],
   ] },
+  { file: 'trumpjr.html', states: [
+    ['home', async () => {}],
+    ['card pinned', async p => { await p.click('.card[data-id=Raskin] .n'); }],
+  ] },
+  { file: 'erictrump.html', states: [
+    ['home', async () => {}],
+    ['card pinned', async p => { await p.click('.card[data-id=Gould] .n'); }],
+  ] },
 ];
 
 // Opens the page in the given scheme and reaches the given state; returns the page and any errors it logged.

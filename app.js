@@ -46,8 +46,8 @@
   const ENTRE = new RegExp('(?<![A-Za-z0-9])(' + Object.keys(ENT).sort((a, b) => b.length - a.length)
     .map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![A-Za-z0-9])', 'g');
   const linkNames = s => s.replace(ENTRE, m => extLink('wk', ENT[m], m, `title="${ENT[m].startsWith(WIKI) ? 'Wikipedia' : 'Source'}: ${m}"`));
-  // Figures get a colour of their own: money in green, every other number (counts, percentages, months) in amber. Years, days after a month name and numbers inside names (H200, 10b5-1) are left alone.
-  const NUMBERS = new RegExp(MONEY.source + '|' + String.raw`(?<![A-Za-z0-9$#.,/-])(?<!\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.? )(?!(?:1[5-9]|20)\d\d(?!\d))\d(?:[\d,]*\d)?(?:\.\d+)?%?(?![A-Za-z0-9-])`, 'g');
+  // Figures get a colour of their own: money in green, every other number (counts, percentages, months) in amber. Years, days after a month name and numbers inside names (H200, 10b5-1) are left alone, and so is a number joined to a name by a no-break space (Hut 8).
+  const NUMBERS = new RegExp(MONEY.source + '|' + String.raw`(?<![A-Za-z0-9$#.,/ -])(?<!\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.? )(?!(?:1[5-9]|20)\d\d(?!\d))\d(?:[\d,]*\d)?(?:\.\d+)?%?(?![A-Za-z0-9-])`, 'g');
   const money = s => s.split(/(<[^>]*>)/).map((t, i) => i % 2 ? t : t.replace(NUMBERS, m => m[0] === '$' ? `<span class="money">${m}</span>` : `<span class="fig">${m}</span>`)).join('');
   // A block of prose as bullets: one per sentence and per semicolon clause (a sentence ends after a lowercase letter, digit or closing mark, so "U.S. Army" stays whole, but never after a title or other abbreviation, so "Sen. Jon Tester" does too); `commas` splits a list of names instead.
   const SENTENCE_END = /(?<=[a-z0-9)"'%][.!?])(?<!\b(?:Sens?|Reps?|Gov|Gen|Fr|Dr|Mr|Mrs|Ms|Jr|Sr|St|Inc|incl|vs)\.)\s+/;
@@ -619,10 +619,8 @@
       + `<figcaption>Photo: ${c[2] ? extLink('', c[2], `${esc(c[0])}<span class="sr">${NEW_TAB}</span>`) : esc(c[0])}${c[1] ? ', ' + esc(c[1]) : ''}</figcaption></figure>` : '';
   };
   // a person with a map of their own, or a card on another person's map, links across (the other map's hub opens its home page)
-  const alsoLink = n => {
-    const o = n.also && (typeof DIRECTORY === 'undefined' ? [] : DIRECTORY).find(p => p.id === n.also);
-    return o ? `<div class="hint"><a href="${esc(o.hub === n.id ? o.href : `${o.href}#card=${n.id}`)}">Also on the ${esc(o.name)} map</a></div>` : '';
-  };
+  const alsoLink = n => [].concat(n.also || []).map(id => (typeof DIRECTORY === 'undefined' ? [] : DIRECTORY).find(p => p.id === id)).filter(Boolean)
+    .map(o => `<div class="hint"><a href="${esc(o.hub === n.id ? o.href : `${o.href}#card=${n.id}`)}">Also on the ${esc(o.name)} map</a></div>`).join('');
   function showDetails(id) {
     armed = null;
     const n = N[id], cons = consOf(id);
