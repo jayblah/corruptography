@@ -11,7 +11,7 @@
 // Every fact comes from an official record (FEC, USAspending, Senate LDA, Justice Department). Wikipedia only says which pages changed.
 // Then, for every map:
 //   Wikipedia pages on the map that changed since the last run, source links that no longer resolve, and cards with no cited source.
-// Optional environment: FEC_API_KEY (the shared DEMO_KEY works but is rate limited), SNAPSHOT (path of the Wikipedia snapshot).
+// Optional environment: FEC_API_KEY or FEC_KEY in .env.local (the shared DEMO_KEY works but is rate limited), SNAPSHOT (path of the Wikipedia snapshot).
 const fs = require('fs');
 const path = require('path');
 const { loadData, PAGES } = require('../data-loader.js');
@@ -24,7 +24,9 @@ const say = (...lines) => out.push(...lines);
 const usd = n => n >= 1e9 ? `$${(n / 1e9).toFixed(2)}B` : n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : `$${Math.round(n).toLocaleString('en-US')}`;
 const get = async (url, opts = {}) => fetch(url, { ...opts, headers: { 'User-Agent': UA, ...(opts.headers || {}) }, signal: AbortSignal.timeout(25000) });
 const json = async (url, opts) => { const r = await get(url, opts); if (!r.ok) throw new Error(`${r.status} ${url}`); return r.json(); };
-const FEC_KEY = process.env.FEC_API_KEY || 'DEMO_KEY';
+// the key: the FEC_API_KEY variable (the workflow sets it from a repository secret), else FEC_API_KEY or FEC_KEY in .env.local (git-ignored) for a local run, else the shared DEMO_KEY
+const localKey = () => { try { const m = fs.readFileSync(path.join(__dirname, '..', '.env.local'), 'utf8').match(/^(?:FEC_API_KEY|FEC_KEY)=(.+)$/m); return m && m[1].trim(); } catch { return ''; } };
+const FEC_KEY = process.env.FEC_API_KEY || localKey() || 'DEMO_KEY';
 const cutoff = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
 const cycleOf = d => d.getFullYear() % 2 ? d.getFullYear() + 1 : d.getFullYear(); // FEC two-year periods end in even years
 const cycles = [...new Set([cycleOf(new Date(cutoff)), cycleOf(new Date())])];
