@@ -8,7 +8,8 @@ const DATA={
  hub:"TrumpJr",
  ingest:{ // whom the weekly digest looks up (ingest/ingest.js)
   donors:[{name:"Trump, Donald J. Jr.",match:"^TRUMP, DONALD J"},{name:"Mercer, Rebekah"},{name:"Malik, Omeed"},{name:"Buskirk, Christopher"},{name:"Power, Chris",employer:"HADRIAN"}],
-  lobbying:[{client:"1789 Capital"},{client:"Polymarket"},{client:"Kalshi"},{client:"Hadrian"},{client:"GrabAGun"},{client:"Vulcan Elements"}]
+  lobbying:[{client:"1789 Capital"},{client:"Polymarket"},{client:"Kalshi"},{client:"Hadrian"},{client:"GrabAGun"},{client:"Vulcan Elements"}],
+  filings:[{ticker:"GUN"},{ticker:"UMAC"}]
  },
  description:"Sourced maps of the money, power and relationships around powerful people ruining American democracy. Now showing Donald Trump Jr.'s network, covering 1789 Capital and its portfolio, prediction markets, crypto ventures and the congressional requests for records. Filter by badge, trace connections and find how any two are linked.",
  updates:[

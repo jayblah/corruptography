@@ -13,6 +13,7 @@ const DATA={
   donors:[{name:"Musk, Elon"},{name:"Adelson, Miriam"},{name:"Milton, Trevor"},{name:"Sacks, David",employer:"CRAFT|YAMMER|GENI|INFORMATION REQUESTED",min:1000},{name:"Lutnick, Howard"},{name:"Yass, Jeffrey"},{name:"Kidan, Adam"},{name:"Walczak, Paul"},{name:"Redstone, Shari"},{name:"Herrera, Isabela"},{name:"Power, Chris",employer:"HADRIAN"}],
   committees:[{id:"C00892471",name:"MAGA Inc.",min:1000000},{id:"C00879510",name:"America PAC",min:1000000}],
   lobbying:[{registrant:"Checkmate Government Relations"},{client:"World Liberty Financial"},{client:"Binance"}],
+  filings:[{ticker:"DJT"}],
   clemency:true
  },
  description:"Sourced maps of the money, power and relationships around powerful people ruining American democracy. Now showing Donald Trump's network, covering crypto ventures, pardons, foreign money and settlements. Filter by badge, trace connections and find how any two are linked.",
