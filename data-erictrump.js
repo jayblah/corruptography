@@ -9,7 +9,8 @@ const DATA={
  ingest:{ // whom the weekly digest looks up (ingest/ingest.js)
   donors:[{name:"Trump, Eric",match:"^TRUMP, ERIC"},{name:"Witkoff, Steven"},{name:"Witkoff, Zachary"}],
   committees:[{id:"C00892471",name:"MAGA Inc.",min:1000000}],
-  lobbying:[{client:"World Liberty Financial"},{client:"American Bitcoin"},{client:"Hut 8"},{client:"Dar Global"},{client:"Trump Organization"}]
+  lobbying:[{client:"World Liberty Financial"},{client:"American Bitcoin"},{client:"Hut 8"},{client:"Dar Global"},{client:"Trump Organization"}],
+  filings:[{ticker:"ABTC"},{ticker:"HUT"}]
  },
  description:"Sourced maps of the money, power and relationships around powerful people ruining American democracy. Now showing Eric Trump's network, covering American Bitcoin, World Liberty Financial, the Trump Organization's Gulf property deals and the bank charter for the family's crypto business. Filter by badge, trace connections and find how any two are linked.",
  updates:[
