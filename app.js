@@ -239,19 +239,26 @@
   }
   // The chosen filters: any number. Everything that sets a filter (chips, checkboxes, badges, counts) shows which ones are active.
   const sel = new Set();
-  const matchesFilters = n => BAR.every(g => { const on = g.keys.filter(k => sel.has(k)); return !on.length || on.some(k => FILTERS[k].test(n)); });
+  const matchesSet = (n, set) => BAR.every(g => { const on = g.keys.filter(k => set.has(k)); return !on.length || on.some(k => FILTERS[k].test(n)); });
+  const matchesFilters = n => matchesSet(n, sel);
+  // a filter that would leave no cards, given the others already chosen, is greyed (it can still be chosen)
+  const leavesNone = k => !Object.values(N).some(n => matchesSet(n, new Set([...sel, k])));
   const syncButtons = () => {
     $$('[data-f]').forEach(b => {
       const on = sel.has(b.dataset.f);
       b.classList.toggle('on', on);
       if (b.type === 'checkbox') b.checked = on;
       else if (b.classList.contains('chip')) b.setAttribute('aria-pressed', on);
+      const none = !on && sel.size > 0 && leavesNone(b.dataset.f);
+      (b.closest('.opt') || b).classList.toggle('none', none);
+      (b.closest('.opt') || b).title = none ? 'No cards match with the filters already chosen' : '';
     });
     $('#fToggle .dd-n').textContent = sel.size || '';
     $('#fToggle').setAttribute('aria-label', sel.size ? `Filters (${sel.size} on)` : 'Filters');
     BAR.filter(g => g.id).forEach(g => { // a dropdown's button shows how many of its options are on
       const n = g.keys.filter(k => sel.has(k)).length, btn = $(`[data-dd="${g.id}"]`);
       btn.classList.toggle('on', n > 0);
+      btn.classList.toggle('none', !n && sel.size > 0 && g.keys.every(k => leavesNone(k)));
       btn.querySelector('.dd-n').textContent = n ? `(${n})` : '';
     });
   };
@@ -551,7 +558,7 @@
 
   // The connections of one card as a star: the card in the middle, each connected card on an ellipse around it.
   // Written by hand (a star needs no layout engine, and the strict policy rules out a library loaded from elsewhere).
-  const GRAPH = { w: 880, h: 500, rx: 270, ry: 180, r: 21, rc: 38, maxNodes: 16 }; // size, ellipse radii, bubble radii, most bubbles on the ring (a card with more is shown grouped instead)
+  const GRAPH = { w: 880, h: 500, rx: 270, ry: 180, r: 21, rc: 38, maxNodes: DATA.graphMax || 16 }; // size, ellipse radii, bubble radii, most bubbles on the ring (a card with more is shown grouped instead; a data file can set graphMax)
   const nameLines = name => {
     if (name.length <= 14 || !name.includes(' ')) return [name];
     const mid = name.length / 2, spaces = [...name].map((c, i) => c === ' ' ? i : -1).filter(i => i >= 0);
