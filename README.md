@@ -27,6 +27,7 @@ Expect change. Cards are added, merged and removed, badges and groups are rename
 - `app.js`: behaviour. Each kind of badge, detail block and filter chip is one entry in `FACETS`; kinds of government reach are in `GOV`.
 - `styles.css`: look and feel. Light/dark colours are defined once each with `light-dark()`; category text colours are checked for WCAG 2.1 AA contrast.
 - `bump-version.js`: `node bump-version.js 1.17` updates the version shown in the header and in the `?v=` cache-busting suffix on the stylesheet and every script (do this on every release so browsers never mix new and cached old files).
+- Every card has a `hook` (one sentence, shown on the small card and first in the details). Its tie to the central person is a full sentence, shown as "Connection to ...", and a card with a story carries a short `story` paragraph. `check.js` checks their shape.
 - `facets.js`: the kinds of fact a card can carry (key, label, colour, icon, heading, chip name). `app.js` builds the badges, detail blocks and filter chips from it, and `data-loader.js` builds the text-copy field list from it.
 - `data-loader.js`: how the Node tools (`check.js`, `check-links.js`, `build-static.js`) read the data files.
 - `img/`: portraits of the people on the map (Wikimedia Commons, freely licensed; credits live in `data.js` under `portraits`). People without a free photo show initials.
