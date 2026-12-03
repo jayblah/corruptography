@@ -606,11 +606,17 @@
     return c ? `<figure class="dpic"><img src="img/${id}-lg.webp" alt="" width="240" height="240">`
       + `<figcaption>Photo: ${c[2] ? extLink('', c[2], `${esc(c[0])}<span class="sr">${NEW_TAB}</span>`) : esc(c[0])}${c[1] ? ', ' + esc(c[1]) : ''}</figcaption></figure>` : '';
   };
+  // a person with a map of their own, or a card on another person's map, links across (the other map's hub opens its home page)
+  const alsoLink = n => {
+    const o = n.also && (typeof DIRECTORY === 'undefined' ? [] : DIRECTORY).find(p => p.id === n.also);
+    return o ? `<div class="hint"><a href="${esc(o.hub === n.id ? o.href : `${o.href}#card=${n.id}`)}">Also on the ${esc(o.name)} map</a></div>` : '';
+  };
   function showDetails(id) {
     const n = N[id], cons = consOf(id);
     const links = cornerLinks(n, 'inline'); // the same round links as on the card, beside the name, in the hub's plain style
     cardBody.innerHTML = portraitCredit(id) + `<div class="dtitle"><h2 id="cardTitle">${esc(n.name)}</h2>${facetHtml.pills(n, f => f.partyBadge)}${n.id === HUB ? '' : `<span class="cat cat-${n.cat}">${CAT[n.cat] || ''}</span>`}${links}</div>`
       + (n.sub.length ? `<div class="hint">${subText(n)}</div>` : '')
+      + alsoLink(n)
       + (rel[id] ? `<p><b>Link to ${esc(HUB_SHORT)}:</b> ${fmt(rel[id])}</p>` : '')
       + '<hr class="dsep"><div class="dtools"><button type="button" class="linkbtn" data-toggleall>Collapse all</button></div>'
       + facetHtml.panel(n)
