@@ -4,7 +4,7 @@
 // every change to a map is still made by hand, with a source, in a pull request.
 // It runs for every person's map (PAGES in data-loader.js). Each map's data file says whom to look up in its `ingest` block:
 //   ingest.contracts   { search, parent, label }: federal contract totals from USAspending.gov, next to what the map says (optional)
-//   ingest.donors      [{ name, match, employer }]: recent gifts by people on the map, from the FEC
+//   ingest.donors      [{ name, match, employer, min }]: recent gifts by people on the map, from the FEC (employer: a pattern the filing must match; min: skip smaller gifts, for a name other people share)
 //   ingest.committees  [{ id, name, min }]: recent large gifts to a committee, from the FEC
 // Then, for every map:
 //   Wikipedia pages on the map that changed since the last run, source links that no longer resolve, and cards with no cited source.
@@ -61,6 +61,7 @@ async function donors(DATA, list) {
       for (const r of d.results) {
         if (!re.test(r.contributor_name || '')) continue; // the name search also returns similar names
         if (who.employer && !new RegExp(who.employer, 'i').test(r.contributor_employer || '')) continue;
+        if (who.min && r.contribution_receipt_amount < who.min) continue; // a common name draws many small gifts from other people
         if (r.contribution_receipt_date >= cutoff) rows.push(row([r.contribution_receipt_date, who.name, `${r.contribution_receipt_amount < 0 ? '-' : ''}${usd(Math.abs(r.contribution_receipt_amount))}`, r.committee.name, r.contributor_employer || '']));
       }
     }
