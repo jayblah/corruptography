@@ -54,7 +54,6 @@ function inject(html, block) {
 
 // The page for one person: the master page with this person's data file, address, description and text copy.
 function pageFor(master, page, data) {
-  if (page.html === PAGES[0].html) return inject(master, render(data));
   const setContent = (html, tag, value) => { // sets the content="" of the <meta> that starts with tag
     const at = html.indexOf(tag);
     if (at < 0) throw new Error('index.html has no ' + tag);
@@ -63,9 +62,12 @@ function pageFor(master, page, data) {
   };
   const siteUrl = master.match(/<meta property="og:url" content="([^"]*)"/)[1];
   let html = master.split(PAGES[0].data + '?v=').join(page.data + '?v=');
+  const title = 'Corruptography™: ' + data.pageTitle; // the home page (the master) is the site's own address
+  html = html.replace(/<title>[^<]*<\/title>/, () => '<title>' + title.replace(/&/g, '&amp;') + '</title>');
+  html = setContent(html, '<meta property="og:title" content="', title);
   html = setContent(html, '<meta name="description" content="', data.description);
   html = setContent(html, '<meta property="og:description" content="', data.description);
-  html = setContent(html, '<meta property="og:url" content="', siteUrl + page.html);
+  if (page.html !== PAGES[0].html) html = setContent(html, '<meta property="og:url" content="', siteUrl + page.html);
   return inject(html, render(data));
 }
 

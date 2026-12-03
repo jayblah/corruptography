@@ -5,10 +5,11 @@
 const DATA={
  repo:"https://github.com/jayblah/corruptography",
  hubShort:"Trump",
+ pageTitle:"Donald Trump's network", // the page title and the title shown when the page is shared
  reachLabel:"Government ties on this map", // the heading of the counts under his name (the default, "Reach into government", suits someone outside government)
  hub:"Trump",
  ingest:{ // whom the weekly digest looks up (ingest/ingest.js)
-  donors:[{name:"Musk, Elon"},{name:"Adelson, Miriam"},{name:"Milton, Trevor"},{name:"Sacks, David"},{name:"Lutnick, Howard"}],
+  donors:[{name:"Musk, Elon"},{name:"Adelson, Miriam"},{name:"Milton, Trevor"},{name:"Sacks, David",employer:"CRAFT|YAMMER|GENI|INFORMATION REQUESTED",min:1000},{name:"Lutnick, Howard"}],
   committees:[{id:"C00892471",name:"MAGA Inc.",min:1000000},{id:"C00879510",name:"America PAC",min:1000000}]
  },
  description:"Sourced maps of the money, power and relationships around powerful people ruining American democracy. Now showing Donald Trump's network, covering crypto ventures, pardons, foreign money and settlements. Filter by badge, trace connections and find how any two are linked.",

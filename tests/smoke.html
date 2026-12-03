@@ -6,9 +6,13 @@
      The title becomes PASS or FAIL; headless Chrome can read it with --dump-dom (see .github/workflows/checks.yml). -->
 <h1>Smoke test</h1>
 <pre id="out">running…</pre>
-<iframe id="app" src="../thiel.html" title="page under test"></iframe>
+<iframe id="app" title="page under test"></iframe>
 <script src="../people.js"></script>
-<script src="../data.js"></script>
+<script>
+// which person's page to test: tests/smoke.html?p=trump or ?p=thiel (the default); the data file is read here too, to know what the page should show
+const WHO = DIRECTORY.find(p => p.id === new URLSearchParams(location.search).get('p')) || DIRECTORY.find(p => p.id === 'thiel');
+document.write('<script src="../' + WHO.data + '"><\/script>');
+</script>
 <script>
 const frame = document.getElementById('app'), out = document.getElementById('out');
 const results = [];
@@ -23,6 +27,13 @@ frame.addEventListener('load', async () => {
     const N = DATA.nodes, E = DATA.edges; // the page's own data, loaded below (the page's policy forbids reading it with eval)
     const dimmed = () => $$('.card.dim, .card.gone').length; // greyed (hover, selection) or hidden (filter, search)
     const shown = () => $$('.card').length - dimmed();
+    // cards to use, chosen from the data so the same test runs on every map
+    const hubId = DATA.hub, others = Object.values(N).filter(n => n.id !== hubId);
+    const deg = id => E.filter(e => e.a === id || e.b === id).length;
+    const pinId = others.find(n => deg(n.id) >= 3 && deg(n.id) <= 12).id;   // a card with a connection graph
+    const toId = others.filter(n => n.id !== pinId && deg(n.id) >= 1).pop().id; // somewhere to find a path to
+    const partyId = others.find(n => n.party === 'gop').id;
+    const searchTerm = N[pinId].name.split(' ').pop().toLowerCase();
     const expected = test => Object.values(N).filter(test).length + (test(N[DATA.hub]) ? 0 : 1); // the hub never dims, so it is always shown
 
     // structure
@@ -41,21 +52,30 @@ frame.addEventListener('load', async () => {
     $('.chip[data-f=fund]').click();
     check('a filter keeps a tab on the first card of each group still showing', tabsOk() && $$('.glabel').length > 0, `${$$('.glabel').length} tabs`);
     $('#count [data-clear]').click();
-    check('a card has its party badge in its badge row, not a corner', !!$('.card[data-id=Musk] .pills .pill[aria-label=Republican]') && !$(".card:not(.hero) .hd > .party"));
+    check('a card has its party badge in its badge row, not a corner', !!$(`.card[data-id=${partyId}] .pills .pill[aria-label=Republican]`) && !$(".card:not(.hero) .hd > .party"));
 
     // filters, badges and the result count
     const chip = id => $(`.chip[data-f="${id}"], input[data-f="${id}"]`); // a chip, or a checkbox in a dropdown
-    chip('anti').click();
-    const isNet = id => N[id].cat === 'net' || E.some(e => (e.a === id && N[e.b].cat === 'net') || (e.b === id && N[e.a].cat === 'net'));
-    const antiExpected = expected(n => n.anti || isNet(n.id));
-    check('anti-democracy chip spotlights the flagged cards', shown() === antiExpected, `${shown()} shown, expected ${antiExpected}`);
-    check('result count is shown', /of \d+ shown/.test($('#count').textContent), $('#count').textContent);
-    check('the status line names the active filter', $('#count').textContent.includes('Anti-Democracy'), $('#count').textContent);
-    $('#count [data-clear]').click();
-    check('the status line has a Clear button', dimmed() === 0 && $('#count').textContent === '');
-    chip('anti').click();
-    chip('anti').click();
-    check('clicking the chip again clears the filter', dimmed() === 0 && $('#count').textContent === '');
+    if (chip('anti')) {
+      chip('anti').click();
+      const isNet = id => N[id].cat === 'net' || E.some(e => (e.a === id && N[e.b].cat === 'net') || (e.b === id && N[e.a].cat === 'net'));
+      const antiExpected = expected(n => n.anti || isNet(n.id));
+      check('anti-democracy chip spotlights the flagged cards', shown() === antiExpected, `${shown()} shown, expected ${antiExpected}`);
+      check('result count is shown', /of \d+ shown/.test($('#count').textContent), $('#count').textContent);
+      check('the status line names the active filter', $('#count').textContent.includes('Anti-Democracy'), $('#count').textContent);
+      $('#count [data-clear]').click();
+      check('the status line has a Clear button', dimmed() === 0 && $('#count').textContent === '');
+      chip('anti').click();
+      chip('anti').click();
+      check('clicking the chip again clears the filter', dimmed() === 0 && $('#count').textContent === '');
+    }
+    // each filter that suits this map: it finds exactly the cards that carry the field
+    for (const k of ['faith', 'crypto', 'pardon', 'dropped', 'foreign', 'settle'].filter(k => chip(k))) {
+      chip(k).click();
+      const want = expected(n => k === 'faith' ? n.faith || n.cat === 'faith' : n[k]);
+      check('the ' + k + ' chip finds the cards that carry it', shown() === want, shown() + ' shown, expected ' + want);
+      chip(k).click();
+    }
     check('cards leave the dates to the details view', ![...$$('.card .r')].some(r => /\((?:[A-Z][a-z]{2} )?\d{4}/.test(r.textContent)));
     chip('dem').click();
     check('the Dem filter finds the cards marked Democrat or both', shown() === expected(n => n.party === 'dem' || n.party === 'both'), `${shown()} shown`);
@@ -102,7 +122,7 @@ frame.addEventListener('load', async () => {
 
     // search
     const q = $('#q');
-    q.value = 'yarvin'; q.dispatchEvent(new win.Event('input'));
+    q.value = searchTerm; q.dispatchEvent(new win.Event('input'));
     check('search finds cards by name and by connection text', shown() >= 2, `${shown()} shown`);
     q.value = 'zzzzzz'; q.dispatchEvent(new win.Event('input'));
     check('search with no hits says so', $('#count').textContent.includes('No matches'));
@@ -110,33 +130,33 @@ frame.addEventListener('load', async () => {
     check('clearing the search restores everything', dimmed() === 0);
 
     // selecting a card: details, page references, address bar, connection lines
-    $('.card[data-id=Vance] .n').click();
-    check('pinning a card opens its details dialog', $('#cardBody h2').textContent === 'JD Vance');
-    check('pinning writes the card into the address', win.location.hash.includes('card=Vance'));
-    check('connection lines are drawn from card borders', $$('#stage path.edge').length === E.filter(e => e.a === 'Vance' || e.b === 'Vance').length);
+    $(`.card[data-id=${pinId}] .n`).click();
+    check('pinning a card opens its details dialog', $('#cardBody h2').textContent === N[pinId].name);
+    check('pinning writes the card into the address', win.location.hash.includes('card=' + pinId));
+    check('connection lines are drawn from card borders', $$('#stage path.edge').length === deg(pinId));
     check('source links end in an arrow icon, not a text badge', $$('#cardBody .srcl .ext').length > 0 && !$('#cardBody .srcl i'));
     check('card dialog offers a correction link', !!$('#cardBody a.wl[href*="issues/new"]'));
 
     // how is A connected to B
     const sel = $('#pathSel');
-    sel.value = 'Musk'; sel.dispatchEvent(new win.Event('change', { bubbles: true }));
+    sel.value = toId; sel.dispatchEvent(new win.Event('change', { bubbles: true }));
     check('a path is found and listed', $$('#pathResult .con').length >= 2, $('#pathResult').textContent.slice(0, 80));
-    check('the path is written into the address', /to=Musk/.test(win.location.hash));
+    check('the path is written into the address', win.location.hash.includes('to=' + toId));
     const via = $('#pathResult [data-via]');
     if (via) {
       const before = $$('#pathResult .con').length;
       $$('#pathResult [data-via]').find(b => !b.classList.contains('on')).click();
-      check('the route can switch between "without Thiel" and "via Thiel"', $$('#pathResult .con').length !== before || /via=any/.test(win.location.hash));
+      check('the route can switch between "without the hub" and "via the hub"', $$('#pathResult .con').length !== before || /via=any/.test(win.location.hash));
     }
-    win.location.hash = '#card=Yarvin&to=Vance&filter=crypto';
+    win.location.hash = `#card=${pinId}&to=${toId}&filter=fund`;
     await wait(100);
-    check('the address restores a card, a path and a filter', $('#cardBody h2').textContent === 'Curtis Yarvin' && $('#pathSel').value === 'Vance' && $(`.chip[data-f=crypto]`).classList.contains('on'));
+    check('the address restores a card, a path and a filter', $('#cardBody h2').textContent === N[pinId].name && $('#pathSel').value === toId && $(`.chip[data-f=fund]`).classList.contains('on'));
     doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     check('Escape clears the selection and the address', !$('.card.sel') && !win.location.hash.includes('card='));
     check('unpinning leaves no stale pressed state on card names', !$$('.card .n[aria-pressed]').length);
 
     // the hub's many connections are grouped by kind of tie, not drawn as a star
-    win.location.hash = '#card=T';
+    win.location.hash = '#card=' + DATA.hub;
     await wait(100);
     const hubCons = E.filter(e => e.a === DATA.hub || e.b === DATA.hub).length;
     check('the hub card groups its connections by kind of tie', $$('#cardBody .grp').length >= 3 && $$('#cardBody .tile').length === hubCons && !$('#cardBody svg.graph'), `${$$('#cardBody .grp').length} groups, ${$$('#cardBody .tile').length} tiles, ${hubCons} connections`);
@@ -144,7 +164,7 @@ frame.addEventListener('load', async () => {
     await wait(50);
 
     // hover preview acts once per card, not per child element
-    const card = $('.card[data-id=Yarvin]');
+    const card = $(`.card[data-id=${pinId}]`);
     win.location.hash = '';
     await wait(50);
     card.dispatchEvent(new win.MouseEvent('mouseover', { bubbles: true, relatedTarget: doc.body }));
@@ -173,5 +193,6 @@ frame.addEventListener('load', async () => {
   out.dataset.result = failed.length ? 'FAIL' : 'PASS';
   document.title = failed.length ? 'FAIL' : 'PASS';
 });
+frame.src = '../' + (WHO.href === './' ? 'index.html' : WHO.href.slice(2)); // after the listener is attached
 </script>
 </body></html>
