@@ -194,11 +194,12 @@ svg#ov { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; 
   .ftoggle .dd-n { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 99px; background: var(--accent); color: var(--on-accent); font-size: .7rem; line-height: 16px; text-align: center; }
   .ftoggle .dd-n:empty { display: none; }
   .sep { flex-basis: 100%; width: auto; height: 0; margin: 0; background: none; } /* a break: each group gets its own row */
-  .bar:not(.open) .filters > :is(.chip, .dd, .sep) { display: none; } /* collapsed: only the match count and Clear show, and the whole bar goes when there is no filter or search */
+  .bar:not(.open) .filters > :is(.chip, .dd:not(.who), .sep) { display: none; } /* collapsed: only the person picker, the match count and Clear show */
   .bar:not(.open) .key { display: none; } /* the key opens with the filters on a phone */
-  .bar:not(.open):has(#count:empty) { display: none; }
   .dd { position: static; } /* the menu opens across the whole bar, not under a button near the edge */
   .ddmenu { left: 12px; right: 12px; min-width: 0; }
+  .dd.who { position: relative; } /* the person menu hangs from its own button; the filter menus span the bar */
+  .who .ddmenu { left: 0; right: auto; min-width: 14rem; }
 }
 
 /* badges */
