@@ -25,9 +25,9 @@ function exportFile() {
     for (const n of Object.values(D.nodes)) {
       if (n.id === D.hub) continue;
       const e = D.edges.find(x => (x.a === D.hub && x.b === n.id) || (x.b === D.hub && x.a === n.id));
-      out.push(`${n.id} | ${n.name}${n.sub && n.sub.length ? ' | ' + n.sub.join(' · ') : ''}`, `hook: ${n.hook || ''}`);
-      if (e) out.push(`tie: ${e.label}`);
-      out.push(`story: ${n.story || ''}`, '');
+      out.push(`${n.id} | ${n.name}${n.sub && n.sub.length ? ' | ' + n.sub.join(' · ') : ''}`, '', `hook: ${n.hook || ''}`, '');
+      if (e) out.push(`tie: ${e.label}`, '');
+      out.push(`story: ${n.story || ''}`, '', '');
     }
   }
   fs.writeFileSync(FILE, out.join('\n'));
