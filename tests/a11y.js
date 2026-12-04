@@ -35,6 +35,10 @@ const PAGES = [
     ['home', async () => {}],
     ['card pinned', async p => { await p.click('.card[data-id=Gould] .n'); }],
   ] },
+  { file: 'kushner.html', states: [
+    ['home', async () => {}],
+    ['card pinned', async p => { await p.click('.card[data-id=MBS] .n'); }],
+  ] },
 ];
 
 // Opens the page in the given scheme and reaches the given state; returns the page and any errors it logged.
