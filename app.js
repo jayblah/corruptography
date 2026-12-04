@@ -300,7 +300,7 @@
     placeTabs();
   }
   // A group's name is a tab on the top edge of its first card that is showing, so a filter keeps a name above each run of cards.
-  const TAB_NAME = { faith: 'Christian Nationalism', net: 'Network States' }; // the names that are too long for a tab (the full name is its tooltip)
+  const TAB_NAME = { faith: 'Christian Nationalism' }; // the names that are too long for a tab (the full name is its tooltip)
   function placeTabs() {
     const first = {};
     $$('#stage .card:not(.gone)').forEach(c => { const k = N[c.dataset.id].cat; if (k !== N[HUB].cat && !first[k]) first[k] = c; });
