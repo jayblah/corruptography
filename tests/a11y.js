@@ -13,7 +13,7 @@ const pageUrl = file => 'file://' + path.resolve(__dirname, '..', file).replace(
 const STATES = [
   ['home', async () => {}],
   ['card pinned, path chosen', async p => { await p.click('.card[data-id=Yarvin] .n'); await p.selectOption('#pathSel', 'Vance'); }],
-  ['filtered by a chip', async p => { await p.click('.chip[data-f=crypto]'); }],
+  ['filtered by a chip', async p => { await p.click('.chip[data-f=fund]'); }],
   ['a dropdown open with a choice made', async p => { await p.click('[data-dd=power]'); await p.click('input[data-f="gov:official"]'); }],
   ['help panel open', async p => { await p.click('#helpBtn'); }],
   ['overview open, a dot hovered', async p => { await p.click('#overviewBtn'); await p.hover('#overview .ovn:nth-of-type(6) circle'); }],

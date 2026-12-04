@@ -63,7 +63,6 @@
   // Line icons (24x24 grid, drawn with currentColor) shared by badges, dialog headings and chips.
   const ICON_PATHS = {
     fund: '<path d="M12 2.5v19M19 7c0-1.8-3-3-7-3s-7 1.2-7 3.2 3 2.8 7 3.3 7 1.3 7 3.3-3 3.2-7 3.2-7-1.2-7-3"/>',
-    crypto: '<path d="M8.5 4.5v15M8.5 4.5h5a3.5 3.5 0 0 1 0 7h-5M8.5 11.5h5.8a3.8 3.8 0 0 1 0 8H8.5M11 2.5v2M14 2.5v2M11 19.5v2M14 19.5v2"/>',
     cos: '<path d="M5 21V4h9v17M14 9h5v12M3 21h18M8 8h2M8 12h2M8 16h2"/>',
     contractor: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/>',
     official: '<path d="M12 3 3 8.5h18zM5 11v7M9.7 11v7M14.3 11v7M19 11v7M3 21h18M4 18h16"/>',
@@ -128,7 +127,7 @@
     { fixed: true, keys: ['fund'] },
     { fixed: true, id: 'power', name: 'Power', color: 'navy', icon: 'official', keys: GOV.map(g => `gov:${g.key}`) },
     { fixed: true, id: 'politics', name: 'Politics', color: 'slate', icon: 'politics', keys: ['gop', 'dem'] },
-    { keys: ['crypto'] }, { keys: ['pardon'] }, { keys: ['dropped'] }, { keys: ['foreign'] }, { keys: ['settle'] },
+    { keys: ['pardon'] }, { keys: ['dropped'] }, { keys: ['foreign'] }, { keys: ['settle'] },
   ];
 
   const facetHtml = {

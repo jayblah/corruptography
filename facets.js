@@ -15,7 +15,6 @@ const FACET_DEFS = [
  { key: 'gop', field: 'partyNote', color: 'red', icon: 'gop', label: 'Republican', desc: 'Republican', head: 'Party', chip: 'Republican', textLabel: 'Party' },
  { key: 'dem', field: 'partyNote', color: 'blue', icon: 'dem', label: 'Democrat', desc: 'Democrat', head: 'Party', chip: 'Democrat' },
  { key: 'cos', color: 'pink', icon: 'cos', label: 'Companies', desc: 'Companies listed', head: 'Companies / Projects', commas: true, textLabel: 'Companies' },
- { key: 'crypto', color: 'sky', icon: 'crypto', label: 'Crypto', desc: 'Crypto tie', head: 'Crypto', chip: 'Crypto', textLabel: 'Crypto' },
  { key: 'pardon', color: 'orange', icon: 'pardon', label: 'Pardon', desc: 'Pardon or commutation', head: 'Pardon', chip: 'Pardons', textLabel: 'Pardon' },
  { key: 'foreign', color: 'purple', icon: 'abroad', label: 'Foreign Money', desc: 'Money from a foreign government or its funds', head: 'Foreign Money', chip: 'Foreign Money', textLabel: 'Foreign Money' },
  { key: 'dropped', color: 'slate', icon: 'dropped', label: 'Case Dropped', desc: 'Prosecution dropped or investigation closed', head: 'Case Dropped', chip: 'Cases Dropped', textLabel: 'Case Dropped' },
