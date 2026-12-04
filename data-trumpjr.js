@@ -1,5 +1,4 @@
 // Donald Trump Jr.'s map. Same shape as data.js (see the notes at the top of that file) and data-trump.js.
-// Category keys net and faith are taken: they switch on the Anti-Democracy and Christian Nationalism filters. Use pol, oth, pp, neo, infl or prot.
 const DATA={
  repo:"https://github.com/jayblah/corruptography",
  hubShort:"Trump Jr.",

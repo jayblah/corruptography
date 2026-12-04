@@ -19,7 +19,7 @@ function render(data) {
   const rel = id => { const e = consOf(id).find(x => other(x, id) === HUB); return e ? e.label : ''; };
 
   const facts = n => [
-    ['Summary', n.hook], ['Story', n.story], ...TEXT_FIELDS.map(([key, label]) => [label, n[key]]), ['Core beliefs', n.beliefs && n.beliefs.join(' ')], ['Power', n.gov && n.gov.text],
+    ['Summary', n.hook], ['Story', n.story], ...TEXT_FIELDS.map(([key, label]) => [label, n[key]]), ['Power', n.gov && n.gov.text],
   ].filter(([, v]) => v).map(([k, v]) => `<br>${k}: ${esc(v)}`).join('');
 
   const person = n => {
