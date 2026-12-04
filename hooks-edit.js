@@ -1,19 +1,17 @@
-// Edit every card's one-line hook in a plain text file, then put your versions back into the data files.
-//   node hooks-edit.js export   writes hooks-edit.txt (git-ignored): every card, its current hook, and an empty "yours:" line
-//   node hooks-edit.js import   reads hooks-edit.txt and replaces the hook of every card whose "yours:" line has text
-// A hook is one complete sentence of at most 170 characters, with no semicolon (check.js enforces the same).
+// Edit every card's one-line hook in one text file, then pull your edits into the data files.
+//   node hooks-edit.js export          writes hooks-edit.txt (git-ignored) from the data files; it will not overwrite an existing file (add --force to)
+//   node hooks-edit.js import          reads hooks-edit.txt and replaces the hook of every card whose line differs from the data file
+// The file holds, for each card, an "id | name" line and the hook on the line under it. Edit the hook lines. Leave the "id | name" lines alone.
 // Run `node build-static.js` and `node check.js` after an import.
 const fs = require('fs');
 const { loadData, PAGES } = require('./data-loader');
 
 const FILE = 'hooks-edit.txt';
-const MAX = 170;
-const problem = t => !t ? 'empty' : !/[.!?"]$/.test(t) ? 'does not end with a full stop' : /;/.test(t) ? 'has a semicolon' : t.length > MAX ? `is ${t.length} characters (limit ${MAX})` : /[–—]/.test(t) ? 'has a dash' : '';
 
 function exportFile() {
+  if (fs.existsSync(FILE) && !process.argv.includes('--force')) { console.error(`${FILE} already exists. Edit it, or run with --force to rebuild it from the data files (that discards edits not yet imported).`); process.exit(1); }
   const out = [
-    '# Hooks. Write your version on the "yours:" line under any card you want to change. Leave it empty to keep the current hook.',
-    `# One complete sentence, at most ${MAX} characters, no semicolon. Then run: node hooks-edit.js import`,
+    '# Hooks. Edit the line under each card. Leave the "id | name" lines alone. When you are done, tell Claude or run: node hooks-edit.js import',
     '',
   ];
   for (const page of PAGES) {
@@ -21,7 +19,7 @@ function exportFile() {
     out.push(`## ${D.nodes[D.hub].name} (${page.data})`, '');
     for (const n of Object.values(D.nodes)) {
       if (n.id === D.hub) continue;
-      out.push(`${n.id} | ${n.name}${n.sub && n.sub.length ? ' | ' + n.sub.join(' · ') : ''}`, `now: ${n.hook || ''}`, 'yours:', '');
+      out.push(`${n.id} | ${n.name}${n.sub && n.sub.length ? ' | ' + n.sub.join(' · ') : ''}`, n.hook || '', '');
     }
   }
   fs.writeFileSync(FILE, out.join('\n'));
@@ -32,19 +30,14 @@ function importFile() {
   if (!fs.existsSync(FILE)) { console.error(`no ${FILE}; run: node hooks-edit.js export`); process.exit(1); }
   const lines = fs.readFileSync(FILE, 'utf8').split(/\r?\n/);
   const edits = {}; // data file -> { id: hook }
-  let file = null, id = null, bad = 0;
+  let file = null, id = null, warned = 0;
   for (const raw of lines) {
     const line = raw.trim();
     let m;
+    if (line.startsWith('#') && !line.startsWith('##')) continue;
     if ((m = line.match(/^## .*\((data[\w-]*\.js)\)$/))) { file = m[1]; id = null; }
-    else if ((m = line.match(/^(\w+) \| /))) id = m[1];
-    else if (id && /^yours:/.test(line)) {
-      const text = line.replace(/^yours:\s*/, '').trim();
-      if (!text) continue;
-      const why = problem(text);
-      if (why) { console.error(`${file} ${id}: not applied, the hook ${why}`); bad++; continue; }
-      (edits[file] ||= {})[id] = text;
-    }
+    else if (!id && (m = line.match(/^(\w+) \| /))) id = m[1];
+    else if (id && line) { (edits[file] ||= {})[id] = line; id = null; }
   }
   let changed = 0;
   for (const [data, byId] of Object.entries(edits)) {
@@ -52,15 +45,17 @@ function importFile() {
     const out = fs.readFileSync(data, 'utf8').split('\n').map(line => {
       const m = line.match(/^(\s*)"(\w+)":(\{.*\})(,?)\s*$/);
       if (!m || !byId[m[2]] || !D.nodes[m[2]]) return line;
-      const n = JSON.parse(m[3]);
-      if (n.hook === byId[m[2]]) return line;
-      n.hook = byId[m[2]]; changed++;
+      const n = JSON.parse(m[3]), hook = byId[m[2]];
+      if (n.hook === hook) return line;
+      if (!/[.!?"]$/.test(hook)) { console.warn(`${data} ${m[2]}: applied, but the hook does not end with a full stop`); warned++; }
+      if (/[–—]/.test(hook)) { console.warn(`${data} ${m[2]}: applied, but the hook has a dash`); warned++; }
+      n.hook = hook; changed++;
       return `${m[1]}"${m[2]}":${JSON.stringify(n)}${m[4]}`;
     });
-    for (const id of Object.keys(byId)) if (!D.nodes[id]) { console.error(`${data} ${id}: no such card`); bad++; }
+    for (const k of Object.keys(byId)) if (!D.nodes[k]) console.warn(`${data} ${k}: no such card, skipped`);
     fs.writeFileSync(data, out.join('\n'));
   }
-  console.log(`${changed} hook${changed === 1 ? '' : 's'} replaced${bad ? `, ${bad} not applied` : ''}. Next: node build-static.js && node check.js`);
+  console.log(`${changed} hook${changed === 1 ? '' : 's'} replaced${warned ? ` (${warned} warning${warned === 1 ? '' : 's'})` : ''}. Next: node build-static.js && node check.js`);
 }
 
 const mode = process.argv[2];
