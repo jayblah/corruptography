@@ -53,7 +53,7 @@
   const NUMBERS = new RegExp(MONEY.source + '|' + String.raw`(?<![A-Za-z0-9$#.,/ -])(?<!\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.? )(?!(?:1[5-9]|20)\d\d(?!\d))\d(?:[\d,]*\d)?(?:\.\d+)?%?(?![A-Za-z0-9-])`, 'g');
   const money = s => s.split(/(<[^>]*>)/).map((t, i) => i % 2 ? t : t.replace(NUMBERS, m => m[0] === '$' ? `<span class="money">${m}</span>` : `<span class="fig">${m}</span>`)).join('');
   // A block of prose as bullets: one per sentence and per semicolon clause (a sentence ends after a lowercase letter, digit or closing mark, so "U.S. Army" stays whole, but never after a title or other abbreviation, so "Sen. Jon Tester" does too); `commas` splits a list of names instead.
-  const SENTENCE_END = /(?<=[a-z0-9)"'%][.!?])(?<!\b(?:Sens?|Reps?|Gov|Gen|Fr|Dr|Mr|Mrs|Ms|Jr|Sr|St|Inc|incl|vs)\.)\s+/;
+  const SENTENCE_END = /(?<=[a-z0-9)"'%][.!?])(?<!\b(?:Sens?|Reps?|Gov|Gen|Fr|Dr|Mr|Mrs|Ms|Jr|Sr|St|Inc|Bros|incl|vs)\.)\s+/;
   const bulletList = (text, commas, render) => {
     const parts = commas ? String(text).split(/,\s+(?![^(]*\))/) : String(text).split(SENTENCE_END).flatMap(t => t.split(/;\s+/));
     return `<ul class="blist">${parts.map(p => `<li>${render(p)}</li>`).join('')}</ul>`;

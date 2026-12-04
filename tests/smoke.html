@@ -86,10 +86,11 @@ frame.addEventListener('load', async () => {
     check('a card badge is display only: it carries no filter', !badge.hasAttribute('data-f'));
     check('card badges are labelled images, not tab stops', badge.getAttribute('role') === 'img' && !!badge.getAttribute('aria-label'));
     chip('fund').click();
-    chip('crypto').click();
-    check('chips combine: a card must match every chosen filter', shown() === expected(n => n.fund && n.crypto) && chip('fund').getAttribute('aria-pressed') === 'true' && $('#count').textContent.includes(' + '), `${shown()} shown; ${$('#count').textContent}`);
+    const second = chip('crypto') ? 'crypto' : 'foreign'; // a map with no crypto cards combines Money with Foreign Money
+    chip(second).click();
+    check('chips combine: a card must match every chosen filter', shown() === expected(n => n.fund && n[second]) && chip('fund').getAttribute('aria-pressed') === 'true' && $('#count').textContent.includes(' + '), `${shown()} shown; ${$('#count').textContent}`);
     $('#count [data-clear]').click();
-    check('Clear resets all the chosen filters', dimmed() === 0 && chip('crypto').getAttribute('aria-pressed') === 'false' && chip('fund').getAttribute('aria-pressed') === 'false');
+    check('Clear resets all the chosen filters', dimmed() === 0 && chip(second).getAttribute('aria-pressed') === 'false' && chip('fund').getAttribute('aria-pressed') === 'false');
 
     // dropdowns: a group of checkboxes; any chosen option matches
     const menu = id => $(`#dd-${id}`), opener = id => $(`[data-dd=${id}]`);
@@ -180,9 +181,10 @@ frame.addEventListener('load', async () => {
     view.scrollTop = view.scrollHeight;
     await wait(50);
     lastCard.dispatchEvent(new win.MouseEvent('mouseover', { bubbles: true, relatedTarget: doc.body }));
-    if (view.scrollTop > 100) check('a connection scrolled off the top is named in a strip under the header', !$('#offUp').hidden && $('#offUp .offpill b').textContent === N[DATA.hub].name, $('#offUp').textContent);
+    const hubOff = $('.card.hero .n').getBoundingClientRect().bottom < view.getBoundingClientRect().top; // the hub's name is out of view: a short map may not scroll that far
+    if (hubOff) check('a connection scrolled off the top is named in a strip under the header', !$('#offUp').hidden && $('#offUp .offpill b').textContent === N[DATA.hub].name, $('#offUp').textContent);
     lastCard.dispatchEvent(new win.MouseEvent('mouseout', { bubbles: true, relatedTarget: doc.body }));
-    if (view.scrollTop > 100) check('the strip clears when the lines do', $('#offUp').hidden && $('#offDown').hidden);
+    if (hubOff) check('the strip clears when the lines do', $('#offUp').hidden && $('#offDown').hidden);
     view.scrollTop = 0;
     // the overview: one dot per card, a line for every connection, and selecting a dot opens that card
     $('#overviewBtn').click();
