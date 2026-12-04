@@ -41,13 +41,13 @@
 
   /* category box colours (same in both themes) */
   --cat-infl: #3b6fc9; --cat-pp: #2e9d44; --cat-neo: #e0780b; --cat-pol: #d6246e;
-  --cat-prot: #0f9d94; --cat-oth: #7b8394; --cat-net: #c79a0a; --cat-faith: #7c4dff; --cat-center: #1d2433;
+  --cat-prot: #0f9d94; --cat-oth: #7b8394; --cat-center: #1d2433;
 
   /* category text colours: each >= 4.5:1 (WCAG 2.1 AA) on the page, panel and that category's card/section tints */
   --t-infl: light-dark(#305aa3, #7297d8);  --t-pp: light-dark(#1f6b2e, #52ae64);
   --t-neo: light-dark(#8f4d07, #e38623);   --t-pol: light-dark(#a71c56, #e3689b);
   --t-prot: light-dark(#0a6963, #35ada5);  --t-oth: light-dark(#595e6b, #949ba8);
-  --t-net: light-dark(#775c06, #c79a0a);   --t-faith: light-dark(#633ecc, #a281ff);
+
   --t-center: var(--ink);
 }
 :root[data-theme=light] { color-scheme: light; }
@@ -57,7 +57,7 @@
 .cat-infl{--c:var(--cat-infl);--t:var(--t-infl)} .cat-pp{--c:var(--cat-pp);--t:var(--t-pp)}
 .cat-neo{--c:var(--cat-neo);--t:var(--t-neo)}   .cat-pol{--c:var(--cat-pol);--t:var(--t-pol)}
 .cat-prot{--c:var(--cat-prot);--t:var(--t-prot)} .cat-oth{--c:var(--cat-oth);--t:var(--t-oth)}
-.cat-net{--c:var(--cat-net);--t:var(--t-net)}   .cat-faith{--c:var(--cat-faith);--t:var(--t-faith)}
+
 .cat-center{--c:var(--cat-center);--t:var(--t-center)}
 .c-red{--k:var(--red);--ks:var(--red-solid)}       .c-purple{--k:var(--purple);--ks:var(--purple-solid)}
 .c-green{--k:var(--green);--ks:var(--green-solid)} .c-blue{--k:var(--blue);--ks:var(--blue-solid)}
@@ -259,10 +259,6 @@ button.pill:hover { filter: brightness(1.12); }
 @media (min-width: 1200px) { .card.hero { padding-right: calc(var(--herow) + 11px); } }
 .card.hero .n { color: var(--hero-white); font-size: 1.75rem; text-align: center; }
 .card.hero .s, .card.hero .r { color: var(--hero-ink); }
-.beliefs { list-style: none; margin: 14px auto 0; padding: 0; max-width: 64rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; text-align: left; font-size: .9rem; color: var(--hero-ink); }
-.beliefs li { position: relative; padding: 3px 0 3px 1.1em; }
-@media (max-width: 700px) { .beliefs { grid-template-columns: 1fr; } } /* one column on a phone */
-.beliefs li::before { content: "\2022"; position: absolute; left: 0; color: var(--hero-faint); }
 /* Spotlight: cards outside the highlighted set turn flat grey but stay fully legible (no opacity fade) */
 .card.gone { display: none; } /* filtered out: removed from the layout so the remaining cards close up */
 .card.dim { background: var(--panel); border: 2px solid var(--line); box-shadow: none; } /* everything outside the spotlight loses its colour... */
@@ -436,7 +432,7 @@ marker.line path, marker.hollow path { fill: none; stroke: var(--c); stroke-widt
   .card.hero { padding-left: 11px; min-height: 0; }
   .card.hero { margin-bottom: 12px; background: #fff; color: #000; border: 2px solid #000; --money: var(--money-light); --num: var(--num-light); }
   .card.hero .n, .reach .rh, .totals .rh { color: #000; }
-  .card.hero .s, .card.hero .r, .reach, .totals, .beliefs { color: #222; }
+  .card.hero .s, .card.hero .r, .reach, .totals { color: #222; }
   .pill, .sw, .glabel { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
 .totals .arr { font-size: 1.35em; line-height: 1; vertical-align: -.1em; margin: 0 .15em; font-weight: 700; } /* the arrow from spending to return */
