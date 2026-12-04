@@ -181,9 +181,10 @@ frame.addEventListener('load', async () => {
     view.scrollTop = view.scrollHeight;
     await wait(50);
     lastCard.dispatchEvent(new win.MouseEvent('mouseover', { bubbles: true, relatedTarget: doc.body }));
-    if (view.scrollTop > 100) check('a connection scrolled off the top is named in a strip under the header', !$('#offUp').hidden && $('#offUp .offpill b').textContent === N[DATA.hub].name, $('#offUp').textContent);
+    const hubOff = $('.card.hero .n').getBoundingClientRect().bottom < view.getBoundingClientRect().top; // the hub's name is out of view: a short map may not scroll that far
+    if (hubOff) check('a connection scrolled off the top is named in a strip under the header', !$('#offUp').hidden && $('#offUp .offpill b').textContent === N[DATA.hub].name, $('#offUp').textContent);
     lastCard.dispatchEvent(new win.MouseEvent('mouseout', { bubbles: true, relatedTarget: doc.body }));
-    if (view.scrollTop > 100) check('the strip clears when the lines do', $('#offUp').hidden && $('#offDown').hidden);
+    if (hubOff) check('the strip clears when the lines do', $('#offUp').hidden && $('#offDown').hidden);
     view.scrollTop = 0;
     // the overview: one dot per card, a line for every connection, and selecting a dot opens that card
     $('#overviewBtn').click();
