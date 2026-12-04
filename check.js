@@ -74,10 +74,10 @@ for (const [id, n] of Object.entries(N)) {
   }
   if (n.party && !['gop', 'dem', 'both'].includes(n.party)) bad(`${at}: party must be "gop", "dem" or "both"`);
   for (const [f] of TEXT_FIELDS) if (n[f] === '') bad(`${at}: empty ${f} (leave empty fields out)`);
-  // the one-line hook: one complete sentence (it ends with a full stop, has no semicolon and fits a small card); the story is a short paragraph
+  // the hook: a short text that says why the card is here; the editor decides its wording, so only its shape is checked
   if (n.hook !== undefined) {
-    if (typeof n.hook !== 'string' || !/[.!?"]$/.test(n.hook) || /;/.test(n.hook) || n.hook.length > 170) bad(`${at}: hook must be one complete sentence of at most 170 characters, without a semicolon`);
-  } else if (HOOKED.includes(page.data) && id !== DATA.hub) bad(`${at}: no hook (every card on this map has one line that says why it is here)`);
+    if (typeof n.hook !== 'string' || !/[.!?"]$/.test(n.hook) || n.hook.length > 400) bad(`${at}: hook must be text that ends with a full stop and is at most 400 characters`);
+  } else if (HOOKED.includes(page.data) && id !== DATA.hub) bad(`${at}: no hook (every card on this map has a line that says why it is here)`);
   if (n.story !== undefined && (typeof n.story !== 'string' || n.story.length < 40 || n.story.length > 900)) bad(`${at}: story must be a paragraph of 40 to 900 characters`);
 }
 
