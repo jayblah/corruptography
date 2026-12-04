@@ -36,9 +36,7 @@
   const EDGES_OF = {};
   E.forEach(e => { (EDGES_OF[e.a] ||= []).push(e); (EDGES_OF[e.b] ||= []).push(e); });
   const consOf = id => EDGES_OF[id] || [];
-  // The map (lines, spotlight, overview) draws money and power ties. A tie typed 'idea' (shared ideas, a book, a speech) shows only in a card's details.
-  const onMap = e => e.type !== 'idea';
-  const mapConsOf = id => consOf(id).filter(onMap);
+  const mapConsOf = consOf; // the map draws every connection
   // how each node relates to the hub: the label of its first edge to or from it
   const rel = {};
   consOf(HUB).forEach(e => { const o = other(e, HUB); if (!(o in rel)) rel[o] = e.label; });
@@ -64,8 +62,6 @@
   // ---------- icons, badges and detail blocks ----------
   // Line icons (24x24 grid, drawn with currentColor) shared by badges, dialog headings and chips.
   const ICON_PATHS = {
-    views: '<path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18h.01"/>',
-    faith: '<path d="M12 3v18M6.5 9h11"/>',
     fund: '<path d="M12 2.5v19M19 7c0-1.8-3-3-7-3s-7 1.2-7 3.2 3 2.8 7 3.3 7 1.3 7 3.3-3 3.2-7 3.2-7-1.2-7-3"/>',
     crypto: '<path d="M8.5 4.5v15M8.5 4.5h5a3.5 3.5 0 0 1 0 7h-5M8.5 11.5h5.8a3.8 3.8 0 0 1 0 8H8.5M11 2.5v2M14 2.5v2M11 19.5v2M14 19.5v2"/>',
     cos: '<path d="M5 21V4h9v17M14 9h5v12M3 21h18M8 8h2M8 12h2M8 16h2"/>',
@@ -101,13 +97,11 @@
   //   label, desc              badge text and its legend description
   //   has(n), text(n)          whether a node gets the badge/block, and the text shown (default: n[key])
   //   head                     card dialog heading (string or fn); no head: no panel block
-  //   fallback                 text for a block whose node field is empty (the views block of a flagged card)
   //   lead                     show the badges inside the block heading too (government)
   //   chip                     the filter's name; chipId/chipTest make it a filter of its own
   //   filter(n)                what the filter matches (default: has)
   const facet = def => {
     const f = { has: n => n[def.key], text: n => n[def.key], ...def };
-    if (def.headAlt) f.head = n => n[def.headAlt[0]] ? def.headAlt[1] : def.head; // a card with that field gets the other heading
     if (f.label && def.badge !== false) {
       f.specs ||= [{ label: f.label, color: f.color, icon: f.icon, f: f.key, title: f.desc }];
       f.badges ||= n => f.has(n) ? f.specs : [];
@@ -118,8 +112,6 @@
     gov: { has: n => n.gov, text: n => n.gov.text, specs: GOV.map(govSpec), badges: n => n.gov ? n.gov.kinds.map(k => govSpec(GOV_BY_KEY[k])) : [] },
     gop: { has: n => n.party === 'gop' || n.party === 'both', text: n => n.partyNote || 'Republican', partyBadge: true },
     dem: { has: n => n.party === 'dem' || n.party === 'both', text: n => n.partyNote || 'Democrat', partyBadge: true, inPanel: n => n.party === 'dem' },
-    views: { has: n => n.anti || n.views },
-    faith: { filter: n => n.faith || n.cat === 'faith' },
   };
   // The order of the badges and of the blocks of a card's details: money first, then power, then politics, then the rest alphabetically (the order of facets.js).
   const FACETS = FACET_DEFS.map(d => facet({ ...d, ...FACET_LOGIC[d.key] }));
@@ -143,7 +135,7 @@
     pills: (n, only = () => true) => [...FACETS.filter(only)].sort((a, b) => !!b.partyBadge - !!a.partyBadge).flatMap(f => f.badges ? f.badges(n) : []).map(s => pill(s.label, s.color, { icon: s.icon, f: s.f, title: s.title, compact: true })).join(''),
     panel: n => FACETS.filter(f => f.head && f.has(n) && (!f.inPanel || f.inPanel(n))).map(f => { // a card marked for both parties shows one Party block
       const lead = f.lead ? f.badges(n).map(s => pill(s.label, s.color, { icon: s.icon, title: s.title })).join(' ') : '';
-      return block(f.color, typeof f.head === 'function' ? f.head(n) : f.head, `<div class="body">${bulletList(f.text(n) || f.fallback, f.commas, fmt)}</div>`, f.icon, lead);
+      return block(f.color, typeof f.head === 'function' ? f.head(n) : f.head, `<div class="body">${bulletList(f.text(n), f.commas, fmt)}</div>`, f.icon, lead);
     }).join(''),
   };
 
@@ -269,7 +261,7 @@
   const BRIEF = [/\s*\((?:[A-Z][a-z]{2}\s)?\d{4}(?:[-–]\d{2,4})?\)/g, /\s+(?:in|since)\s+(?:[A-Z][a-z]{2}\s)?\d{4}(?=[;,.)]|\s|$)/g, /\s+\d{4}[-–]\d{2,4}(?=[;,.]|$)/g];
   const brief = text => BRIEF.reduce((t, re) => t.replace(re, ''), text).replace(/\s+([;,])/g, '$1').trim();
   const subText = n => fmt(n.sub.join(' · '));
-  function card(n, { cls = '', lines = '', tail = '' } = {}) {
+  function card(n, { cls = '', tail = '' } = {}) {
     const flags = cls || '';
     const hero = cls.includes('hero'); // the hub card has no row of badges: its portrait sits beside the name, its companies under it
     const pills = hero ? '' : facetHtml.pills(n), party = hero ? facetHtml.pills(n, f => f.partyBadge) : ''; // badges along the bottom, the party badge first; the hub shows only its party badge, in its corner
@@ -279,7 +271,6 @@
       + (hero && PICS[n.id] ? `<img class="herobg" src="img/${n.id}-lg.webp" alt="" width="240" height="240" fetchpriority="high" decoding="async">` : '')
       + `<div class="hd">${portrait(n)}${title}${party ? `<span class="party">${party}</span>` : ''}</div>`
       + (n.hook || rel[n.id] ? `<div class="r">${plain(n.hook || brief(rel[n.id]))}</div>` : '') // the card's one-line hook; a card without one shows its tie to the hub
-      + lines
       + badges
       + tail + '</div>';
   }
@@ -294,18 +285,16 @@
     const groups = SECTIONS.map(([k]) => [k, Object.values(N).filter(n => n.cat === k)]).filter(([, ns]) => ns.length);
     // One grid of equal cards, no boxes around the groups (placeTabs names each group on its first card).
     const cells = groups.flatMap(([, ns]) => ns.map(n => card(n))).join('');
-    const beliefs = hub.beliefs ? `<ul class="beliefs">${hub.beliefs.map(b => `<li>${plain(b)}</li>`).join('')}</ul>` : '';
-    stage.insertAdjacentHTML('afterbegin', card(hub, { cls: 'hero', lines: beliefs, tail: totals + reach }) + cells);
+    stage.insertAdjacentHTML('afterbegin', card(hub, { cls: 'hero', tail: totals + reach }) + cells);
     $$('.card').forEach(c => { els[c.dataset.id] = c; });
     placeTabs();
   }
   // A group's name is a tab on the top edge of its first card that is showing, so a filter keeps a name above each run of cards.
-  const TAB_NAME = { faith: 'Christian Nationalism' }; // the names that are too long for a tab (the full name is its tooltip)
   function placeTabs() {
     const first = {};
     $$('#stage .card:not(.gone)').forEach(c => { const k = N[c.dataset.id].cat; if (k !== N[HUB].cat && !first[k]) first[k] = c; });
     $$('.glabel').forEach(t => { if (first[t.dataset.cat] !== t.parentElement) t.remove(); });
-    Object.entries(first).forEach(([k, c]) => { if (!c.querySelector(':scope > .glabel')) c.insertAdjacentHTML('afterbegin', `<span class="glabel" data-cat="${k}" title="${esc(CAT[k])}">${esc(TAB_NAME[k] || CAT[k])}</span>`); });
+    Object.entries(first).forEach(([k, c]) => { if (!c.querySelector(':scope > .glabel')) c.insertAdjacentHTML('afterbegin', `<span class="glabel" data-cat="${k}" title="${esc(CAT[k])}">${esc(CAT[k])}</span>`); });
   }
 
   // ---------- connection lines ----------
@@ -407,7 +396,7 @@
   function neighbours(id) { const s = new Set([id]); mapConsOf(id).forEach(e => s.add(other(e, id))); return s; }
   // everything a search can match on a card, including its connection labels and badge names
   const HAYSTACKS = {};
-  const haystack = n => HAYSTACKS[n.id] ||= [n.name, n.hook, n.story, n.beliefs, n.sub.join(' '), rel[n.id], ...consOf(n.id).map(e => e.label),
+  const haystack = n => HAYSTACKS[n.id] ||= [n.name, n.hook, n.story, n.sub.join(' '), rel[n.id], ...consOf(n.id).map(e => e.label),
     ...FACETS.filter(f => f.has(n)).map(f => f.text(n)), ...FACETS.flatMap(f => f.badges ? f.badges(n).map(s => s.label) : [])].filter(Boolean).join(' ').toLowerCase();
   const TOTAL = Object.keys(N).length;
   const showCount = k => {
@@ -675,7 +664,7 @@
     });
     const t = term.trim().toLowerCase(), active = sel.size > 0 || !!t;
     const hit = n => !active || (matchesFilters(n) && (!t || haystack(n).includes(t)));
-    const edges = E.filter(onMap).map(e => {
+    const edges = E.map(e => {
       const A = pos[e.a], B = pos[e.b], hub = isHub(e.a) || isHub(e.b);
       const d = hub ? `M${f1(A.x)},${f1(A.y)} L${f1(B.x)},${f1(B.y)}`
         : `M${f1(A.x)},${f1(A.y)} Q${f1(OV.cx + (A.x + B.x - 2 * OV.cx) * .22)},${f1(OV.cy + (A.y + B.y - 2 * OV.cy) * .22)} ${f1(B.x)},${f1(B.y)}`; // a link bends toward the middle so it does not cross the dots

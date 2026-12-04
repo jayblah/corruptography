@@ -6,14 +6,14 @@ Live site: https://jayblah.github.io/corruptography/
 
 ## Status
 
-This is a work in progress. It began as a map of Peter Thiel's network as described in *The Nerd Reich* by Gil Duran, and that map is now at `thiel.html`. The home page shows the Donald Trump map (`data-trump.js`). Neither map is limited to the book: cards, figures and connections are added from public records (FEC filings, USAspending) and press reporting, and other maps may follow.
+This is a work in progress. It began as a map of Peter Thiel's network, now at `thiel.html`, limited to its money and power. The home page shows the Donald Trump map (`data-trump.js`). Neither map is limited to the book: cards, figures and connections are added from public records (FEC filings, USAspending) and press reporting, and other maps may follow.
 
 Expect change. Cards are added, merged and removed, badges and groups are renamed, and figures are corrected as better sources turn up. Each card lists its sources, and every dollar figure should cite one. The version badge in the footer opens a dated log of the content that changed. Report an error from the link on any card.
 
 ## Using it
 
 - Hover a card to trace its connections; click it to pin it and read the details. Choosing a filter or clicking a government count in the Thiel card spotlights the matching cards.
-- The filter bar starts with **Money**, then the **Power** and **Politics** dropdowns. Power holds Government, Contracts, Influence and Global; Politics holds Republican and Democrat. Tick any number of options in a dropdown: a card matches if it fits any of them, and it must fit every filter that is on. **Crypto**, **Pardons**, **Foreign money**, **Cases dropped** and **Settlements** are single filters that appear when a map has matching cards. The map itself is about money and power. A card's details also carry its views and faith (Anti-Democracy, Christian Nationalist Association) with sources, but these have no badge or filter. **Clear** resets all filters and the search.
+- The filter bar starts with **Money**, then the **Power** and **Politics** dropdowns. Power holds Government, Contracts, Influence and Global; Politics holds Republican and Democrat. Tick any number of options in a dropdown: a card matches if it fits any of them, and it must fit every filter that is on. **Crypto**, **Pardons**, **Foreign money**, **Cases dropped** and **Settlements** are single filters that appear when a map has matching cards. The maps cover money, power and corruption only. **Clear** resets all filters and the search.
 - The first card showing in each group carries the group's name as a tab, filtered or not. Party badges sit in the badge row of each card.
 - With a card pinned, **How is it connected to…** finds the chain between two cards, with or without going through Thiel.
 - The address bar mirrors the view, so any view can be shared, for example `#card=Yarvin&to=Vance`, `#filter=crypto,gop` or `#q=greenland`.
@@ -59,4 +59,3 @@ Expect change. Cards are added, merged and removed, badges and groups are rename
 
 `index.html` carries a Content-Security-Policy: scripts and styles may come only from the site's own files plus the single inline script (allowed by its hash), and nothing may be fetched from elsewhere. `node check.js` verifies that hash, so changing that inline script means updating the hash in the meta tag. Inline `style="…"` attributes are not allowed; set properties from script instead.
 
-The source book is not in this repository (it is copyrighted); `.gitignore` keeps any local copy out.
