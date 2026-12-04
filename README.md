@@ -6,7 +6,7 @@ Live site: https://jayblah.github.io/corruptography/
 
 ## Status
 
-This is a work in progress. It began as a map of Peter Thiel's network, which started from *The Nerd Reich* by Gil Duran and is now at `thiel.html`, limited to its money and power. The home page shows the Donald Trump map (`data-trump.js`). Neither map is limited to the book: cards, figures and connections are added from public records (FEC filings, USAspending) and press reporting, and other maps may follow.
+This is a work in progress. It began as a map of Peter Thiel's network, now at `thiel.html`, limited to its money and power. The home page shows the Donald Trump map (`data-trump.js`). Neither map is limited to the book: cards, figures and connections are added from public records (FEC filings, USAspending) and press reporting, and other maps may follow.
 
 Expect change. Cards are added, merged and removed, badges and groups are renamed, and figures are corrected as better sources turn up. Each card lists its sources, and every dollar figure should cite one. The version badge in the footer opens a dated log of the content that changed. Report an error from the link on any card.
 
@@ -59,4 +59,3 @@ Expect change. Cards are added, merged and removed, badges and groups are rename
 
 `index.html` carries a Content-Security-Policy: scripts and styles may come only from the site's own files plus the single inline script (allowed by its hash), and nothing may be fetched from elsewhere. `node check.js` verifies that hash, so changing that inline script means updating the hash in the meta tag. Inline `style="…"` attributes are not allowed; set properties from script instead.
 
-The source book is not in this repository (it is copyrighted); `.gitignore` keeps any local copy out.
