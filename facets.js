@@ -16,12 +16,12 @@ const FACET_DEFS = [
  { key: 'gop', field: 'partyNote', color: 'red', icon: 'gop', label: 'Republican', desc: 'Republican', head: 'Party', chip: 'Republican', textLabel: 'Party' },
  { key: 'dem', field: 'partyNote', color: 'blue', icon: 'dem', label: 'Democrat', desc: 'Democrat', head: 'Party', chip: 'Democrat' },
  { key: 'views', color: 'gold', icon: 'views', label: 'Views', desc: 'Anti-democracy views', head: 'Views', headAlt: ['anti', 'Anti-Democracy'], fallback: 'Flagged as echoing these views', badge: false, textLabel: 'Views' },
- { key: 'faith', color: 'purple', icon: 'faith', label: 'Christian Nationalism', desc: 'Christian nationalist tie', head: 'Christian Nationalist Association', badge: false, textLabel: 'Christian nationalism' },
+ { key: 'faith', color: 'purple', icon: 'faith', label: 'Christian Nationalism', desc: 'Christian nationalist tie', head: 'Christian Nationalist Association', badge: false, textLabel: 'Christian Nationalism' },
  { key: 'cos', color: 'pink', icon: 'cos', label: 'Companies', desc: 'Companies listed', head: 'Companies / Projects', commas: true, textLabel: 'Companies' },
  { key: 'crypto', color: 'sky', icon: 'crypto', label: 'Crypto', desc: 'Crypto tie', head: 'Crypto', chip: 'Crypto', textLabel: 'Crypto' },
  { key: 'pardon', color: 'orange', icon: 'pardon', label: 'Pardon', desc: 'Pardon or commutation', head: 'Pardon', chip: 'Pardons', textLabel: 'Pardon' },
- { key: 'foreign', color: 'purple', icon: 'abroad', label: 'Foreign money', desc: 'Money from a foreign government or its funds', head: 'Foreign money', chip: 'Foreign money', textLabel: 'Foreign money' },
- { key: 'dropped', color: 'slate', icon: 'dropped', label: 'Case dropped', desc: 'Prosecution dropped or investigation closed', head: 'Case dropped', chip: 'Cases dropped', textLabel: 'Case dropped' },
+ { key: 'foreign', color: 'purple', icon: 'abroad', label: 'Foreign Money', desc: 'Money from a foreign government or its funds', head: 'Foreign Money', chip: 'Foreign Money', textLabel: 'Foreign Money' },
+ { key: 'dropped', color: 'slate', icon: 'dropped', label: 'Case Dropped', desc: 'Prosecution dropped or investigation closed', head: 'Case Dropped', chip: 'Cases Dropped', textLabel: 'Case Dropped' },
  { key: 'settle', color: 'pink', icon: 'settle', label: 'Settlement', desc: 'Paid Trump or his library fund to settle a suit', head: 'Settlement', chip: 'Settlements', textLabel: 'Settlement' },
 ];
 if (typeof module !== 'undefined') module.exports = FACET_DEFS;
