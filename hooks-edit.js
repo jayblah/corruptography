@@ -11,6 +11,7 @@ const fs = require('fs');
 const { loadData, PAGES } = require('./data-loader');
 
 const FILE = 'hooks-edit.txt';
+const DIVIDER = '-'.repeat(60); // a line between cards; the import ignores it
 
 function exportFile() {
   if (fs.existsSync(FILE) && !process.argv.includes('--force')) { console.error(`${FILE} already exists. Edit it, or run with --force to rebuild it from the data files (that discards edits not yet imported).`); process.exit(1); }
@@ -25,7 +26,7 @@ function exportFile() {
     for (const n of Object.values(D.nodes)) {
       if (n.id === D.hub) continue;
       const e = D.edges.find(x => (x.a === D.hub && x.b === n.id) || (x.b === D.hub && x.a === n.id));
-      out.push(`${n.id} | ${n.name}${n.sub && n.sub.length ? ' | ' + n.sub.join(' · ') : ''}`, '', `hook: ${n.hook || ''}`, '');
+      out.push(DIVIDER, '', `${n.id} | ${n.name}${n.sub && n.sub.length ? ' | ' + n.sub.join(' · ') : ''}`, '', `hook: ${n.hook || ''}`, '');
       if (e) out.push(`tie: ${e.label}`, '');
       out.push(`story: ${n.story || ''}`, '', '');
     }
