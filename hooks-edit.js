@@ -1,6 +1,7 @@
 // Edit every card's text in one file, then pull your edits into the data files.
 //   node hooks-edit.js export          writes hooks-edit.txt (git-ignored) from the data files; it will not overwrite an existing file (add --force to)
 //   node hooks-edit.js import          reads hooks-edit.txt and puts every changed line into the data files
+//   node hooks-edit.js prune           removes the blocks of cards that are no longer in the data files (a card was removed from a map) and changes nothing else
 // For each card the file has an "id | name" line, then up to three lines:
 //   hook:   the line on the small card, and first in the details
 //   tie:    how the card connects to the central person (a full sentence, shown in the details; cards with no such tie have no tie line)
@@ -81,13 +82,43 @@ function importFile() {
       }
       return line;
     });
-    for (const k of Object.keys(byId)) if (!D.nodes[k]) warn(`${data} ${k}: no such card, skipped`);
+    for (const k of Object.keys(byId)) if (!D.nodes[k]) warn(`${data} ${k}: no such card, skipped (node hooks-edit.js prune removes its block)`);
     fs.writeFileSync(data, out.join('\n'));
   }
   console.log(`${hooks} hook${hooks === 1 ? '' : 's'}, ${ties} tie${ties === 1 ? '' : 's'}, ${stories} story text${stories === 1 ? '' : 's'} changed, ${removed} stor${removed === 1 ? 'y' : 'ies'} removed${warned ? ` (${warned} warning${warned === 1 ? '' : 's'})` : ''}. Next: node build-static.js && node check.js`);
 }
 
+// Removes the block of every card that is no longer in its data file, so a removed card never leaves text behind. It touches nothing else in the file.
+function pruneFile() {
+  if (!fs.existsSync(FILE)) { console.error(`no ${FILE}; run: node hooks-edit.js export`); process.exit(1); }
+  const raw = fs.readFileSync(FILE, 'utf8');
+  const eol = raw.includes('\r\n') ? '\r\n' : '\n';
+  const pieces = []; // { head: true, lines } for the lines before the first block of a section, { id, file, lines } for a block
+  let file = null, cur = null;
+  const start = piece => { cur = piece; pieces.push(piece); };
+  for (const line of raw.split(/\r?\n/)) {
+    let m;
+    if ((m = line.match(/^## .*\((data[\w-]*\.js)\)\s*$/))) { file = m[1]; start({ head: true, file, lines: [line] }); continue; }
+    if (file && /^-{20,}$/.test(line.trim())) { start({ id: null, file, lines: [line] }); continue; }
+    if (file && (m = line.match(/^(\w+) \| /))) { if (!cur || cur.head || cur.id) start({ id: null, file, lines: [] }); cur.id = m[1]; }
+    if (!cur) start({ head: true, file: null, lines: [] });
+    cur.lines.push(line);
+  }
+  const data = {}, removed = [];
+  const keep = pieces.filter(p => {
+    if (p.head || !p.id) return true;
+    const D = data[p.file] ||= loadData(p.file);
+    if (D.nodes[p.id] && p.id !== D.hub) return true;
+    removed.push(`${p.id} (${p.file})`);
+    return false;
+  });
+  if (!removed.length) { console.log('nothing to prune: every block in hooks-edit.txt has a card'); return; }
+  fs.writeFileSync(FILE, keep.flatMap(p => p.lines).join(eol));
+  console.log(`pruned ${removed.length} block${removed.length === 1 ? '' : 's'}: ${removed.join(', ')}`);
+}
+
 const mode = process.argv[2];
 if (mode === 'export') exportFile();
 else if (mode === 'import') importFile();
-else { console.error('Usage: node hooks-edit.js export | import'); process.exit(1); }
+else if (mode === 'prune') pruneFile();
+else { console.error('Usage: node hooks-edit.js export | import | prune'); process.exit(1); }
