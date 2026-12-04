@@ -29,7 +29,7 @@ const PAGES = [
   ] },
   { file: 'trumpjr.html', states: [
     ['home', async () => {}],
-    ['card pinned', async p => { await p.click('.card[data-id=Raskin] .n'); }],
+    ['card pinned', async p => { await p.click('.card[data-id=Malik] .n'); }],
   ] },
   { file: 'erictrump.html', states: [
     ['home', async () => {}],

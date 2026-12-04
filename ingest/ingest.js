@@ -195,9 +195,9 @@ async function wikipedia(DATA, before, after) {
 // ---------- Source links ----------
 async function sourceLinks(DATA) {
   say('### Source links that no longer resolve', '');
-  const urls = [];
+  const urls = []; let skipped = 0;
   for (const n of Object.values(DATA.nodes)) {
-    for (const s of n.sources || []) urls.push({ who: n.name, label: s.l, url: s.u });
+    for (const s of n.sources || []) { if (s.s === 'blocked') { skipped++; continue; } urls.push({ who: n.name, label: s.l, url: s.u }); } // a publisher that turns automated visitors away is not worth asking
     if (n.link) urls.push({ who: n.name, label: n.link.l, url: n.link.u });
   }
   const bad = [];
@@ -208,7 +208,7 @@ async function sourceLinks(DATA) {
       try {
         let r = await get(item.url, { method: 'HEAD', redirect: 'follow' });
         if (r.status === 405 || r.status === 400) r = await get(item.url, { redirect: 'follow' });
-        // 401, 403 and 429 mean the publisher blocks automated visitors; the map already marks those with a lock
+        // 401, 403 and 429 mean a publisher blocks automated visitors; they are not counted as dead
         if (r.status === 404 || r.status === 410) bad.push({ ...item, why: String(r.status) });
       } catch (e) {
         const code = e.cause && e.cause.code || e.name;
@@ -219,6 +219,7 @@ async function sourceLinks(DATA) {
   };
   await Promise.all(Array.from({ length: 6 }, worker));
   say(bad.length ? ['| Card | Source | Problem |', '|---|---|---|', ...bad.map(b => `| ${b.who} | [${b.label.slice(0, 70)}](${b.url}) | ${b.why} |`)].join('\n') : `None of the ${urls.length} source links is dead.`, '');
+  if (skipped) say(`${skipped} link(s) were not checked because they are marked as blocking automated visitors.`, '');
   if (unreachable) say(`${unreachable} link(s) did not answer an automated visitor (usually a publisher blocking bots); not counted as dead.`, '');
 }
 
