@@ -16,6 +16,7 @@ const STATES = [
   ['filtered by a chip', async p => { await p.click('.chip[data-f=fund]'); }],
   ['a dropdown open with a choice made', async p => { await p.click('[data-dd=power]'); await p.click('input[data-f="gov:official"]'); }],
   ['help panel open', async p => { await p.click('#helpBtn'); }],
+  ['options dialog open', async p => { await p.click('#optionsBtn'); }],
   ['overview open, a dot hovered', async p => { await p.click('#overviewBtn'); await p.hover('#overview .ovn:nth-of-type(6) circle'); }],
 ];
 // Every person's page and the states worth scanning on it.
