@@ -187,7 +187,9 @@
   }
   // the person picker: the current person's portrait and name, and a menu of everyone with a map (each is a page of its own)
   const picker = () => {
-    const who = typeof DIRECTORY === 'undefined' ? [] : DIRECTORY, me = who.find(p => p.hub === HUB) || { name: N[HUB].name };
+    // listed by last name (a "Jr." does not count), then by full name, so the Trump family sit together; people.js keeps its own order because the first entry is the home page
+    const last = p => p.name.replace(/\s+(Jr|Sr)\.?$/, '').split(' ').pop();
+    const who = (typeof DIRECTORY === 'undefined' ? [] : [...DIRECTORY]).sort((a, b) => last(a).localeCompare(last(b)) || a.name.localeCompare(b.name)), me = who.find(p => p.hub === HUB) || { name: N[HUB].name };
     const item = p => `<a class="opt" href="${esc(p.href)}"${p === me ? ' aria-current="page"' : ''}>${p.pic ? `<img class="pic" src="img/${esc(p.hub)}.webp" alt="" width="24" height="24" loading="lazy">` : `<span class="pic mono" aria-hidden="true">${esc(initials(p.name))}</span>`}<span>${esc(p.name)}</span></a>`;
     return `<div class="dd who"><button type="button" class="btn chip parent who-btn" data-dd="who" aria-expanded="false" aria-controls="dd-who" title="Choose whose network to show"><span>${esc(me.name)}</span></button>`
       + `<div class="ddmenu" id="dd-who" role="group" aria-label="Person" hidden>${who.map(item).join('')}</div></div>`;
