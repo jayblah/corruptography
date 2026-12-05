@@ -84,6 +84,7 @@ for (const [id, n] of Object.entries(N)) {
 // portraits: every credited person has both image files and a full credit
 const PEOPLE = DATA.people || [], PICS = DATA.portraits || {};
 for (const id of PEOPLE) if (!N[id]) bad(`people: no card "${id}"`);
+for (const id of Object.keys(N)) if (!PICS[id] && fs.existsSync(`img/${id}.webp`)) bad(`${id} has an image file but no portrait credit on this map (add it to portraits and people, or the card shows initials)`);
 for (const [id, c] of Object.entries(PICS)) {
   if (!PEOPLE.includes(id)) bad(`portrait ${id}: not listed in people`);
   if (!Array.isArray(c) || c.length !== 3 || !c[0] || (c[1] && !/^https:\/\/commons\.wikimedia\.org\//.test(c[2])) || (c[2] && !/^https:\/\//.test(c[2]))) bad(`portrait ${id}: needs [photographer, licence, page address]; a licence needs a Commons address, and a credit with no licence may carry any https source link or none`);
