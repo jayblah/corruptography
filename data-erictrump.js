@@ -53,7 +53,7 @@ const DATA={
  ],
  people:["EricTrump","Trump","TrumpJr","ZachWitkoff","Tahnoon","Zhao","ElChaar","AlShelash","Gould"],
  portraits:{
-  "EricTrump":["Asalover2004","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Token2049_EricTrump_07102026.jpg"],
+  "EricTrump":["Xuthoria","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Consensus_2025_-_Eric_Trump_10.jpg"],
   "Trump":["Daniel Torok","Public domain","https://commons.wikimedia.org/wiki/File:Official_Presidential_Portrait_of_President_Donald_J._Trump_(2025).jpg"],
   "Tahnoon":["U.S. Embassy in U.A.E.","Public domain","https://commons.wikimedia.org/wiki/File:Tahnoun_bin_Zayed_Al_Nahyan_-_2025_(cropped).jpg"],
   "Zhao":["Aevozer","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Changpeng_Zhao_in_2022.jpg"],
