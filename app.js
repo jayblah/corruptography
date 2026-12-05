@@ -606,12 +606,11 @@
       + (n.sub.length ? `<div class="hint">${subText(n)}</div>` : '')
       + alsoLink(n)
       + (n.hook ? `<p class="dhook">${fmt(n.hook)}</p>` : '')
-      + (rel[id] ? `<p><b>Connection to ${esc(HUB_SHORT)}:</b> ${fmt(rel[id])}</p>` : '')
       + (n.story ? `<p class="story">${fmt(n.story)}</p>` : '')
       + '<hr class="dsep"><div class="dtools"><button type="button" class="linkbtn" data-toggleall>Collapse all</button></div>'
       + facetHtml.panel(n)
       + pathBox(n)
-      + block('mute', `Connections (${cons.length})`, connectionsHtml(id))
+      + block('mute', `Connections (${cons.length})`, (rel[id] ? `<p><b>Connection to ${esc(HUB_SHORT)}:</b> ${fmt(rel[id])}</p>` : '') + connectionsHtml(id), undefined, '', !!rel[id]) // the tie leads this section, so the top of the card has one line of summary
       + sourcesHtml(n)
       + extLink('wl', `${REPO}/issues/new?title=${encodeURIComponent('Correction: ' + n.name)}`, `Report a correction for this card ${EXT}`);
     cardBody.scrollTop = 0;
