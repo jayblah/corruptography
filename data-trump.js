@@ -198,7 +198,7 @@ const DATA={
   "Redstone":["CPJ Photos","CC BY 2.0","https://commons.wikimedia.org/wiki/File:ShariRedstoneCPJ_(cropped).jpg"],
   "Tamim":["Khamenei.ir","CC BY 4.0","https://commons.wikimedia.org/wiki/File:Emir_of_Qatar_on_February_19,_2025_(cropped).jpg"],
   "Musk":["Gage Skidmore","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Elon_Musk_-_54820081119_(3x4_cropped,_Rule_of_thirds).jpg"],
-  "EricTrump":["Asalover2004","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Token2049_EricTrump_07102026.jpg"],
+  "EricTrump":["Xuthoria","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Consensus_2025_-_Eric_Trump_10.jpg"],
   "Adams":["UK Government","CC BY 2.0","https://commons.wikimedia.org/wiki/File:Eric_Adams_at_City_Hall_2023_(3x4_cropped).jpg"],
   "Homan":["Gage Skidmore","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Thomas_Homan_-_55022648283_(cropped).jpg"],
   "Lutnick":["Daniel Torok","Public domain","https://commons.wikimedia.org/wiki/File:Howard_Lutnick_2025.jpg"],
