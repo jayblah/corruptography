@@ -436,4 +436,4 @@ marker.line path, marker.hollow path { fill: none; stroke: var(--c); stroke-widt
 #options label { display: block; padding: 4px 0; cursor: pointer; }
 #options input { accent-color: var(--accent); margin-right: 6px; }
 footer .opts { display: inline-flex; align-items: center; gap: 6px; min-height: 0; padding: 2px 10px; font-size: .78rem; }
-footer .opts .ic { width: 1em; height: 1em; }
+footer .opts .ic { width: 1.15em; height: 1.15em; }
