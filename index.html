@@ -17,7 +17,7 @@
      so the main area can stay hidden until it is built (no layout shift). Keep the storage key in step with STORE.theme in app.js. -->
 <script>try { var t = localStorage.getItem('corruptographyTheme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) { /* storage blocked */ } document.documentElement.classList.add('js');</script>
 <!-- The ?v= on these three files is the page version (shown in the header). Change it with: node bump-version.js <version> -->
-<link rel="stylesheet" href="styles.css?v=1.250">
+<link rel="stylesheet" href="styles.css?v=1.251">
 </head><body>
 <header>
  <div class="brand">
@@ -116,9 +116,7 @@
 </main>
 <footer>
  <span class="left"><button type="button" class="ver" id="ver" title="What data was added, by date" aria-haspopup="dialog"></button> <a id="report" target="_blank" rel="noopener">Report a correction</a></span>
- <button id="theme" class="switch" role="switch" aria-checked="false" aria-label="Dark mode" title="Switch Between Light and Dark">
-  <span class="mode sun" aria-hidden="true">&#9728;&#xFE0F;</span><span class="mode moon" aria-hidden="true">&#127769;</span><span class="knob" aria-hidden="true"></span>
- </button>
+ <button type="button" class="btn opts" id="optionsBtn" aria-haspopup="dialog" title="Options: theme and details view"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg> Options</button>
 </footer>
 
 <template id="howto">
@@ -149,13 +147,27 @@
  <div id="updatesBody"></div>
 </dialog>
 
+<dialog id="options" aria-labelledby="optionsTitle">
+ <button class="btn x" aria-label="Close" title="Close (Esc)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+ <h2 id="optionsTitle">Options</h2>
+ <p class="hint">Saved on this device only.</p>
+ <fieldset><legend>Theme</legend>
+  <label><input type="radio" name="optTheme" value="dark"> Dark</label>
+  <label><input type="radio" name="optTheme" value="light"> Light</label>
+ </fieldset>
+ <fieldset><legend>Sections in a card's details</legend>
+  <label><input type="radio" name="optDetails" value="closed"> Collapsed</label>
+  <label><input type="radio" name="optDetails" value="open"> Expanded</label>
+ </fieldset>
+</dialog>
+
 <dialog id="card" aria-labelledby="cardTitle">
  <button class="btn x" aria-label="Close" title="Close (Esc)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
  <div id="cardBody"></div>
 </dialog>
 
-<script src="people.js?v=1.250"></script>
-<script src="facets.js?v=1.250"></script>
-<script src="data-trump.js?v=1.250"></script>
-<script src="app.js?v=1.250"></script>
+<script src="people.js?v=1.251"></script>
+<script src="facets.js?v=1.251"></script>
+<script src="data-trump.js?v=1.251"></script>
+<script src="app.js?v=1.251"></script>
 </body></html>

@@ -9,7 +9,7 @@
   const HUB = DATA.hub; // id of the central card, set in data.js
   const HUB_SHORT = DATA.hubShort || DATA.nodes[HUB].name; // how the central person is named in running text ("Thiel")
   const BEND = { max: 120, ratio: .25 };   // how far connection lines curve
-  const STORE = { theme: 'corruptographyTheme' }; // keep in step with the inline script in index.html
+  const STORE = { theme: 'corruptographyTheme', details: 'corruptographyDetails' }; // keep in step with the inline script in index.html
   const REPO = DATA.repo; // where corrections are reported
   const WIKI = 'https://en.wikipedia.org/';
   const NEW_TAB = ' (opens in a new tab)';
@@ -87,9 +87,11 @@
     const tip = title ? ` title="${esc(title)}"` : '';
     return f ? `<button type="button" class="${cls}" data-f="${f}"${tip}>${iconed(ic, esc(label))}</button>` : `<span class="${cls}"${tip}>${iconed(ic, esc(label))}</span>`;
   }
-  // A section of the details view: collapsible; `extra` (badges) sits beside the heading. It opens only when `open` is set.
+  // Do the sections of a card's details start open? Closed unless the reader chose otherwise in Options.
+  const detailsOpen = () => storage.get(STORE.details) === 'open';
+  // A section of the details view: collapsible; `extra` (badges) sits beside the heading. It opens when `open` is set or the reader's option says so.
   // Colour stays on the icon (it matches the badge and the filter) and nowhere else, so the headings and bars are one neutral.
-  const block = (color, head, body, ic, extra = '', open = false) => `<details class="dsec c-${color}"${open ? ' open' : ''}><summary class="h">${iconed(ic, head)}${extra}</summary>${body}</details>`;
+  const block = (color, head, body, ic, extra = '', open = false) => `<details class="dsec c-${color}"${open || detailsOpen() ? ' open' : ''}><summary class="h">${iconed(ic, head)}${extra}</summary>${body}</details>`;
 
   // Facets: one entry per kind of badge / detail block / filter chip. Most are plain data in facets.js (key, label, colour, icon, heading, chip name);
   // the few that need code (their own test or text) have it in FACET_LOGIC below. Fields of a facet:
@@ -131,12 +133,11 @@
     { keys: ['pardon'] }, { keys: ['dropped'] }, { keys: ['foreign'] }, { keys: ['settle'] },
   ];
 
-  const OPEN_MIN = 200; // characters of text from which a section of the details opens by itself
   const facetHtml = {
     pills: (n, only = () => true) => [...FACETS.filter(only)].sort((a, b) => !!b.partyBadge - !!a.partyBadge).flatMap(f => f.badges ? f.badges(n) : []).map(s => pill(s.label, s.color, { icon: s.icon, f: s.f, title: s.title, compact: true })).join(''),
     panel: n => FACETS.filter(f => f.head && f.has(n) && (!f.inPanel || f.inPanel(n))).map(f => { // a card marked for both parties shows one Party block
       const lead = f.lead ? f.badges(n).map(s => pill(s.label, s.color, { icon: s.icon, title: s.title })).join(' ') : '';
-      return block(f.color, typeof f.head === 'function' ? f.head(n) : f.head, `<div class="body">${bulletList(f.text(n), f.commas, fmt)}</div>`, f.icon, lead, String(f.text(n)).length >= OPEN_MIN); // a short note stays closed, a long one opens
+      return block(f.color, typeof f.head === 'function' ? f.head(n) : f.head, `<div class="body">${bulletList(f.text(n), f.commas, fmt)}</div>`, f.icon, lead);
     }).join(''),
   };
 
@@ -609,10 +610,10 @@
       + alsoLink(n)
       + (n.hook ? `<p class="dhook">${fmt(n.hook)}</p>` : '')
       + (n.story ? `<p class="story">${fmt(n.story)}</p>` : '')
-      + '<hr class="dsep"><div class="dtools"><button type="button" class="linkbtn" data-toggleall>Collapse all</button></div>'
+      + '<div class="dtools"><span class="dlabel">Details</span><button type="button" class="linkbtn" data-toggleall>Collapse all</button></div>'
       + facetHtml.panel(n)
       + pathBox(n)
-      + block('mute', `Connections (${cons.length})`, (rel[id] ? `<p><b>Connection to ${esc(HUB_SHORT)}:</b> ${fmt(rel[id])}</p>` : '') + connectionsHtml(id), undefined, '', !!rel[id]) // the tie leads this section, so the top of the card has one line of summary
+      + block('mute', `Connections (${cons.length})`, (rel[id] ? `<p><b>Connection to ${esc(HUB_SHORT)}:</b> ${fmt(rel[id])}</p>` : '') + connectionsHtml(id)) // the tie leads this section, so the top of the card has one line of summary
       + sourcesHtml(n)
       + extLink('wl', `${REPO}/issues/new?title=${encodeURIComponent('Correction: ' + n.name)}`, `Report a correction for this card ${EXT}`);
     cardBody.scrollTop = 0;
@@ -700,7 +701,7 @@
   const toggleOverview = () => { if (overview.open) overview.close(); else { renderOverview(); openModal(overview); } };
   $('#overviewBtn').addEventListener('click', toggleOverview);
 
-  [cardDlg, $('#updates'), helpPanel, overview].forEach(d => {
+  [cardDlg, $('#updates'), $('#options'), helpPanel, overview].forEach(d => {
     d.addEventListener('keydown', e => trapTab(e, d));
     d.addEventListener('close', () => { // focus returns to where it was, unless the reader has moved it elsewhere (a filter chip, say)
       const o = openers.get(d), at = document.activeElement;
@@ -760,17 +761,19 @@
   function setSearch(value) { setTerm(value); clearSelection(); }
   searchBox.addEventListener('input', () => setSearch(searchBox.value));
   searchClear.addEventListener('click', () => { setSearch(''); searchBox.focus(); });
-  // light/dark: dark unless the reader chose light (saved)
-  const root = document.documentElement, themeSwitch = $('#theme');
+  // Options: the theme (dark unless the reader chose light) and whether a card's details start open
+  const root = document.documentElement, optionsDlg = $('#options');
   const isDark = () => root.dataset.theme !== 'light';
-  const syncThemeSwitch = () => themeSwitch.setAttribute('aria-checked', isDark());
   const savedTheme = storage.get(STORE.theme);
   if (savedTheme === 'light' || savedTheme === 'dark') root.dataset.theme = savedTheme;
-  syncThemeSwitch();
-  themeSwitch.addEventListener('click', () => {
-    root.dataset.theme = isDark() ? 'light' : 'dark';
-    storage.set(STORE.theme, root.dataset.theme);
-    syncThemeSwitch();
+  const syncOptions = () => {
+    optionsDlg.querySelector(`[name=optTheme][value=${isDark() ? 'dark' : 'light'}]`).checked = true;
+    optionsDlg.querySelector(`[name=optDetails][value=${detailsOpen() ? 'open' : 'closed'}]`).checked = true;
+  };
+  $('#optionsBtn').addEventListener('click', () => { syncOptions(); openModal(optionsDlg); });
+  optionsDlg.addEventListener('change', e => {
+    if (e.target.name === 'optTheme') { root.dataset.theme = e.target.value; storage.set(STORE.theme, e.target.value); }
+    if (e.target.name === 'optDetails') { storage.set(STORE.details, e.target.value); sections().forEach(d => { d.open = e.target.value === 'open'; }); syncToggleAll(); } // an open card follows at once
   });
   const relayout = () => { cancelAnimationFrame(resizeFrame); resizeFrame = requestAnimationFrame(paintSelection); };
   addEventListener('resize', relayout);
