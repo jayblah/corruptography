@@ -190,6 +190,20 @@ frame.addEventListener('load', async () => {
     $('#overviewBtn').click();
     check('the overview opens with a dot for every card', $('#overview').open && $$('#ovMap .ovn').length === Object.keys(N).length, $$('#ovMap .ovn').length + ' dots for ' + Object.keys(N).length + ' cards');
     check('the overview draws a line for every connection', $$('#ovMap .ovedge').length === E.length);
+    const vbw = () => +$('#ovMap svg').getAttribute('viewBox').split(' ')[2];
+    // the share of the dots in view that carry a name
+    const named = () => {
+      const r = $('#ovMap svg').getBoundingClientRect();
+      const inView = $$('#ovMap .ovn:not(.cat-center)').filter(g => { const b = g.querySelector('circle').getBoundingClientRect(); return b.right > r.left && b.left < r.right && b.bottom > r.top && b.top < r.bottom; });
+      return inView.length ? inView.filter(g => g.classList.contains('lbl')).length / inView.length : 0;
+    };
+    $('#ovReset').click(); // the dialog has just opened: take the starting point once it has its size
+    const w0 = vbw(), n0 = named();
+    $('#ovMap').dispatchEvent(new win.WheelEvent('wheel', { deltaY: -600, clientX: 400, clientY: 300, bubbles: true, cancelable: true }));
+    check('the wheel zooms the overview in (the view gets narrower)', vbw() < w0 * .8, w0 + ' to ' + vbw());
+    check('zooming in names more of the dots in view', named() > n0, Math.round(n0 * 100) + '% to ' + Math.round(named() * 100) + '%');
+    $('#ovReset').click();
+    check('Reset returns the overview to the whole drawing', Math.abs(vbw() - w0) < 1 && Math.abs(named() - n0) < .01);
     const ovId = Object.keys(N).find(id => id !== DATA.hub && deg(id) > 0), ovDot = $(`#ovMap .ovn[data-id="${ovId}"]`);
     ovDot.dispatchEvent(new win.Event('focusin', { bubbles: true }));
     check('focusing a dot draws its links bold', $$('#ovMap .ovedge.hot').length > 0 && $('#ovMap').classList.contains('focus'));
