@@ -189,6 +189,7 @@ const DATA={
  ],
  people:["Trump","Charles","Carr","Sacks","TrumpJr","Sun","Tahnoon","Kidan","Habba","Zuckerberg","Redstone","EdMartin","Tamim","ZachWitkoff","Hayes","Kelsey","Musk","EricTrump","Watson","Folkman","McDowell","Adams","Homan","Lutnick","IsabelaHerrera","Yass","Kushner","Huang","Bondi","Atkins","Adelson","Zhao","Gentile","Santos","Casada","Cuellar","Cook","Zuberi","Galanis","Schwartz","Hernandez","HerreraVelutini","Witkoff","Barrack","Walczak","Blagojevich","Jenkins","Buyer","Leiweke","Milton","Vazquez","Stone","Ellison","Patel","Herro","Gowdy","Archer","Fiore"],
  portraits:{
+  "TrumpJr":["Gage Skidmore","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Donald_Trump,_Jr._(55021618832)_(cropped_2).jpg"],
   "Trump":["Daniel Torok","Public domain","https://commons.wikimedia.org/wiki/File:Official_Presidential_Portrait_of_President_Donald_J._Trump_(2025).jpg"],
   "Carr":["Federal Communications Commission","Public domain","https://commons.wikimedia.org/wiki/File:Brendan_Carr,_official_portrait_2025_(cropped)(b).jpg"],
   "Sacks":["The White House","Public domain","https://commons.wikimedia.org/wiki/File:David_Sacks_in_March_2025.jpg"],
