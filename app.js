@@ -655,7 +655,9 @@
   // One dot per card on a ring, grouped by category, with every link as a thin line (the hub's own links are fainter, there are dozens).
   // Hovering or focusing a dot draws its links bold and names its neighbours; selecting it opens the card. Dots the filters or the search leave out are faded.
   const overview = $('#overview'), ovMap = $('#ovMap'), ovCap = $('#ovCap');
-  const OV = { size: 720, cx: 360, cy: 360, ring: 262, inner: 214, r: 8 };
+  const OV = { size: 720, cx: 360, cy: 360, ring: 262, inner: 214 };
+  const OV_BASE = { x: -40, y: 40, w: OV.size + 80, h: OV.size - 80 }, OV_ZMAX = 8; // the whole drawing in its own units, and the most the reader can zoom in
+  let ovPos = {}, ovRank = {}, ovView = { z: 1, x: OV_BASE.x + OV_BASE.w / 2, y: OV_BASE.y + OV_BASE.h / 2 }, ovFrame = 0, ovDrag = null, ovSuppress = false;
   const OV_IDLE = 'Hover or focus a dot to see its links. Select it to open the card.';
   const f1 = x => x.toFixed(1);
   function renderOverview() {
@@ -677,16 +679,82 @@
         : `M${f1(A.x)},${f1(A.y)} Q${f1(OV.cx + (A.x + B.x - 2 * OV.cx) * .22)},${f1(OV.cy + (A.y + B.y - 2 * OV.cy) * .22)} ${f1(B.x)},${f1(B.y)}`; // a link bends toward the middle so it does not cross the dots
       return `<path class="ovedge ${e.kind}${hub ? ' hub' : ''}" data-a="${esc(e.a)}" data-b="${esc(e.b)}" d="${d}"/>`;
     }).join('');
+    // the names show a few at a time, the best connected first; zooming in shows more (ovApply)
+    ovPos = pos; ovRank = {};
+    [...order].sort((a, b) => mapConsOf(b).length - mapConsOf(a).length).forEach((id, i) => { ovRank[id] = i; });
     const dot = id => {
       const n = N[id], p = pos[id], right = Math.cos(p.a) >= 0, hubDot = isHub(id), k = mapConsOf(id).length;
-      const label = hubDot ? `<text class="ovlbl" x="${p.x}" y="${p.y + 30}" text-anchor="middle">${esc(n.name)}</text>`
-        : `<text class="ovlbl" x="${f1(p.x + (right ? 12 : -12))}" y="${f1(p.y + 4)}" text-anchor="${right ? 'start' : 'end'}">${esc(n.name)}</text>`;
-      return `<g class="ovn cat-${n.cat}${hit(n) ? '' : ' off'}" data-id="${esc(id)}" tabindex="0" role="button" aria-label="${esc(n.name)}, ${k} connection${k === 1 ? '' : 's'}"><circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="${hubDot ? 14 : OV.r}"/>${label}</g>`;
+      const label = `<text class="ovlbl" x="${f1(p.x)}" y="${f1(p.y)}" text-anchor="${hubDot ? 'middle' : right ? 'start' : 'end'}">${esc(n.name)}</text>`;
+      return `<g class="ovn cat-${n.cat}${hit(n) ? '' : ' off'}" data-id="${esc(id)}" tabindex="0" role="button" aria-label="${esc(n.name)}, ${k} connection${k === 1 ? '' : 's'}"><circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="8"/>${label}</g>`;
     };
-    ovMap.innerHTML = `<svg viewBox="-110 0 ${OV.size + 220} ${OV.size}" role="group" aria-label="Every card and link on the map"><g>${edges}</g>${[HUB, ...order].map(dot).join('')}</svg>`;
+    ovMap.innerHTML = `<svg role="group" aria-label="Every card and link on the map"><g>${edges}</g>${[HUB, ...order].map(dot).join('')}</svg>`;
+    ovView = { z: 1, x: OV_BASE.x + OV_BASE.w / 2, y: OV_BASE.y + OV_BASE.h / 2 };
+    ovApply();
     $('#ovKey').innerHTML = [...cats, 'center'].filter(c => CAT[c]).map(c => `<span class="cat-${c}"><i></i>${esc(CAT[c])}</span>`).join('');
     ovMap.classList.remove('focus'); ovCap.textContent = OV_IDLE;
   }
+  // Zoom and pan: the view is a window on the drawing (its centre and a zoom from 1 to 8). Dots, names and lines keep a steady size on the screen,
+  // and the more the reader zooms in, the more names are shown.
+  const ovZoomEl = $('#ovZoom');
+  const ovSvg = () => ovMap.querySelector('svg');
+  const ovScale = () => { const svg = ovSvg(), r = svg.getBoundingClientRect(); return Math.min(r.width / (OV_BASE.w / ovView.z), r.height / (OV_BASE.h / ovView.z)) || 1; }; // screen pixels per drawing unit
+  function ovApply() {
+    const svg = ovSvg(); if (!svg) return;
+    const v = ovView, w = OV_BASE.w / v.z, h = OV_BASE.h / v.z;
+    v.x = Math.min(Math.max(v.x, OV_BASE.x + w / 2), OV_BASE.x + OV_BASE.w - w / 2); // the view stays on the drawing
+    v.y = Math.min(Math.max(v.y, OV_BASE.y + h / 2), OV_BASE.y + OV_BASE.h - h / 2);
+    svg.setAttribute('viewBox', `${f1(v.x - w / 2)} ${f1(v.y - h / 2)} ${f1(w)} ${f1(h)}`);
+    const k = ovScale(), r = Math.min(18, 6 + 2.2 * (v.z - 1)) / k, fs = 12 / k;
+    // Names are placed best connected first, and one is skipped if it would sit over a name already placed or over a dot, so a wider view shows few names and a close one shows many.
+    // A name also waits its turn: a quarter of them at the start, all of them from 3x zoom.
+    const rect = svg.getBoundingClientRect(), nodes = [...svg.querySelectorAll('.ovn')], rpx = r * k;
+    const scr = p => ({ x: (p.x - v.x) * k + rect.width / 2, y: (p.y - v.y) * k + rect.height / 2 }); // a drawing point on the screen
+    const total = nodes.length, allowed = Math.ceil(total * Math.min(1, .25 + (v.z - 1) * .375));
+    const taken = nodes.map(g => { const s = scr(ovPos[g.dataset.id]); return { x0: s.x - rpx, x1: s.x + rpx, y0: s.y - rpx, y1: s.y + rpx }; }); // every dot is in the way
+    const clash = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+    const byRank = [...nodes].sort((a, b) => ovRank[a.dataset.id] - ovRank[b.dataset.id]), keep = new Set();
+    byRank.forEach(g => {
+      const id = g.dataset.id, p = ovPos[id], s = scr(p), hubDot = isHub(id), rr = (hubDot ? 1.7 : 1) * rpx, wd = g.querySelector('text').textContent.length * 6.6 + 6;
+      const right = Math.cos(p.a) >= 0, box = hubDot ? { x0: s.x - wd / 2, x1: s.x + wd / 2, y0: s.y + rr, y1: s.y + rr + 14 }
+        : { x0: right ? s.x + rr + 3 : s.x - rr - 3 - wd, x1: right ? s.x + rr + 3 + wd : s.x - rr - 3, y0: s.y - 7, y1: s.y + 7 };
+      const onScreen = box.x1 > 0 && box.x0 < rect.width && box.y1 > 0 && box.y0 < rect.height;
+      if (hubDot || (onScreen && keep.size < allowed && !taken.some((o, i) => nodes[i] !== g && clash(box, o)))) { keep.add(g); taken.push(box); }
+    });
+    nodes.forEach(g => {
+      const id = g.dataset.id, p = ovPos[id], hubDot = isHub(id), rr = hubDot ? r * 1.7 : r, t = g.querySelector('text');
+      g.querySelector('circle').setAttribute('r', f1(rr));
+      t.setAttribute('font-size', f1(fs)); t.setAttribute('stroke-width', f1(3 / k));
+      if (hubDot) { t.setAttribute('x', f1(p.x)); t.setAttribute('y', f1(p.y + rr + fs * 1.1)); }
+      else { const right = Math.cos(p.a) >= 0; t.setAttribute('x', f1(p.x + (right ? 1 : -1) * (rr + 4 / k))); t.setAttribute('y', f1(p.y + fs * .35)); }
+      g.classList.toggle('lbl', keep.has(g));
+    });
+    ovZoomEl.value = v.z; ovZoomEl.setAttribute('aria-valuetext', `${Math.round(v.z * 100)} percent`);
+  }
+  const ovLater = () => { cancelAnimationFrame(ovFrame); ovFrame = requestAnimationFrame(ovApply); };
+  const ovToDrawing = (cx, cy) => new DOMPoint(cx, cy).matrixTransform(ovSvg().getScreenCTM().inverse());
+  // zoom to z, keeping the drawing point under (cx, cy) where it is (the mouse pointer); no point means zoom on the middle of the view
+  function ovSetZoom(z, cx, cy) {
+    z = Math.min(OV_ZMAX, Math.max(1, z));
+    const at = cx === undefined ? null : ovToDrawing(cx, cy);
+    ovView.z = z; ovApply();
+    if (at) { const now = ovToDrawing(cx, cy); ovView.x += at.x - now.x; ovView.y += at.y - now.y; ovApply(); }
+  }
+  ovMap.addEventListener('wheel', e => { e.preventDefault(); ovSetZoom(ovView.z * Math.exp(-e.deltaY * (e.deltaMode === 1 ? .05 : .0015)), e.clientX, e.clientY); }, { passive: false });
+  ovZoomEl.addEventListener('input', () => ovSetZoom(+ovZoomEl.value));
+  $('#ovIn').addEventListener('click', () => ovSetZoom(ovView.z + .75));
+  $('#ovOut').addEventListener('click', () => ovSetZoom(ovView.z - .75));
+  $('#ovReset').addEventListener('click', () => { ovView = { z: 1, x: OV_BASE.x + OV_BASE.w / 2, y: OV_BASE.y + OV_BASE.h / 2 }; ovApply(); });
+  // dragging moves a zoomed view; a drag that ends on a dot must not open it
+  ovMap.addEventListener('pointerdown', e => { if (e.button === 0 && ovView.z > 1) ovDrag = { x: e.clientX, y: e.clientY, vx: ovView.x, vy: ovView.y, id: e.pointerId, moved: false }; });
+  ovMap.addEventListener('pointermove', e => {
+    if (!ovDrag) return;
+    const dx = e.clientX - ovDrag.x, dy = e.clientY - ovDrag.y;
+    if (!ovDrag.moved) { if (Math.hypot(dx, dy) < 5) return; ovDrag.moved = true; ovMap.setPointerCapture(ovDrag.id); ovMap.classList.add('drag'); }
+    const k = ovScale(); ovView.x = ovDrag.vx - dx / k; ovView.y = ovDrag.vy - dy / k; ovLater();
+  });
+  const ovDragEnd = () => { if (ovDrag && ovDrag.moved) { ovSuppress = true; setTimeout(() => { ovSuppress = false; }, 0); } ovDrag = null; ovMap.classList.remove('drag'); };
+  ['pointerup', 'pointercancel'].forEach(t => ovMap.addEventListener(t, ovDragEnd));
+  new ResizeObserver(ovLater).observe(ovMap);
   function ovFocus(id) {
     const near = new Set([id]);
     ovMap.querySelectorAll('.ovedge').forEach(p => { const on = p.dataset.a === id || p.dataset.b === id; p.classList.toggle('hot', on); if (on) { near.add(p.dataset.a); near.add(p.dataset.b); } });
@@ -699,7 +767,7 @@
   ['mouseover', 'focusin'].forEach(t => ovMap.addEventListener(t, e => { const g = ovNode(e.target); if (g) ovFocus(g.dataset.id); }));
   ['mouseout', 'focusout'].forEach(t => ovMap.addEventListener(t, e => { if (ovNode(e.target) && !ovNode(e.relatedTarget)) ovFocus(null); }));
   const ovOpen = g => { overview.close(); pin(g.dataset.id); };
-  ovMap.addEventListener('click', e => { const g = ovNode(e.target); if (g) ovOpen(g); });
+  ovMap.addEventListener('click', e => { const g = ovNode(e.target); if (g && !ovSuppress) ovOpen(g); });
   ovMap.addEventListener('keydown', e => { const g = ovNode(e.target); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ovOpen(g); } });
   const toggleOverview = () => { if (overview.open) overview.close(); else { renderOverview(); openModal(overview); } };
   $('#overviewBtn').addEventListener('click', toggleOverview);
