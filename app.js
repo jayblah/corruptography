@@ -87,8 +87,9 @@
     const tip = title ? ` title="${esc(title)}"` : '';
     return f ? `<button type="button" class="${cls}" data-f="${f}"${tip}>${iconed(ic, esc(label))}</button>` : `<span class="${cls}"${tip}>${iconed(ic, esc(label))}</span>`;
   }
-  // A section of the details view: collapsible, open by default; `extra` (badges) sits beside the heading.
-  const block = (color, head, body, ic, extra = '') => `<details class="dsec c-${color}" open><summary class="h">${iconed(ic, head)}${extra}</summary>${body}</details>`;
+  // A section of the details view: collapsible; `extra` (badges) sits beside the heading. It opens only when `open` is set.
+  // Colour stays on the icon (it matches the badge and the filter) and nowhere else, so the headings and bars are one neutral.
+  const block = (color, head, body, ic, extra = '', open = false) => `<details class="dsec c-${color}"${open ? ' open' : ''}><summary class="h">${iconed(ic, head)}${extra}</summary>${body}</details>`;
 
   // Facets: one entry per kind of badge / detail block / filter chip. Most are plain data in facets.js (key, label, colour, icon, heading, chip name);
   // the few that need code (their own test or text) have it in FACET_LOGIC below. Fields of a facet:
@@ -130,11 +131,12 @@
     { keys: ['pardon'] }, { keys: ['dropped'] }, { keys: ['foreign'] }, { keys: ['settle'] },
   ];
 
+  const OPEN_MIN = 200; // characters of text from which a section of the details opens by itself
   const facetHtml = {
     pills: (n, only = () => true) => [...FACETS.filter(only)].sort((a, b) => !!b.partyBadge - !!a.partyBadge).flatMap(f => f.badges ? f.badges(n) : []).map(s => pill(s.label, s.color, { icon: s.icon, f: s.f, title: s.title, compact: true })).join(''),
     panel: n => FACETS.filter(f => f.head && f.has(n) && (!f.inPanel || f.inPanel(n))).map(f => { // a card marked for both parties shows one Party block
       const lead = f.lead ? f.badges(n).map(s => pill(s.label, s.color, { icon: s.icon, title: s.title })).join(' ') : '';
-      return block(f.color, typeof f.head === 'function' ? f.head(n) : f.head, `<div class="body">${bulletList(f.text(n), f.commas, fmt)}</div>`, f.icon, lead);
+      return block(f.color, typeof f.head === 'function' ? f.head(n) : f.head, `<div class="body">${bulletList(f.text(n), f.commas, fmt)}</div>`, f.icon, lead, String(f.text(n)).length >= OPEN_MIN); // a short note stays closed, a long one opens
     }).join(''),
   };
 
@@ -493,7 +495,7 @@
   const pathBox = n => block('accent', `How is ${esc(n.name)} connected to…`,
     `<select id="pathSel" aria-label="Find the connection to another card"><option value="">Choose a card</option>`
     + Object.values(N).filter(x => x.id !== n.id).sort((x, y) => x.name.localeCompare(y.name)).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')
-    + `</select><div id="pathResult"></div>`);
+    + `</select><div id="pathResult"></div>`, undefined, '', !!pathTo);
 
   // ---------- the address bar mirrors the view, so any view can be shared ----------
   function syncUrl() {
@@ -613,6 +615,7 @@
       + sourcesHtml(n)
       + extLink('wl', `${REPO}/issues/new?title=${encodeURIComponent('Correction: ' + n.name)}`, `Report a correction for this card ${EXT}`);
     cardBody.scrollTop = 0;
+    syncToggleAll();
   }
   // "Collapse all" / "Expand all": the button offers whichever applies to the sections as they stand now
   const sections = () => [...cardBody.querySelectorAll('details.dsec')];
