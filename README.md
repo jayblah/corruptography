@@ -17,7 +17,7 @@ Expect change. Cards are added, merged and removed, badges and groups are rename
 - The first card showing in each group carries the group's name as a tab, filtered or not. Party badges sit in the badge row of each card.
 - With a card pinned, **How is it connected to…** finds the chain between two cards, with or without going through Thiel.
 - The address bar mirrors the view, so any view can be shared, for example `#card=Yarvin&to=Vance`, `#filter=foreign,gop` or `#q=greenland`.
-- Shortcuts: `/` search, `?` help and legend, `Esc` close a dropdown or a card. The light and dark switch is in the footer.
+- Shortcuts: `/` search, `?` help and legend, `Esc` close a dropdown or a card. The Options button in the footer sets the theme (light or dark) and whether a card's details start collapsed or expanded; both are saved in the browser.
 
 ## Files
 
