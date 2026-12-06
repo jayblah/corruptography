@@ -294,19 +294,17 @@ dialog h2 { margin: 0 0 8px; font-size: 1.15rem; }
 /* the overview: every card as a dot on a ring, grouped by category, every link a thin line; a dot's own links are drawn bold when it is hovered or focused */
 #overview { width: calc(100vw - 32px); max-width: 1500px; height: calc(100dvh - 32px); max-height: calc(100dvh - 32px); overflow: hidden; } /* most of the screen, never more than it, so the close button is always in view */
 #overview[open] { display: flex; flex-direction: column; }
-.ovtools { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0 0 6px; }
+.ovtools { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 8px 0 0; } /* below the map, centred */
 .ovctl { display: flex; align-items: center; justify-content: center; gap: 8px; max-width: 100%; }
 .ovctl .btn { flex: none; width: 30px; height: 30px; min-height: 0; padding: 0; display: inline-grid; place-items: center; }
 .ovctl input[type=range] { flex: 0 1 260px; min-width: 60px; width: 260px; accent-color: var(--accent); }
 .ovctl .linkbtn { flex: none; }
-.ovhelp { margin: 0 0 6px; font-size: .85rem; color: var(--mute); }
-.ovhelp summary { cursor: pointer; padding: 2px 0; }
-.ovhelp p { margin: 2px 0 4px; }
+.ovhow { margin: 2px 0 8px; font-size: .9rem; color: var(--mute); }
 .ovstage { flex: 1 1 auto; min-height: 0; display: flex; gap: 14px; } /* the legend is a column at the left of the map, and drops below it on a phone */
 .ovwrap { flex: 1 1 auto; min-width: 0; position: relative; display: flex; flex-direction: column; }
-.ovlegend { flex: none; align-self: flex-start; max-width: 190px; font-size: .85rem; color: var(--mute); }
+.ovlegend { flex: none; align-self: flex-start; max-width: 200px; max-height: 100%; overflow: auto; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font-size: .85rem; color: var(--mute); }
+.ovlegend h3 { margin: 0 0 6px; font-size: .95rem; color: var(--ink); }
 @media (max-width: 640px) { .ovstage { flex-direction: column; gap: 6px; } .ovlegend { order: 2; max-width: none; align-self: stretch; } }
-.ovlegend summary { cursor: pointer; padding: 2px 0; }
 .ovcap { position: absolute; top: 0; left: 0; z-index: 1; margin: 0; padding: 2px 8px; max-width: 100%; border-radius: 8px; background: var(--panel); color: var(--mute); font-size: .92rem; pointer-events: none; }
 .ovcap:empty { display: none; }
 .ovcap b { color: var(--ink); }
@@ -421,11 +419,7 @@ dialog h2 { margin: 0 0 8px; font-size: 1.15rem; }
 .con { display: block; width: 100%; text-align: left; border-radius: 10px; margin: 4px 0; padding: 7px 10px; border-left: 5px solid var(--c); }
 .con.cat-center { border-left-color: var(--hero-faint); } /* the hub's own colour is near-black, invisible against the dark theme */
 .con b { color: var(--t); }
-#pathSel { width: 100%; margin: 4px 0 6px; padding: 6px 10px; border: 1px solid var(--ctl); border-radius: 10px; background: var(--bg); color: var(--ink); font: inherit; }
-.via { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
-.via .btn { padding: 3px 10px; font-size: .8rem; }
 .btn.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.hop { margin: 2px 0 2px 12px; padding-left: 10px; border-left: 2px dotted var(--ctl); color: var(--mute); font-size: .82rem; }
 .wl { display: inline-block; margin: 6px 0; padding: 4px 12px; border-radius: 99px; border: 1.5px solid var(--accent); color: var(--accent); text-decoration: none; font-weight: 600; font-size: .85rem; }
 .wl:hover { background: var(--accent); color: var(--on-accent); }
 .blist { margin: 2px 0; padding-left: 1.2em; }

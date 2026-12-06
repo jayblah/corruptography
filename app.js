@@ -145,7 +145,6 @@
   const stage = $('#stage'), ov = $('#ov'), cardDlg = $('#card'), cardBody = $('#cardBody'), searchBox = $('#q'), searchClear = $('#qClear');
   const els = {}; // node id -> card element
   let pinned = null, term = '', resizeFrame = 0;
-  let pathTo = null, pathAvoid = true, currentPath = null, currentPaths = null; // 'how is A connected to B' state
 
   // ---------- help panel ----------
   const NARROW = matchMedia('(max-width: 700px)');
@@ -419,7 +418,7 @@
   }
   const reset = () => { ov.innerHTML = ''; offFor = null; showOffscreen(); applyFilter(); };
   function unpin() {
-    pinned = pathTo = currentPath = currentPaths = null;
+    pinned = null;
     $$('.card.sel').forEach(c => { c.classList.remove('sel'); c.querySelector('.n').removeAttribute('aria-pressed'); });
   }
   function clearSelection() { unpin(); if (cardDlg.open) cardDlg.close(); reset(); syncUrl(); }
@@ -434,92 +433,35 @@
     showCount(null);
     paintSelection();
     showDetails(id);
-    openPanel(cardDlg);
+    if (overview.open) openModal(cardDlg); else openPanel(cardDlg); // from the whole network the card opens over it, so closing the card returns to the network
     syncUrl();
   }
-  // Spotlight what is selected: the chosen path between two cards, or one card's connections.
+  // Spotlight what is selected: one card's connections.
   function paintSelection() {
     if (!pinned) return;
-    if (currentPath) { setDim(new Set(currentPath.nodes)); offFor = null; showOffscreen(); drawEdges(currentPath.edges); return; }
     setDim(neighbours(pinned));
     draw(pinned);
   }
   // hover or keyboard focus on a card: spotlight it and draw its connections (unless something is pinned)
   function previewCard(id) { dimOthers(neighbours(id)); draw(id); } // the filter's count stays put while a card is hovered
 
-  // ---------- how is A connected to B ----------
-  // Breadth-first search over the connections, ignoring their direction; optionally refusing to route through the hub.
-  function findPath(from, to, avoidHub) {
-    const prev = { [from]: null }, queue = [from];
-    for (let i = 0; i < queue.length && !(to in prev); i++) {
-      for (const e of consOf(queue[i])) {
-        const o = other(e, queue[i]);
-        if (o in prev || (avoidHub && isHub(o) && o !== to)) continue;
-        prev[o] = { id: queue[i], e };
-        queue.push(o);
-      }
-    }
-    if (!(to in prev)) return null;
-    const nodes = [to], edges = [];
-    for (let id = to; prev[id]; id = prev[id].id) { nodes.unshift(prev[id].id); edges.unshift(prev[id].e); }
-    return { nodes, edges };
-  }
-  const pathsFor = (a, b) => ({ any: findPath(a, b, false), avoid: isHub(a) || isHub(b) ? null : findPath(a, b, true) });
-  function computePath() {
-    currentPath = currentPaths = null;
-    if (!pinned || !pathTo) return;
-    currentPaths = pathsFor(pinned, pathTo);
-    currentPath = (pathAvoid && currentPaths.avoid) || currentPaths.any;
-  }
-  function renderPath() {
-    const box = $('#pathResult');
-    if (!box) return;
-    if (!currentPath) { box.innerHTML = pathTo ? '<p class="hint">No connection found.</p>' : ''; return; }
-    const { any, avoid } = currentPaths;
-    const steps = n => `${n} step${n === 1 ? '' : 's'}`;
-    const viaHub = any.nodes.slice(1, -1).includes(HUB);
-    const choice = (via, text, on) => `<button class="btn${on ? ' on' : ''}" data-via="${via}">${text}</button>`;
-    const choices = avoid && viaHub
-      ? `<div class="via">${choice('avoid', `Without ${HUB_SHORT} · ${steps(avoid.edges.length)}`, pathAvoid)}${choice('any', `Shortest · ${steps(any.edges.length)}, via ${HUB_SHORT}`, !pathAvoid)}</div>`
-      : (viaHub ? `<p class="hint">Every route between them runs through ${HUB_SHORT}.</p>` : '');
-    const hop = (e, from) => `<div class="hop">${arrow(e, from)} ${plain(e.label || 'connected')}</div>`;
-    const list = currentPath.nodes.map((id, i) =>
-      `<button class="btn con cat-${N[id].cat}" data-go="${esc(id)}"><b>${esc(N[id].name)}</b></button>` + (i < currentPath.edges.length ? hop(currentPath.edges[i], id) : '')).join('');
-    box.innerHTML = `${choices}<p class="hint">${steps(currentPath.edges.length)}</p>${list}`;
-  }
-  function setPath(to) {
-    pathTo = to || null;
-    computePath();
-    paintSelection();
-    renderPath();
-    const select = $('#pathSel');
-    if (select) select.value = pathTo || '';
-    syncUrl();
-  }
-  const pathBox = n => block('accent', `How is ${esc(n.name)} connected to…`,
-    `<select id="pathSel" aria-label="Find the connection to another card"><option value="">Choose a card</option>`
-    + Object.values(N).filter(x => x.id !== n.id).sort((x, y) => x.name.localeCompare(y.name)).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')
-    + `</select><div id="pathResult"></div>`, undefined, '', !!pathTo);
-
   // ---------- the address bar mirrors the view, so any view can be shared ----------
   function syncUrl() {
     const p = new URLSearchParams();
     if (pinned) p.set('card', pinned);
-    if (pathTo) { p.set('to', pathTo); if (!pathAvoid) p.set('via', 'any'); }
     if (sel.size) p.set('filter', [...sel].join(','));
     if (term.trim()) p.set('q', term.trim());
     const h = p.toString();
     history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : ''));
   }
   function applyHash() {
-    const p = new URLSearchParams(location.hash.slice(1)), card = p.get('card'), to = p.get('to');
+    const p = new URLSearchParams(location.hash.slice(1)), card = p.get('card');
     sel.clear();
     (p.get('filter') || '').split(',').filter(k => FILTERS[k]).forEach(k => sel.add(k));
     setTerm(p.get('q') || '');
-    pathAvoid = p.get('via') !== 'any';
     syncButtons();
     clearSelection();
-    if (card && els[card]) { pin(card); if (to && els[to] && to !== card) setPath(to); }
+    if (card && els[card]) pin(card);
   }
 
   // ---------- card dialog ----------
@@ -616,7 +558,6 @@
       + (n.story ? `<p class="story">${fmt(n.story)}</p>` : '')
       + '<div class="dtools"><span class="dlabel">Details</span><button type="button" class="linkbtn" data-toggleall>Collapse all</button></div>'
       + facetHtml.panel(n)
-      + pathBox(n)
       + block('mute', `Connections (${cons.length})`, connectionsHtml(id))
       + sourcesHtml(n)
       + extLink('wl', `${REPO}/issues/new?title=${encodeURIComponent('Correction: ' + n.name)}`, `Report a correction for this card ${EXT}`);
@@ -656,7 +597,7 @@
   // Hovering or focusing a dot draws its links bold and names its neighbours; selecting it opens the card. Dots the filters or the search leave out are faded.
   const overview = $('#overview'), ovMap = $('#ovMap'), ovCap = $('#ovCap');
   const OV = { size: 720, cx: 360, cy: 360, ring: 262, inner: 214 };
-  const OV_BASE = { x: -40, y: 40, w: OV.size + 80, h: OV.size - 80 }, OV_ZMAX = 8; // the whole drawing in its own units, and the most the reader can zoom in
+  const OV_BASE = { x: -40, y: 40, w: OV.size + 80, h: OV.size - 80 }, OV_ZMAX = 4; // the whole drawing in its own units, and the most the reader can zoom in
   let ovPos = {}, ovRank = {}, ovView = { z: 1, x: OV_BASE.x + OV_BASE.w / 2, y: OV_BASE.y + OV_BASE.h / 2 }, ovFrame = 0, ovDrag = null, ovSuppress = false;
   const OV_IDLE = ''; // the caption names the dot under the pointer, and is empty otherwise (the how-to is in the folded help)
   const f1 = x => x.toFixed(1);
@@ -694,8 +635,6 @@
     ovApply();
     $('#ovKey').innerHTML = [...cats, 'center'].filter(c => CAT[c]).map(c => `<span class="cat-${c}"><i></i>${esc(CAT[c])}</span>`).join('')
       + (E.some(e => e.flow === 'in') ? '<span class="flowkey"><svg viewBox="0 0 26 10" aria-hidden="true"><path d="M1,5 H22"/><path d="M17,1.5 L22.5,5 L17,8.5"/><text x="9" y="8.3" text-anchor="middle">$</text></svg>Money to the central figure</span>' : '');
-    $('#ovHelp').open = detailsOpen(); // the how-to follows the Options choice for the details
-    $('#ovLegend').open = detailsOpen() || !matchMedia('(max-width: 640px)').matches; // the legend is a column beside the map, always open on a wide screen and following the Options choice on a phone // the how-to and the legend follow the Options choice for the details
     ovMap.classList.remove('focus'); ovCap.textContent = OV_IDLE;
   }
   // Zoom and pan: the view is a window on the drawing (its centre and a zoom from 1 to 8). Dots, names and lines keep a steady size on the screen,
@@ -776,7 +715,12 @@
   const ovNode = el => el && el.closest ? el.closest('.ovn') : null;
   ['mouseover', 'focusin'].forEach(t => ovMap.addEventListener(t, e => { const g = ovNode(e.target); if (g) ovFocus(g.dataset.id); }));
   ['mouseout', 'focusout'].forEach(t => ovMap.addEventListener(t, e => { if (ovNode(e.target) && !ovNode(e.relatedTarget)) ovFocus(null); }));
-  const ovOpen = g => { overview.close(); pin(g.dataset.id); };
+  // A card chosen on the whole network opens over it (as a modal, so it sits above the network); closing the card leaves the network open.
+  const ovOpen = g => {
+    const id = g.dataset.id;
+    if (cardDlg.open && !cardDlg.matches(':modal')) { cardDlg.addEventListener('close', () => pin(id), { once: true }); cardDlg.close(); } // a card open beside the map is closed first, to reopen as a modal
+    else pin(id);
+  };
   ovMap.addEventListener('click', e => { const g = ovNode(e.target); if (g && !ovSuppress) ovOpen(g); });
   ovMap.addEventListener('keydown', e => { const g = ovNode(e.target); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ovOpen(g); } });
   const toggleOverview = () => { if (overview.open) overview.close(); else { renderOverview(); openModal(overview); } };
@@ -815,7 +759,6 @@
     }));
   });
 
-  document.addEventListener('change', e => { if (e.target.id === 'pathSel') setPath(e.target.value); });
   document.addEventListener('click', e => {
     if (e.target.closest('#overviewBtn')) return; // the network button opens the overview and nothing else, though it sits on the hub card
     const ft = e.target.closest('#fToggle');
@@ -824,8 +767,6 @@
     if (dd) { toggleMenu(dd.dataset.dd); return; }
     if (!e.target.closest('.ddmenu')) toggleMenu(null); // a click anywhere else closes an open dropdown
     if (e.target.closest('[data-clear]')) { resetAll(); return; }
-    const via = e.target.closest('[data-via]');
-    if (via) { pathAvoid = via.dataset.via === 'avoid'; computePath(); paintSelection(); renderPath(); syncUrl(); return; }
     const f = e.target.closest('[data-f]');
     if (f) { setFilter(f.dataset.f); return; }
     if (e.target.closest('[data-toggleall]')) { const open = !sections().some(d => d.open); sections().forEach(d => { d.open = open; }); syncToggleAll(); return; }
