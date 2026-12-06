@@ -106,7 +106,7 @@ h1 a { color: inherit; text-decoration: none; }
 #qClear { position: absolute; right: 6px; display: grid; place-items: center; width: 24px; height: 24px; min-height: 0; padding: 0; color: var(--mute); }
 #qClear .ic { width: 14px; height: 14px; stroke-width: 2.4; }
 #qClear:hover { color: var(--ink); background: var(--line); }
-input[type=search] { padding: 7px 12px; border: 1px solid var(--ctl); border-radius: 999px; background: var(--bg); color: var(--ink); width: 18rem; max-width: 100%; padding-right: 32px; font: inherit; }
+input[type=search] { box-sizing: border-box; height: 2.4rem; padding: 0 12px; border: 1px solid var(--ctl); border-radius: 999px; background: var(--bg); color: var(--ink); width: 18rem; max-width: 100%; padding-right: 32px; font: inherit; }
 
 /* filter bar and legend */
 .bar { position: relative; z-index: 15; background: var(--panel); border-bottom: 1px solid var(--line); padding: 8px 18px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; font-size: .82rem; color: var(--mute); }
@@ -279,7 +279,7 @@ button.pill:hover { filter: brightness(1.12); }
 }
 
 /* dialogs: help and legend, and a card's details */
-#helpBtn { align-self: stretch; height: auto; aspect-ratio: 1; padding: 0; font-weight: 700; display: inline-grid; place-items: center; }
+#helpBtn { width: 2.4rem; height: 2.4rem; min-height: 0; padding: 0; font-weight: 700; display: inline-grid; place-items: center; }
 /* the network button sits in the hub card's upper right corner and names the person, so it reads as that person's network */
 .netbtn { position: absolute; z-index: 3; right: 11px; top: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px 6px 10px; border: 0; border-radius: 99px; background: var(--accent); color: var(--on-accent); font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
 .netbtn .ic { width: 1.1rem; height: 1.1rem; stroke-width: 2.2; }
