@@ -596,22 +596,22 @@
   // the larger portrait in the card dialog, with its credit (the licences ask for one)
   const portraitCredit = id => {
     const c = PICS[id];
-    return c ? `<figure class="dpic"><img src="img/${id}-lg.webp" alt="" width="240" height="240">`
+    return c ? `<figure class="dpic cat-${N[id].cat}"><img src="img/${id}-lg.webp" alt="" width="240" height="240">`
       + `<figcaption>Photo: ${c[2] ? extLink('', c[2], `${esc(c[0])}<span class="sr">${NEW_TAB}</span>`) : esc(c[0])}${c[1] ? ', ' + esc(c[1]) : ''}</figcaption></figure>` : '';
   };
   // a person with a map of their own, or a card on another person's map, links across (the other map's hub opens its home page)
   const alsoLink = n => [].concat(n.also || []).map(id => (typeof DIRECTORY === 'undefined' ? [] : DIRECTORY).find(p => p.id === id)).filter(Boolean)
-    .map(o => `<div class="hint"><a href="${esc(o.hub === n.id ? o.href : `${o.href}#card=${n.id}`)}">Also on the ${esc(o.name)} map</a></div>`).join('');
+    .map(o => `<div class="also"><a href="${esc(o.hub === n.id ? o.href : `${o.href}#card=${n.id}`)}">Also on the ${esc(o.name)} map</a></div>`).join('');
   function showDetails(id) {
     armed = null;
     const n = N[id], cons = consOf(id);
     const links = cornerLinks(n, 'inline'); // the same round links as on the card, beside the name, in the hub's plain style
     // the portrait gets a column of its own beside the name, the line under it and the hook; the story runs the full width below, so no text wraps round the photo
-    const pic = portraitCredit(id);
+    const pic = portraitCredit(id) || (PERSON.has(id) ? `<figure class="dpic cat-${n.cat}"><span class="pic mono big" aria-hidden="true">${esc(initials(n.name))}</span></figure>` : ''); // no freely licensed photo: the initials in a circle, as on the card
     cardBody.innerHTML = `<div class="dhead${pic ? ' haspic' : ''}">${pic}<div class="dtext"><div class="dtitle"><h2 id="cardTitle">${esc(n.name)}</h2>${facetHtml.pills(n, f => f.partyBadge)}${n.id === HUB ? '' : `<span class="cat cat-${n.cat}">${CAT[n.cat] || ''}</span>`}${links}</div>`
       + (n.sub.length ? `<div class="hint">${subText(n)}</div>` : '')
-      + alsoLink(n)
       + (n.hook ? `<p class="dhook">${fmt(n.hook)}</p>` : '')
+      + alsoLink(n)
       + '</div></div>'
       + (n.story ? `<p class="story">${fmt(n.story)}</p>` : '')
       + '<div class="dtools"><span class="dlabel">Details</span><button type="button" class="linkbtn" data-toggleall>Collapse all</button></div>'
