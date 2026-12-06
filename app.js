@@ -1,4 +1,4 @@
-// Network map behaviour. Content lives in the map's data file (data-<id>.js), styling in styles.css.
+// Network map behaviour. Content lives in the map's data file (data/<id>.js), styling in styles.css.
 // To add a badge/detail type or a filter chip, add one entry to facets.js (and, for a chip, to BAR below). The kinds of government reach (govKinds) are in each data file.
 (() => {
   'use strict';

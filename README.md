@@ -6,7 +6,7 @@ Live site: https://jayblah.github.io/corruptography/
 
 ## Status
 
-This is a work in progress. It began as a map of Peter Thiel's network, now at `thiel.html`. The home page shows the Donald Trump map (`data-trump.js`), and Donald Trump Jr., Eric Trump and Jared Kushner have maps too. Cards, figures and connections come from public records (FEC filings, USAspending, court and agency documents) and press reporting. Each person has their own map.
+This is a work in progress. It began as a map of Peter Thiel's network, now at `thiel.html`. The home page shows the Donald Trump map (`data/trump.js`), and Donald Trump Jr., Eric Trump and Jared Kushner have maps too. Cards, figures and connections come from public records (FEC filings, USAspending, court and agency documents) and press reporting. Each person has their own map.
 
 Expect change. Cards are added, merged and removed, badges and groups are renamed, and figures are corrected as better sources turn up. Each card lists its sources, and every dollar figure should cite one. The version in the footer opens a dated log of the content and sources that changed. Report an error from the link on any card.
 
@@ -22,7 +22,7 @@ Expect change. Cards are added, merged and removed, badges and groups are rename
 
 - `index.html`: the interactive page, showing the Trump map. It is the master shell. every other map's page is generated from it by `build-static.js` (same shell, each person's data file, description, title and text copy). Open either in a browser; no build or internet needed. They load the files below from the same folder, so keep them together.
 - `people.js`: the one list of people with a map (name, hub card, portrait, page, data file). The person picker reads it in the browser and `data-loader.js` reads it in Node, so adding a person starts here.
-- `data-<id>.js`: the map content for each person (cards, connections, sources, Wikipedia names, summary facts). Edit content here.
+- `data/<id>.js`: the map content for each person (cards, connections, sources, Wikipedia names, summary facts). Edit content here.
 - `app.js`: behaviour. Each kind of badge, detail block and filter chip is one entry in `facets.js`; kinds of government reach are in each data file's `govKinds`.
 - `styles.css`: look and feel. Light/dark colours are defined once each with `light-dark()`; category text colours are checked for WCAG 2.1 AA contrast.
 - `sources-log.js`, `sources-log.csv`, `source-tiers.js`: the audit trail for sources. `sources-log.csv` records every source added, removed or changed on a card, with the date, version, the claim it supports and how it was checked. `node sources-log.js sync` records changes, `check` (run by check.js) fails when the data and the log disagree or a source comes from an aggregator, and `report` rebuilds the owner's private audit. `source-tiers.js` classes every site we cite and lists the aggregators.
