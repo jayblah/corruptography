@@ -51,6 +51,7 @@ frame.addEventListener('load', async () => {
     check('a filter keeps a tab on the first card of each group still showing', tabsOk() && $$('.glabel').length > 0, `${$$('.glabel').length} tabs`);
     $('#count [data-clear]').click();
 
+    check('every icon on the page draws something', [...$$('svg.ic')].every(v => v.children.length > 0), `${[...$$('svg.ic')].filter(v => !v.children.length).length} empty`);
     // filters, badges and the result count
     const chip = id => $(`.chip[data-f="${id}"], input[data-f="${id}"]`); // a chip, or a checkbox in a dropdown
     if (chip('fund')) {
