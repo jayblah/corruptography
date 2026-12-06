@@ -628,8 +628,7 @@
   cardBody.addEventListener('toggle', syncToggleAll, true); // `toggle` does not bubble, so listen while it travels down
 
   // ---------- start up ----------
-  const VERSION = new URL(document.currentScript.src).searchParams.get('v'); // single source of truth: the ?v= in index.html
-  $('#ver').textContent = `v${VERSION}`;
+  $('#ver').textContent = `Updated ${DATA.updates[0].date}`; // the date of the newest entry in the updates log (YYYY-MM-DD); the ?v= in index.html is only a cache-buster now
   // the version opens the log of data added, by date
   $('#updatesBody').innerHTML = `<h2 id="updatesTitle">Data updates</h2>` + DATA.updates.map(u => `<h3>${esc(new Date(u.date + 'T00:00:00').toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }))}</h3><ul>${u.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>`).join('');
   $('#ver').addEventListener('click', () => openModal($('#updates')));
