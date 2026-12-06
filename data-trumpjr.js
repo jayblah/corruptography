@@ -20,7 +20,7 @@ const DATA={
  edgeTypes:[["fam","Family"],["fund","1789 Capital and its cofounders"],["gov","Portfolio companies and government favors"],["pred","Prediction markets"],["crypto","Crypto ventures"]],
  sections:[["pol"],["pp"],["oth"]],
  govKinds:[
- {"key":"official","color":"gold","icon":"official","pill":"Government","title":"Holds or held a government role","reach":"Government"},
+ {"key":"official","color":"gold","icon":"official","pill":"Government","menu":"Power","title":"Holds or held a government role","reach":"Government"},
  {"key":"contractor","color":"navy","icon":"contractor","pill":"Contracts","title":"Government contractor","reach":"Contracts"}
  ],
  cats:{"pol":"Family and 1789 Capital","pp":"Crypto and Markets","oth":"Portfolio Companies","center":"Donald Trump Jr."},

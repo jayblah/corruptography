@@ -45,7 +45,7 @@ const DATA={
  edgeTypes:[["fam","Family"],["deal","Deals"],["gov","Government decisions"]], // how connections to the hub are grouped; edit to suit the map
  sections:[["pol"],["oth"]],
  govKinds:[
- {"key":"official","color":"gold","icon":"official","pill":"Government","title":"Holds or held a government role","reach":"Government"},
+ {"key":"official","color":"gold","icon":"official","pill":"Government","menu":"Power","title":"Holds or held a government role","reach":"Government"},
  {"key":"contractor","color":"navy","icon":"contractor","pill":"Contracts","title":"Government contractor","reach":"Contracts"}
  ],
  cats:{"pol":"Family and Government","oth":"Donors and Deals","center":${q(name)}},

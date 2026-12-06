@@ -121,11 +121,12 @@
   FACETS.filter(f => f.chip).forEach(f => {
     FILTERS[f.chipId || f.key] = { test: f.chipTest || f.filter || f.has, name: f.chip || f.label, color: f.color, icon: f.icon };
   });
-  GOV.forEach(g => { FILTERS[`gov:${g.key}`] = { test: n => n.gov && n.gov.kinds.includes(g.key), name: g.reach, color: g.color, icon: g.icon }; });
+  FILTERS.fund.test = n => FACETS.find(f => f.key === 'fund').has(n) || FACETS.find(f => f.key === 'settle').has(n); // a settlement is money paid, so the Money filter takes it
+  GOV.forEach(g => { FILTERS[`gov:${g.key}`] = { test: n => n.gov && n.gov.kinds.includes(g.key), name: g.menu || g.reach, color: g.color, icon: g.icon }; });
   // The filter bar, left to right: two dropdowns of checkboxes that ask what a card gave and what it got. Within a menu any chosen option matches; a card must match every menu that has a choice.
   // An option only appears when this person's map has at least one card that matches it, and a menu with no options is left out.
   const BAR = [
-    { id: 'gave', name: 'Gave', title: 'What the card paid or gave', color: 'green', icon: 'fund', keys: ['fund', 'foreign', 'settle'] },
+    { id: 'gave', name: 'Gave', title: 'What the card paid or gave', color: 'green', icon: 'fund', keys: ['fund', 'foreign'] },
     { id: 'got', name: 'Got', title: 'What the card received', color: 'navy', icon: 'official', keys: ['pardon', 'dropped', ...GOV.map(g => `gov:${g.key}`)] },
   ];
 
