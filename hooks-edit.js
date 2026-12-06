@@ -1,7 +1,9 @@
 // Edit every card's text in one file, then pull your edits into the data files.
 //   node hooks-edit.js export          writes hooks-edit.txt (git-ignored) from the data files; it will not overwrite an existing file (add --force to)
 //   node hooks-edit.js import          reads hooks-edit.txt and puts every changed line into the data files
+//   node hooks-edit.js add             appends a block for every card (and a section for every map) that the file does not have yet, and changes nothing else
 //   node hooks-edit.js prune           removes the blocks of cards that are no longer in the data files (a card was removed from a map) and changes nothing else
+//   node hooks-edit.js status          changes nothing: lists the edits in the file not yet imported, the cards missing from the file and the blocks with no card
 // For each card the file has an "id | name" line, then two lines:
 //   HOOK:   the line on the small card, and first in the details
 //   STORY:  an optional paragraph in the details. Leave it empty for no story, or write one for any card.
@@ -109,8 +111,83 @@ function pruneFile() {
   console.log(`pruned ${removed.length} block${removed.length === 1 ? '' : 's'}: ${removed.join(', ')}`);
 }
 
+// One block of the file, laid out as export writes it.
+const blockLines = n => [DIVIDER, '', `${n.id} | ${n.name}${n.sub && n.sub.length ? ' | ' + n.sub.join(' · ') : ''}`, '', `HOOK: ${n.hook || ''}`, '', `STORY: ${n.story || ''}`];
+
+// Splits the lines into sections, one per "## Name (data-file.js)" heading: { file, start, end, ids } over line numbers.
+function sections(lines) {
+  const out = [];
+  lines.forEach((line, i) => {
+    let m;
+    if ((m = line.match(/^## .*\((data[\w-]*\.js)\)\s*$/))) { if (out.length) out[out.length - 1].end = i; out.push({ file: m[1], start: i, end: lines.length, ids: [] }); }
+    else if (out.length && (m = line.match(/^(\w+) \| /))) out[out.length - 1].ids.push(m[1]);
+  });
+  return out;
+}
+
+// Adds what the file lacks and nothing else: the text already in it is never touched, so edits not yet imported are safe.
+function addMissing() {
+  if (!fs.existsSync(FILE)) { console.error(`no ${FILE}; run: node hooks-edit.js export`); process.exit(1); }
+  const raw = fs.readFileSync(FILE, 'utf8'), eol = raw.includes('\r\n') ? '\r\n' : '\n';
+  let lines = raw.split(/\r?\n/);
+  const stale = sections(lines).filter(sec => !PAGES.some(p => p.data === sec.file));
+  if (stale.length) { console.error(`${FILE} has sections for data files that no longer exist: ${stale.map(x => x.file).join(', ')}. Fix the heading by hand (a renamed file) or remove the section, then run add again.`); process.exit(1); }
+  let added = 0;
+  for (const page of PAGES) {
+    const D = loadData(page.data), cards = Object.values(D.nodes).filter(n => n.id !== D.hub);
+    const sec = sections(lines).find(x => x.file === page.data);
+    if (!sec) { // a map the file has no section for: append the whole section
+      const body = [`## ${D.nodes[D.hub].name} (${page.data})`, ''];
+      cards.forEach(n => body.push(...blockLines(n), '', ''));
+      lines = lines.concat(lines[lines.length - 1] === '' ? [] : [''], body);
+      added += cards.length;
+      continue;
+    }
+    const missing = cards.filter(n => !sec.ids.includes(n.id));
+    if (!missing.length) continue;
+    let at = sec.end; while (at > sec.start && lines[at - 1].trim() === '') at--; // just after the section's last line of text
+    const body = []; missing.forEach(n => body.push('', '', ...blockLines(n)));
+    lines.splice(at, 0, ...body);
+    added += missing.length;
+  }
+  if (!added) { console.log('nothing to add: every card has a block in hooks-edit.txt'); return; }
+  fs.writeFileSync(FILE, lines.join(eol));
+  console.log(`added ${added} block${added === 1 ? '' : 's'} to ${FILE}. Nothing already in the file was changed.`);
+}
+
+// Reports without changing anything: edits not yet imported, cards the file lacks, blocks whose card is gone.
+function status() {
+  if (!fs.existsSync(FILE)) { console.error(`no ${FILE}; run: node hooks-edit.js export`); process.exit(1); }
+  const lines = fs.readFileSync(FILE, 'utf8').split(/\r?\n/);
+  const texts = {}; let file = null, id = null;
+  for (const raw of lines) {
+    let m; const line = raw.trim();
+    if ((m = line.match(/^## .*\((data[\w-]*\.js)\)$/))) { file = m[1]; id = null; }
+    else if ((m = line.match(/^(\w+) \| /))) { id = m[1]; (texts[file] ||= {})[id] = {}; }
+    else if (id && (m = line.match(/^(hook|story):\s?(.*)$/i))) texts[file][id][m[1].toLowerCase()] = m[2].trim();
+  }
+  const unimported = [], missing = [], orphan = [];
+  for (const page of PAGES) {
+    const D = loadData(page.data), byId = texts[page.data] || {};
+    for (const n of Object.values(D.nodes)) {
+      if (n.id === D.hub) continue;
+      const t = byId[n.id];
+      if (!t) { missing.push(`${n.id} (${page.data})`); continue; }
+      if ((t.hook || '') !== (n.hook || '') || (t.story || '') !== (n.story || '')) unimported.push(`${n.id} (${page.data})`);
+    }
+    for (const k of Object.keys(byId)) if (!D.nodes[k] || k === D.hub) orphan.push(`${k} (${page.data})`);
+  }
+  const stale = sections(lines).filter(sec => !PAGES.some(p => p.data === sec.file)).map(sec => sec.file);
+  if (stale.length) console.log(`WARNING: sections for data files that no longer exist: ${stale.join(', ')}. If a file was renamed, fix the section heading by hand (do not run prune, which would drop the section's blocks).`);
+  console.log(`edits in the file not yet imported: ${unimported.length ? unimported.join(', ') : 'none'}`);
+  console.log(`cards with no block in the file: ${missing.length ? missing.join(', ') : 'none'}${missing.length ? ' (run: node hooks-edit.js add)' : ''}`);
+  console.log(`blocks with no card: ${orphan.length ? orphan.join(', ') : 'none'}${orphan.length ? ' (run: node hooks-edit.js prune)' : ''}`);
+}
+
 const mode = process.argv[2];
 if (mode === 'export') exportFile();
 else if (mode === 'import') importFile();
+else if (mode === 'add') addMissing();
 else if (mode === 'prune') pruneFile();
-else { console.error('Usage: node hooks-edit.js export | import | prune'); process.exit(1); }
+else if (mode === 'status') status();
+else { console.error('Usage: node hooks-edit.js export | import | add | prune | status'); process.exit(1); }
