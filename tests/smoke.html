@@ -9,8 +9,8 @@
 <iframe id="app" title="page under test"></iframe>
 <script src="../people.js"></script>
 <script>
-// which person's page to test: tests/smoke.html?p=trump or ?p=thiel (the default); the data file is read here too, to know what the page should show
-const WHO = DIRECTORY.find(p => p.id === new URLSearchParams(location.search).get('p')) || DIRECTORY.find(p => p.id === 'thiel');
+// which person's page to test: tests/smoke.html?p=<id from people.js>, the first one by default; the data file is read here too, to know what the page should show
+const WHO = DIRECTORY.find(p => p.id === new URLSearchParams(location.search).get('p')) || DIRECTORY[0];
 document.write('<script src="../' + WHO.data + '"><\/script>');
 </script>
 <script>

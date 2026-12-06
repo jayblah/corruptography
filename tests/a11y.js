@@ -10,37 +10,30 @@ const path = require('path');
 
 const pageUrl = file => 'file://' + path.resolve(__dirname, '..', file).replace(/\\/g, '/');
 
-const STATES = [
-  ['home', async () => {}],
+const DIRECTORY = require('../people');
+const { loadData } = require('../data-loader');
+
+// The filter bar, the dialogs and the footer are the same on every map, so those states are scanned once, on the home page.
+const CHROME_STATES = [
   ['filtered by a chip', async p => { await p.click('.chip[data-f=fund]'); }],
   ['a dropdown open with a choice made', async p => { await p.click('[data-dd=power]'); await p.click('input[data-f="gov:official"]'); }],
+  ['the person menu open', async p => { await p.click('[data-dd=who]'); }],
   ['help panel open', async p => { await p.click('#helpBtn'); }],
   ['options dialog open', async p => { await p.click('#optionsBtn'); }],
   ['options set: large text, compact cards, high contrast, every name', async p => { await p.evaluate(() => { for (const k of ['Compact', 'Contrast', 'Names']) localStorage.setItem('corruptography' + k, 'on'); localStorage.setItem('corruptographyText', 'large'); }); await p.reload(); await p.waitForSelector('.card'); await p.click('#overviewBtn'); }],
-  ['overview open, a dot hovered', async p => { await p.click('#overviewBtn'); await p.hover('#overview .ovn:nth-of-type(6) circle'); }],
 ];
-// Every person's page and the states worth scanning on it.
-const PAGES = [
-  { file: 'thiel.html', states: STATES },
-  { file: 'index.html', states: [
-    ['home', async () => {}],
-    ['card pinned', async p => { await p.click('.card[data-id=Tahnoon] .n'); }],
-    ['filtered by a chip', async p => { await p.click('.chip[data-f=pardon]'); }],
-    ['the person menu open', async p => { await p.click('[data-dd=who]'); }],
-  ] },
-  { file: 'trumpjr.html', states: [
-    ['home', async () => {}],
-    ['card pinned', async p => { await p.click('.card[data-id=Malik] .n'); }],
-  ] },
-  { file: 'erictrump.html', states: [
-    ['home', async () => {}],
-    ['card pinned', async p => { await p.click('.card[data-id=Gould] .n'); }],
-  ] },
-  { file: 'kushner.html', states: [
-    ['home', async () => {}],
-    ['card pinned', async p => { await p.click('.card[data-id=MBS] .n'); }],
-  ] },
+// What differs from map to map is its cards, so these states run on every map, built from its own data file.
+const contentStates = id => [
+  ['home', async () => {}],
+  ...(id ? [['card pinned', async p => { await p.click(`.card[data-id=${id}] .n`); }]] : []),
+  ['filtered by the Money chip', async p => { await p.click('.chip[data-f=fund]'); }],
+  ['the Network open', async p => { await p.click('#overviewBtn'); }],
 ];
+// Every map in people.js: its page, and the states worth scanning on it.
+const PAGES = DIRECTORY.map((person, i) => {
+  const data = loadData(person.data), firstCard = Object.keys(data.nodes).find(id => id !== data.hub);
+  return { file: person.href === './' ? 'index.html' : person.href.slice(2), states: contentStates(firstCard).concat(i === 0 ? CHROME_STATES : []) };
+});
 
 // Opens the page in the given scheme and reaches the given state; returns the page and any errors it logged.
 async function visit(browser, file, scheme, setup, extra = {}) {
