@@ -24,7 +24,7 @@
      so the main area can stay hidden until it is built (no layout shift). Keep the storage key in step with STORE.theme in app.js. -->
 <script>try { var t = localStorage.getItem('corruptographyTheme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) { /* storage blocked */ } document.documentElement.classList.add('js');</script>
 <!-- The ?v= on these three files is the page version (shown in the header). Change it with: node bump-version.js <version> -->
-<link rel="stylesheet" href="styles.css?v=1.275">
+<link rel="stylesheet" href="styles.css?v=1.276">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://jayblah.github.io/corruptography/#site","url":"https://jayblah.github.io/corruptography/","name":"Corruptography"},{"@type":"WebPage","@id":"https://jayblah.github.io/corruptography/trumpjr.html#page","url":"https://jayblah.github.io/corruptography/trumpjr.html","name":"Donald Trump Jr. Corruption Map: 1789 Capital and Pentagon Deals","description":"Sourced map of Donald Trump Jr.'s money and power: 1789 Capital, prediction markets, drone and defense deals, World Liberty and the congressional probes.","inLanguage":"en","isPartOf":{"@id":"https://jayblah.github.io/corruptography/#site"},"dateModified":"2026-12-05","about":{"@type":"Person","name":"Donald Trump Jr.","sameAs":"https://en.wikipedia.org/wiki/Donald_Trump_Jr."}}]}</script>
 </head><body>
 <header>
@@ -97,18 +97,18 @@
 <dialog id="overview" aria-labelledby="overviewTitle">
  <button class="btn x" aria-label="Close" title="Close (Esc)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
  <h2 id="overviewTitle">The Whole Network</h2>
+ <p class="ovhow">Hover or focus a dot to see its links. Select it to open the card. Scroll or use the slider to zoom, drag to move. More names show as you zoom in.</p>
+ <div class="ovstage">
+  <section id="ovLegend" class="ovlegend" aria-label="Legend"><h3>Legend</h3><div id="ovKey" class="ovkey"></div></section>
+  <div class="ovwrap"><p id="ovCap" class="ovcap" aria-live="polite"></p><div id="ovMap"></div></div>
+ </div>
  <div class="ovtools" role="group" aria-label="Zoom">
   <div class="ovctl">
    <button type="button" class="btn" id="ovOut" aria-label="Zoom out" title="Zoom out"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
-   <input type="range" id="ovZoom" min="1" max="8" step="0.05" value="1" aria-label="Zoom">
+   <input type="range" id="ovZoom" min="1" max="4" step="0.05" value="1" aria-label="Zoom">
    <button type="button" class="btn" id="ovIn" aria-label="Zoom in" title="Zoom in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>
    <button type="button" class="linkbtn" id="ovReset">Reset</button>
   </div>
- </div>
- <details id="ovHelp" class="ovhelp"><summary>How to use this map</summary><p>Hover or focus a dot to see its links. Select it to open the card. Scroll or use the slider to zoom, drag to move. More names show as you zoom in.</p></details>
- <div class="ovstage">
-  <details id="ovLegend" class="ovlegend"><summary>Legend</summary><div id="ovKey" class="ovkey"></div></details>
-  <div class="ovwrap"><p id="ovCap" class="ovcap" aria-live="polite"></p><div id="ovMap"></div></div>
  </div>
 </dialog>
 
@@ -147,8 +147,8 @@
  <div id="cardBody"></div>
 </dialog>
 
-<script src="people.js?v=1.275"></script>
-<script src="facets.js?v=1.275"></script>
-<script src="data-trumpjr.js?v=1.275"></script>
-<script src="app.js?v=1.275"></script>
+<script src="people.js?v=1.276"></script>
+<script src="facets.js?v=1.276"></script>
+<script src="data-trumpjr.js?v=1.276"></script>
+<script src="app.js?v=1.276"></script>
 </body></html>
