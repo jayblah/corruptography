@@ -77,34 +77,41 @@ frame.addEventListener('load', async () => {
     check('a card badge is display only: it carries no filter', !badge.hasAttribute('data-f'));
     check('card badges are labelled images, not tab stops', badge.getAttribute('role') === 'img' && !!badge.getAttribute('aria-label'));
     chip('fund').click();
-    const second = ['foreign', 'pardon', 'dropped', 'settle'].find(k => chip(k)); // Money combined with the first other filter this map has (a map with none skips the check)
+    const second = ['pardon', 'dropped', 'gov:official', 'gov:contractor'].find(k => chip(k)); // Gave Money combined with the first Got option this map has (a map with none skips the check)
     if (second) chip(second).click();
-    if (second) check('chips combine: a card must match every chosen filter', shown() === expected(n => n.fund && n[second]) && chip('fund').checked && $('#count').textContent.includes(' + '), `${shown()} shown; ${$('#count').textContent}`);
+    if (second) check('chips combine: a card must match every chosen filter', shown() === expected(n => n.fund && (second.startsWith('gov:') ? n.gov && n.gov.kinds.includes(second.slice(4)) : n[second])) && chip('fund').checked && $('#count').textContent.includes(' + '), `${shown()} shown; ${$('#count').textContent}`);
     $('#count [data-clear]').click();
     check('Clear resets all the chosen filters', dimmed() === 0 && (!second || !chip(second).checked) && !chip('fund').checked);
 
     // dropdowns: a group of checkboxes; any chosen option matches
     const menu = id => $(`#dd-${id}`), opener = id => $(`[data-dd=${id}]`);
     check('the dropdown menus start closed', $$('.ddmenu').every(m => m.hidden) && opener('gave').getAttribute('aria-expanded') === 'false');
-    opener('got').click();
-    check('opening Got shows its options', !menu('got').hidden && menu('got').querySelectorAll('input').length > 0 && opener('got').getAttribute('aria-expanded') === 'true');
+    const hasGot = !!opener('got'); // a map with no pardons, dropped cases, posts or contracts has no Got menu
     opener('gave').click();
-    check('opening another dropdown closes the first', menu('got').hidden && !menu('gave').hidden);
+    check('opening Gave shows its options', !menu('gave').hidden && menu('gave').querySelectorAll('input').length > 0 && opener('gave').getAttribute('aria-expanded') === 'true');
+    if (hasGot) {
+      opener('got').click();
+      check('opening another dropdown closes the first', menu('gave').hidden && !menu('got').hidden);
+    }
     doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    check('Escape closes an open dropdown', menu('gave').hidden);
-    opener('got').click();
+    check('Escape closes an open dropdown', $$('.ddmenu').every(m => m.hidden));
+    opener('gave').click();
     doc.body.click();
-    check('a click elsewhere closes the menu', menu('got').hidden);
-    const kindCount = k => Object.values(N).filter(n => n.gov && n.gov.kinds.includes(k)).length;
-    chip('gov:official').click();
-    const only = shown();
-    chip('gov:contractor').click();
-    const either = expected(n => n.gov && (n.gov.kinds.includes('official') || n.gov.kinds.includes('contractor')));
-    check('a chosen option narrows Got, and two options show either', only >= kindCount('official') && shown() === either, `${only} then ${shown()}, expected ${either}`);
-    check('the dropdown button shows how many options are on', opener('got').textContent.includes('(2)') && opener('got').classList.contains('on'));
-    chip('gov:official').click();
-    chip('gov:contractor').click();
-    check('unchecking every option clears the filter', dimmed() === 0 && !opener('got').classList.contains('on'));
+    check('a click elsewhere closes the menu', menu('gave').hidden);
+    // two options in one menu: any chosen option matches, and the button counts them
+    const gaveKeys = ['fund', 'foreign', 'settle'].filter(k => chip(k));
+    if (gaveKeys.length >= 2) {
+      const [a, b] = gaveKeys;
+      chip(a).click();
+      const only = shown();
+      chip(b).click();
+      const either = expected(n => n[a] || n[b]);
+      check('a chosen option narrows Gave, and two options show either', only === expected(n => n[a]) && shown() === either, `${only} then ${shown()}, expected ${either}`);
+      check('the dropdown button shows how many options are on', opener('gave').textContent.includes('(2)') && opener('gave').classList.contains('on'));
+      chip(a).click();
+      chip(b).click();
+    }
+    check('unchecking every option clears the filter', dimmed() === 0 && !opener('gave').classList.contains('on'));
 
     // search
     const q = $('#q');
