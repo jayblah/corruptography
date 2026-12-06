@@ -328,7 +328,7 @@ dialog h2 { margin: 0 0 8px; font-size: 1.15rem; }
 .ovn:focus-visible { outline: none; }
 .ovn:focus-visible circle { stroke: var(--accent); stroke-width: 3; vector-effect: non-scaling-stroke; }
 .ovn.off { opacity: .22; }
-.ovlbl { display: none; font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: var(--panel); stroke-linejoin: round; pointer-events: none; } /* size and halo are set from script, so a name stays the same size as the view zooms */
+.ovlbl { display: none; font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: var(--panel); stroke-linejoin: round; cursor: pointer; } /* the name is part of its dot: it takes the click and the pointer cursor; size and halo are set from script, so a name stays the same size as the view zooms */
 #ovMap.focus .ovn { opacity: .25; }
 #ovMap.focus .ovn.nb, #ovMap.focus .ovn.hot { opacity: 1; }
 #ovMap.focus .ovedge, #ovMap.focus .ovarr, #ovMap.focus .ovusd { opacity: .06; }
