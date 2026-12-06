@@ -99,7 +99,11 @@ E.forEach((e, i) => {
   for (const end of [e.a, e.b]) { if (!N[end]) bad(`${at}: no card "${end}"`); degree[end] = (degree[end] || 0) + 1; }
   if (e.a === e.b) bad(`${at}: connects a card to itself`);
   if (!KINDS.has(e.kind)) bad(`${at}: unknown kind "${e.kind}"`);
-  if (e.flow !== undefined && (e.flow !== 'in' || (e.a !== HUB && e.b !== HUB))) bad(`${at}: flow must be "in" and on a connection to the hub`);
+  if (e.flow !== undefined) { // money: "in" is paid to the payee, "via" reaches the payee through a third party; the payee is the hub, or a card marked family (the hub's children), and the other end is the payer
+    const payees = [e.a, e.b].filter(x => x === HUB || N[x].family);
+    if (e.flow !== 'in' && e.flow !== 'via') bad(`${at}: flow must be "in" or "via"`);
+    else if (payees.length !== 1) bad(`${at}: flow needs exactly one end that is the hub or a card marked family`);
+  }
   if ((e.a === HUB || e.b === HUB) && !EDGE_TYPES.has(e.type)) bad(`${at}: a connection to the hub needs a type from edgeTypes`);
   else if (e.type && !EDGE_TYPES.has(e.type)) bad(`${at}: unknown type "${e.type}"`);
   if (!e.label) bad(`${at}: no label`);
