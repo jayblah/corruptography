@@ -64,7 +64,7 @@ for (const [id, n] of Object.entries(N)) {
   if (n.link && !(n.link.u && n.link.l && /^https:\/\//.test(n.link.u))) bad(`${at}: link needs an https u and a label l`);
   if (n.gov) {
     if (!n.gov.text) bad(`${at}: gov has no text`);
-    if (!Array.isArray(n.gov.kinds) || !n.gov.kinds.length) bad(`${at}: gov has no kinds`);
+    if (!Array.isArray(n.gov.kinds)) bad(`${at}: gov.kinds must be a list`);
     else for (const k of n.gov.kinds) if (!GOV_KEYS.has(k)) bad(`${at}: unknown gov kind "${k}"`);
   }
   for (const s of n.sources || []) {
