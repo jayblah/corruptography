@@ -314,6 +314,8 @@ dialog h2 { margin: 0 0 8px; font-size: 1.15rem; }
 .ovedge { fill: none; stroke: var(--ctl); stroke-width: 1; opacity: .5; vector-effect: non-scaling-stroke; } /* lines keep their width on the screen as the view zooms */
 .ovedge.hub { opacity: .12; }
 .ovedge.flow { stroke: var(--flow); opacity: .75; stroke-width: 1.4; } /* money to the central figure: green, with an arrowhead on the line */
+.ovedge.flow.via { stroke-dasharray: 6 4; } /* money that reached the payee through a third party: the same green, dashed */
+.flowkey path.dash { stroke-dasharray: 3 2; }
 .ovarr { fill: none; stroke: var(--flow); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
 .ovusd { fill: var(--flow); font-weight: 700; paint-order: stroke; stroke: var(--panel); stroke-linejoin: round; pointer-events: none; } /* a dollar sign on each money line, with a halo so it reads over the lines */
 .flowkey svg { width: 26px; height: 10px; margin-right: 6px; vertical-align: -1px; }
