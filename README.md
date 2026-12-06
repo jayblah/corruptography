@@ -20,9 +20,9 @@ Expect change. Cards are added, merged and removed, badges and groups are rename
 
 ## Files
 
-- `index.html`: the interactive page, showing the Trump map. It is the master shell. `thiel.html`, `trumpjr.html`, `erictrump.html` and `kushner.html` are generated from it by `build-static.js` (same shell, each person's data file, description, title and text copy). Open either in a browser; no build or internet needed. They load the files below from the same folder, so keep them together.
+- `index.html`: the interactive page, showing the Trump map. It is the master shell. every other map's page is generated from it by `build-static.js` (same shell, each person's data file, description, title and text copy). Open either in a browser; no build or internet needed. They load the files below from the same folder, so keep them together.
 - `people.js`: the one list of people with a map (name, hub card, portrait, page, data file). The person picker reads it in the browser and `data-loader.js` reads it in Node, so adding a person starts here.
-- `data-trump.js`, `data-trumpjr.js`, `data-erictrump.js`, `data-kushner.js` and `data.js`: the map content for Trump, Trump Jr., Eric Trump, Kushner and Thiel (cards, connections, sources, Wikipedia names, summary facts). Edit content here.
+- `data-<id>.js`: the map content for each person (cards, connections, sources, Wikipedia names, summary facts). Edit content here.
 - `app.js`: behaviour. Each kind of badge, detail block and filter chip is one entry in `facets.js`; kinds of government reach are in each data file's `govKinds`.
 - `styles.css`: look and feel. Light/dark colours are defined once each with `light-dark()`; category text colours are checked for WCAG 2.1 AA contrast.
 - `sources-log.js`, `sources-log.csv`, `source-tiers.js`: the audit trail for sources. `sources-log.csv` records every source added, removed or changed on a card, with the date, version, the claim it supports and how it was checked. `node sources-log.js sync` records changes, `check` (run by check.js) fails when the data and the log disagree or a source comes from an aggregator, and `report` rebuilds the owner's private audit. `source-tiers.js` classes every site we cite and lists the aggregators.

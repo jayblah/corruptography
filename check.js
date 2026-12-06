@@ -10,7 +10,6 @@ const DIRECTORY = require('./people');
 const appSource = fs.readFileSync('app.js', 'utf8');
 const readPage = file => fs.readFileSync(file, 'utf8').split('\r\n').join('\n');
 const problems = [];
-const HOOKED = ['data.js', 'data-trump.js', 'data-trumpjr.js', 'data-erictrump.js', 'data-kushner.js']; // maps whose every card has a hook
 
 // facets.js: each kind of fact has a key, colour, icon and label, keys are unique, and a field that app.js's facet() would read as code (has, text, filter...) is not used as data.
 const FACET_DEFS = require('./facets');
@@ -77,7 +76,7 @@ for (const [id, n] of Object.entries(N)) {
   // the hook: a short text that says why the card is here; the editor decides its wording, so only its shape is checked
   if (n.hook !== undefined) {
     if (typeof n.hook !== 'string' || !/[.!?"]$/.test(n.hook) || n.hook.length > 400) bad(`${at}: hook must be text that ends with a full stop and is at most 400 characters`);
-  } else if (HOOKED.includes(page.data) && id !== DATA.hub) bad(`${at}: no hook (every card on this map has a line that says why it is here)`);
+  } else if (id !== DATA.hub) bad(`${at}: no hook (every card on this map has a line that says why it is here)`);
   if (n.story !== undefined && (typeof n.story !== 'string' || n.story.length < 20 || n.story.length > 1000)) bad(`${at}: story must be a short paragraph of 20 to 1000 characters (three to five sentences); a longer one needs trimming`);
 }
 
@@ -110,7 +109,7 @@ E.forEach((e, i) => {
   if (seen.has(key)) bad(`${at}: duplicate of an earlier connection`);
   seen.add(key);
 });
-for (const id of Object.keys(N)) if (!degree[id]) bad(`card ${id}: has no connections`);
+if (Object.keys(N).length > 1) for (const id of Object.keys(N)) if (!degree[id]) bad(`card ${id}: has no connections`); // a map with only its hub is one being started (new-map.js)
 
 // the page's Content Security Policy: every inline script must be allowed by its hash, and inline style attributes are forbidden
 const html = readPage(page.html);
@@ -151,6 +150,11 @@ if (!problems.some(p => p.startsWith(page.data))) console.log(`${page.data} ok: 
 }
 
 PAGES.forEach(checkPage);
+// every map's files are registered in people.js, and no file is left behind by a removed map
+for (const f of fs.readdirSync('.')) {
+  if (/^data-.+\.js$/.test(f) && f !== 'data-loader.js' && !DIRECTORY.some(p => p.data === f)) problems.push(`${f} is not listed in people.js (run node new-map.js, or remove the file)`);
+  if (/\.html$/.test(f) && !/^(index|trump|google.*)\.html$/.test(f) && !DIRECTORY.some(p => p.href === `./${f}`)) problems.push(`${f} is not a page listed in people.js (a removed map's page, or one added by hand)`);
+}
 // the source audit trail: every source on a card has a row in sources-log.csv, and none comes from an aggregator (see sources-log.js)
 const sourcesLog = require('./sources-log');
 sourcesLog.check().forEach(m => problems.push(m));

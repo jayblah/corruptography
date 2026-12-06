@@ -1,4 +1,4 @@
-// Jared Kushner's map. Same shape as data.js (see the notes at the top of that file) and data-trump.js.
+// Jared Kushner's map. The shape of this file is described in BLUEPRINT.md, section 3.
 const DATA={
  repo:"https://github.com/jayblah/corruptography",
  hubShort:"Kushner",
