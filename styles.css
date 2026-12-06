@@ -10,7 +10,7 @@
   --panel: light-dark(#ffffff, #181d2b);
   --ink: light-dark(#1c2230, #e8ebf3);
   --mute: light-dark(#4b5565, #9aa4bb);      /* >= 4.5:1 on every card tint */
-  --flow: light-dark(#13803f, #3ddc84);        /* money to the central figure on the Whole Network: green on both themes */
+  --flow: light-dark(#13803f, #3ddc84);        /* money to the central figure on the Network: green on both themes */
   --ctl: light-dark(#767f91, #7d889f);       /* borders of buttons and inputs: >= 3:1 (WCAG 1.4.11) */
   --line: light-dark(#d9dde6, #2b3350);
   --accent: light-dark(#4338ca, #9995ff);
