@@ -105,7 +105,7 @@
   const facet = def => {
     const f = { has: n => n[def.key], text: n => n[def.key], ...def };
     if (f.label && def.badge !== false) {
-      f.specs ||= [{ label: f.label, color: f.color, icon: f.icon, f: f.key, title: f.desc }];
+      f.specs ||= [{ label: f.label, plural: f.plural, color: f.color, icon: f.icon, f: f.key, title: f.desc }];
       f.badges ||= n => f.has(n) ? f.specs : [];
     }
     return f;
@@ -198,7 +198,7 @@
   function renderKey() {
     const seen = new Set(), specs = [];
     FACETS.forEach(f => Object.values(N).forEach(n => (f.badges ? f.badges(n) : []).forEach(sp => { if (!seen.has(sp.label)) { seen.add(sp.label); specs.push(sp); } })));
-    $('#key').innerHTML = '<span class="kt">Badges on cards:</span> ' + specs.map(sp => pill(sp.label, sp.color, { icon: sp.icon, title: sp.title })).join(' ');
+    $('#key').innerHTML = '<span class="kt">Badges on cards:</span> ' + specs.map(sp => pill(sp.plural || sp.label, sp.color, { icon: sp.icon, title: sp.title })).join(' ');
   }
   function renderChips() {
     const chip = k => `<button class="btn chip tinted c-${FILTERS[k].color}" data-f="${k}">${iconed(FILTERS[k].icon, esc(FILTERS[k].name))}</button>`;
@@ -570,9 +570,11 @@
   cardBody.addEventListener('toggle', syncToggleAll, true); // `toggle` does not bubble, so listen while it travels down
 
   // ---------- start up ----------
-  $('#ver').textContent = `Updated ${DATA.updates[0].date}`; // the date of the newest entry in the updates log (YYYY-MM-DD); the ?v= in index.html is only a cache-buster now
+  const VERSION = new URL(document.currentScript.src).searchParams.get('v'); // single source of truth: the ?v= in index.html
+  $('#ver').textContent = `v${VERSION}`;
   // the version opens the log of data added, by date
-  $('#updatesBody').innerHTML = `<h2 id="updatesTitle">Data updates</h2>` + DATA.updates.map(u => `<h3>${esc(new Date(u.date + 'T00:00:00').toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }))}</h3><ul>${u.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>`).join('');
+  const longDate = d => new Date(d + 'T00:00:00').toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+  $('#updatesBody').innerHTML = `<h2 id="updatesTitle">Updates</h2><p class="hint">Version ${esc(VERSION)}. Last updated ${esc(longDate(DATA.updates[0].date))}.</p>` + DATA.updates.map(u => `<h3>${esc(longDate(u.date))}</h3><ul>${u.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>`).join('');
   $('#ver').addEventListener('click', () => openModal($('#updates')));
 
   $('#overviewTitle').textContent = `${N[HUB].name}’s Network`; // whose network it is

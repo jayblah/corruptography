@@ -2,6 +2,7 @@
 // Read by the page (app.js) and by the Node tools (data-loader.js builds TEXT_FIELDS from it), so a plain new kind of fact is one entry here.
 //   key             the card field it reads, and the filter id
 //   field, label    field: the card field when it is not the key (party); label: badge text, also the label in the text copy of the page
+//   plural          the badge's name in the legend, which lists kinds and not one card's badge (default: label)
 //   desc            the badge's description in the legend
 //   color, icon     badge, block and chip styling (icon names are in app.js)
 //   head            the heading of the block in the card's details (none: no block)
@@ -15,10 +16,10 @@ const FACET_DEFS = [
  { key: 'gop', field: 'partyNote', color: 'red', icon: 'gop', label: 'Republican', desc: 'Republican', head: 'Party', chip: 'Republican', textLabel: 'Party' },
  { key: 'dem', field: 'partyNote', color: 'blue', icon: 'dem', label: 'Democrat', desc: 'Democrat', head: 'Party', chip: 'Democrat' },
  { key: 'cos', color: 'pink', icon: 'cos', label: 'Companies', desc: 'Companies listed', head: 'Companies / Projects', commas: true, textLabel: 'Companies' },
- { key: 'pardon', color: 'orange', icon: 'pardon', label: 'Pardon', desc: 'Pardon or commutation', head: 'Pardon', chip: 'Pardons', textLabel: 'Pardon' },
+ { key: 'pardon', color: 'orange', icon: 'pardon', label: 'Pardon', plural: 'Pardons', desc: 'Pardon or commutation', head: 'Pardon', chip: 'Pardons', textLabel: 'Pardon' },
  { key: 'foreign', color: 'purple', icon: 'abroad', label: 'Foreign Money', desc: 'Money from a foreign government or its funds', head: 'Foreign Money', chip: 'Foreign Money', textLabel: 'Foreign Money' },
- { key: 'dropped', color: 'slate', icon: 'dropped', label: 'Case Dropped', desc: 'Prosecution dropped or investigation closed', head: 'Case Dropped', chip: 'Cases Dropped', textLabel: 'Case Dropped' },
- { key: 'settle', color: 'pink', icon: 'settle', label: 'Settlement', desc: 'Paid Trump or his library fund to settle a suit', head: 'Settlement', chip: 'Settlements', textLabel: 'Settlement' },
+ { key: 'dropped', color: 'slate', icon: 'dropped', label: 'Case Dropped', plural: 'Cases Dropped', desc: 'Prosecution dropped or investigation closed', head: 'Case Dropped', chip: 'Cases Dropped', textLabel: 'Case Dropped' },
+ { key: 'settle', color: 'pink', icon: 'settle', label: 'Settlement', plural: 'Settlements', desc: 'Paid Trump or his library fund to settle a suit', head: 'Settlement', chip: 'Settlements', textLabel: 'Settlement' },
  { key: 'probes', color: 'slate', icon: 'official', label: 'Investigations', desc: 'Calls for an investigation', head: 'Calls for Investigation', badge: false, textLabel: 'Calls for Investigation' },
 ];
 if (typeof module !== 'undefined') module.exports = FACET_DEFS;
