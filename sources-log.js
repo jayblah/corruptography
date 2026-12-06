@@ -6,6 +6,7 @@
 //   node sources-log.js sync --notes notes.json
 //        the same, with a claim and a check for each source: {"added": {"<url>": {"claim": "...", "verified": "..."}}, "removed": {"<url>": "why it went"}}.
 //   node sources-log.js check      fails if the data files and the log disagree, if an added row has no claim or no verification, or if a source is from an aggregator.
+//   node sources-log.js diff       prints what changed since the last log row, as JSON (to build a --notes file).
 //   node sources-log.js report     rebuilds SOURCES-AUDIT.md and sources-audit.csv (the owner's readable audit) from the data files.
 //   node sources-log.js baseline   writes the first log from the data files (only when sources-log.csv does not exist).
 //
@@ -151,6 +152,7 @@ if (require.main === module) {
   if (cmd === 'sync') sync();
   else if (cmd === 'baseline') baseline();
   else if (cmd === 'report') report();
+  else if (cmd === 'diff') { const d = diff(); console.log(JSON.stringify({ added: d.added.map(r => ({ url: r.url, map: r.map, card: r.card_name, flag: r.flag })), removed: d.removed.map(r => ({ url: r.url, map: r.map, card: r.card_name })), changed: d.changed.map(c => ({ url: c.r.url })) }, null, 1)); }
   else if (cmd === 'check') { const b = check(); b.forEach(m => console.error(m)); if (b.length) process.exit(1); console.log('sources-log.csv matches the data files.'); }
   else console.error('Usage: node sources-log.js sync|check|report|baseline');
 }
