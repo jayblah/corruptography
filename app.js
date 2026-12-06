@@ -9,7 +9,7 @@
   const HUB = DATA.hub; // id of the central card, set in data.js
   const HUB_SHORT = DATA.hubShort || DATA.nodes[HUB].name; // how the central person is named in running text ("Thiel")
   const BEND = { max: 120, ratio: .25 };   // how far connection lines curve
-  const STORE = { theme: 'corruptographyTheme', details: 'corruptographyDetails' }; // keep in step with the inline script in index.html
+  const STORE = { theme: 'corruptographyTheme', details: 'corruptographyDetails', text: 'corruptographyText', compact: 'corruptographyCompact', contrast: 'corruptographyContrast', motion: 'corruptographyMotion', names: 'corruptographyNames' }; // keep in step with the inline script in index.html
   const REPO = DATA.repo; // where corrections are reported
   const WIKI = 'https://en.wikipedia.org/';
   const NEW_TAB = ' (opens in a new tab)';
@@ -714,7 +714,7 @@
     // A name also waits its turn: a quarter of them at the start, all of them from 3x zoom.
     const rect = svg.getBoundingClientRect(), nodes = [...svg.querySelectorAll('.ovn')], rpx = r * k;
     const scr = p => ({ x: (p.x - v.x) * k + rect.width / 2, y: (p.y - v.y) * k + rect.height / 2 }); // a drawing point on the screen
-    const total = nodes.length, allowed = Math.ceil(total * Math.min(1, .25 + (v.z - 1) * .375));
+    const everyName = on('names'), total = nodes.length, allowed = everyName ? total : Math.ceil(total * Math.min(1, .25 + (v.z - 1) * .375));
     const taken = nodes.map(g => { const s = scr(ovPos[g.dataset.id]); return { x0: s.x - rpx, x1: s.x + rpx, y0: s.y - rpx, y1: s.y + rpx }; }); // every dot is in the way
     const clash = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
     const byRank = [...nodes].sort((a, b) => ovRank[a.dataset.id] - ovRank[b.dataset.id]), keep = new Set();
@@ -723,7 +723,7 @@
       const right = Math.cos(p.a) >= 0, box = hubDot ? { x0: s.x - wd / 2, x1: s.x + wd / 2, y0: s.y + rr, y1: s.y + rr + 14 }
         : { x0: right ? s.x + rr + 3 : s.x - rr - 3 - wd, x1: right ? s.x + rr + 3 + wd : s.x - rr - 3, y0: s.y - 7, y1: s.y + 7 };
       const onScreen = box.x1 > 0 && box.x0 < rect.width && box.y1 > 0 && box.y0 < rect.height;
-      if (hubDot || (onScreen && keep.size < allowed && !taken.some((o, i) => nodes[i] !== g && clash(box, o)))) { keep.add(g); taken.push(box); }
+      if (hubDot || (onScreen && keep.size < allowed && (everyName || !taken.some((o, i) => nodes[i] !== g && clash(box, o))))) { keep.add(g); taken.push(box); }
     });
     nodes.forEach(g => {
       const id = g.dataset.id, p = ovPos[id], hubDot = isHub(id), rr = hubDot ? r * 1.7 : r, t = g.querySelector('text');
@@ -848,13 +848,31 @@
   const isDark = () => root.dataset.theme !== 'light';
   const savedTheme = storage.get(STORE.theme);
   if (savedTheme === 'light' || savedTheme === 'dark') root.dataset.theme = savedTheme;
+  // The display choices are saved on this device and applied as attributes on the page, which the stylesheet reads.
+  const on = key => storage.get(STORE[key]) === 'on';
+  const textSize = () => ['small', 'large'].includes(storage.get(STORE.text)) ? storage.get(STORE.text) : 'normal';
+  const applyPrefs = () => {
+    if (textSize() === 'normal') delete root.dataset.text; else root.dataset.text = textSize();
+    root.toggleAttribute('data-compact', on('compact'));
+    root.toggleAttribute('data-contrast', on('contrast'));
+    root.toggleAttribute('data-motion', on('motion'));
+  };
+  applyPrefs();
   const syncOptions = () => {
     optionsDlg.querySelector(`[name=optTheme][value=${isDark() ? 'dark' : 'light'}]`).checked = true;
     optionsDlg.querySelector(`[name=optDetails][value=${detailsOpen() ? 'open' : 'closed'}]`).checked = true;
+    optionsDlg.querySelector(`[name=optText][value=${textSize()}]`).checked = true;
+    optionsDlg.querySelector('[name=optCompact]').checked = on('compact');
+    optionsDlg.querySelector('[name=optContrast]').checked = on('contrast');
+    optionsDlg.querySelector('[name=optMotion]').checked = on('motion') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    optionsDlg.querySelector('[name=optNames]').checked = on('names');
   };
   $('#optionsBtn').addEventListener('click', () => { syncOptions(); openModal(optionsDlg); });
   optionsDlg.addEventListener('change', e => {
     if (e.target.name === 'optTheme') { root.dataset.theme = e.target.value; storage.set(STORE.theme, e.target.value); }
+    const flag = { optCompact: 'compact', optContrast: 'contrast', optMotion: 'motion', optNames: 'names' }[e.target.name];
+    if (flag) { storage.set(STORE[flag], e.target.checked ? 'on' : 'off'); applyPrefs(); }
+    if (e.target.name === 'optText') { storage.set(STORE.text, e.target.value); applyPrefs(); relayout(); }
     if (e.target.name === 'optDetails') { storage.set(STORE.details, e.target.value); sections().forEach(d => { d.open = e.target.value === 'open'; }); syncToggleAll(); } // an open card follows at once
   });
   const relayout = () => { cancelAnimationFrame(resizeFrame); resizeFrame = requestAnimationFrame(paintSelection); };

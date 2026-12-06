@@ -17,7 +17,7 @@
      so the main area can stay hidden until it is built (no layout shift). Keep the storage key in step with STORE.theme in app.js. -->
 <script>try { var t = localStorage.getItem('corruptographyTheme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) { /* storage blocked */ } document.documentElement.classList.add('js');</script>
 <!-- The ?v= on these three files is the page version (shown in the header). Change it with: node bump-version.js <version> -->
-<link rel="stylesheet" href="styles.css?v=1.271">
+<link rel="stylesheet" href="styles.css?v=1.272">
 </head><body>
 <header>
  <div class="brand">
@@ -116,6 +116,17 @@
   <label><input type="radio" name="optDetails" value="closed"> Collapsed</label>
   <label><input type="radio" name="optDetails" value="open"> Expanded</label>
  </fieldset>
+ <fieldset><legend>Text size</legend>
+  <label><input type="radio" name="optText" value="small"> Small</label>
+  <label><input type="radio" name="optText" value="normal"> Normal</label>
+  <label><input type="radio" name="optText" value="large"> Large</label>
+ </fieldset>
+ <fieldset><legend>Display</legend>
+  <label><input type="checkbox" name="optCompact"> Compact cards (hide the badges row)</label>
+  <label><input type="checkbox" name="optContrast"> High contrast</label>
+  <label><input type="checkbox" name="optMotion"> Reduce motion <span class="hint">(always on if your device asks for it)</span></label>
+  <label><input type="checkbox" name="optNames"> Show every name on the Whole Network <span class="hint">(they may crowd)</span></label>
+ </fieldset>
 </dialog>
 
 <dialog id="card" aria-labelledby="cardTitle">
@@ -123,8 +134,8 @@
  <div id="cardBody"></div>
 </dialog>
 
-<script src="people.js?v=1.271"></script>
-<script src="facets.js?v=1.271"></script>
-<script src="data-erictrump.js?v=1.271"></script>
-<script src="app.js?v=1.271"></script>
+<script src="people.js?v=1.272"></script>
+<script src="facets.js?v=1.272"></script>
+<script src="data-erictrump.js?v=1.272"></script>
+<script src="app.js?v=1.272"></script>
 </body></html>
