@@ -272,6 +272,7 @@
     const title = `<div class="t"><button type="button" class="n">${esc(n.name)}</button>` + (n.sub.length ? `<div class="s">${plain(n.sub.join(' · '))}</div>` : '') + (hero && n.cos ? `<div class="r">${plain(n.cos)}</div>` : '') + '</div>';
     const badges = pills ? `<div class="pills">${pills}</div>` : '';
     return `<div class="card cat-${n.cat} ${flags}" data-id="${esc(n.id)}">`
+      + (hero ? `<button type="button" id="overviewBtn" class="netbtn" title="Every card and link on this map at once (O)" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M12 7l-6 9M12 7l6 9M7 18h10"/></svg>${esc(DATA.hubShort || n.name)}'s network</button>` : '')
       + (hero && PICS[n.id] ? `<img class="herobg" src="img/${n.id}-lg.webp" alt="" width="240" height="240" fetchpriority="high" decoding="async">` : '')
       + `<div class="hd">${portrait(n)}${title}${party ? `<span class="party">${party}</span>` : ''}</div>`
       + (n.hook || rel[n.id] ? `<div class="r">${plain(n.hook || brief(rel[n.id]))}</div>` : '') // the card's one-line hook; a card without one shows its tie to the hub
@@ -693,7 +694,8 @@
     ovApply();
     $('#ovKey').innerHTML = [...cats, 'center'].filter(c => CAT[c]).map(c => `<span class="cat-${c}"><i></i>${esc(CAT[c])}</span>`).join('')
       + (E.some(e => e.flow === 'in') ? '<span class="flowkey"><svg viewBox="0 0 26 10" aria-hidden="true"><path d="M1,5 H22"/><path d="M17,1.5 L22.5,5 L17,8.5"/><text x="9" y="8.3" text-anchor="middle">$</text></svg>Money to the central figure</span>' : '');
-    $('#ovHelp').open = $('#ovLegend').open = detailsOpen(); // the how-to and the legend follow the Options choice for the details
+    $('#ovHelp').open = detailsOpen(); // the how-to follows the Options choice for the details
+    $('#ovLegend').open = detailsOpen() || !matchMedia('(max-width: 640px)').matches; // the legend is a column beside the map, always open on a wide screen and following the Options choice on a phone // the how-to and the legend follow the Options choice for the details
     ovMap.classList.remove('focus'); ovCap.textContent = OV_IDLE;
   }
   // Zoom and pan: the view is a window on the drawing (its centre and a zoom from 1 to 8). Dots, names and lines keep a steady size on the screen,
@@ -815,6 +817,7 @@
 
   document.addEventListener('change', e => { if (e.target.id === 'pathSel') setPath(e.target.value); });
   document.addEventListener('click', e => {
+    if (e.target.closest('#overviewBtn')) return; // the network button opens the overview and nothing else, though it sits on the hub card
     const ft = e.target.closest('#fToggle');
     if (ft) { toggleMenu(null); ft.setAttribute('aria-expanded', $('#bar').classList.toggle('open')); return; }
     const dd = e.target.closest('[data-dd]');
