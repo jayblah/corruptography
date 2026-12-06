@@ -127,8 +127,8 @@
   // The filter bar, left to right: two dropdowns of checkboxes that ask what a card gave and what it got. Within a menu any chosen option matches; a card must match every menu that has a choice.
   // An option only appears when this person's map has at least one card that matches it, and a menu with no options is left out.
   const BAR = [
-    { id: 'gave', name: 'They Gave', title: 'What a card paid or gave', color: 'green', icon: 'fund', keys: ['fund', 'foreign'] },
-    { id: 'got', name: 'They Got', title: 'What a card received', color: 'navy', icon: 'official', keys: ['pardon', 'dropped', ...GOV.map(g => `gov:${g.key}`)] },
+    { id: 'gave', name: 'Payments', title: 'What a card paid or gave', color: 'green', icon: 'fund', keys: ['fund', 'foreign'] },
+    { id: 'got', name: 'Outcomes', title: 'What a card received', color: 'navy', icon: 'official', keys: ['pardon', 'dropped', ...GOV.map(g => `gov:${g.key}`)] },
   ];
 
   const facetHtml = {
