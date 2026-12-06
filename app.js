@@ -552,7 +552,7 @@
     const pic = portraitCredit(id) || (PERSON.has(id) ? `<figure class="dpic cat-${n.cat}"><span class="pic mono big" aria-hidden="true">${esc(initials(n.name))}</span></figure>` : ''); // no freely licensed photo: the initials in a circle, as on the card
     cardBody.innerHTML = `<div class="dhead${pic ? ' haspic' : ''}">${pic}<div class="dtext"><div class="dtitle"><h2 id="cardTitle">${esc(n.name)}</h2>${facetHtml.pills(n, f => f.partyBadge)}${n.id === HUB ? '' : `<span class="cat cat-${n.cat}">${CAT[n.cat] || ''}</span>`}${links}</div>`
       + (n.sub.length ? `<div class="hint">${subText(n)}</div>` : '')
-      + (n.hook ? `<p class="dhook">${fmt(n.hook)}</p>` : '')
+      + (n.hook && !n.story ? `<p class="dhook">${fmt(n.hook)}</p>` : '') // the hook is the card's own text, so the details repeat it only when there is no story to read instead
       + alsoLink(n)
       + '</div></div>'
       + (n.story ? `<p class="story">${fmt(n.story)}</p>` : '')
