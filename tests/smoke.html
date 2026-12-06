@@ -188,6 +188,8 @@ frame.addEventListener('load', async () => {
     $('#ovReset').click();
     check('Reset returns the overview to the whole drawing', Math.abs(vbw() - w0) < 1 && Math.abs(named() - n0) < .01);
     const ovId = Object.keys(N).find(id => id !== DATA.hub && deg(id) > 0), ovDot = $(`#ovMap .ovn[data-id="${ovId}"]`);
+    const lbl = ovDot.querySelector('.ovlbl');
+    check('a name on the network takes the click and shows the pointer, like its dot', !!lbl && getComputedStyle(lbl).pointerEvents !== 'none' && getComputedStyle(lbl).cursor === 'pointer');
     ovDot.dispatchEvent(new win.Event('focusin', { bubbles: true }));
     check('focusing a dot draws its links bold', $$('#ovMap .ovedge.hot').length > 0 && $('#ovMap').classList.contains('focus'));
     ovDot.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
