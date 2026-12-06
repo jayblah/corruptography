@@ -27,7 +27,7 @@ const DATA={
  edgeTypes:[["pol","Political money and power"],["fund","Funding and investments"],["gov","In government, or placed there"],["co","Companies and colleagues"]],
  sections:[["pp"],["neo"],["pol"],["prot"],["oth"]],
  govKinds:[
- {"key":"official","color":"gold","icon":"official","pill":"Government","title":"Holds or held a government role","reach":"Government"},
+ {"key":"official","color":"gold","icon":"official","pill":"Government","menu":"Power","title":"Holds or held a government role","reach":"Government"},
  {"key":"contractor","color":"navy","icon":"contractor","pill":"Contracts","title":"Government contractor","reach":"Contracts"}
  ],
  cats:{"pp":"PayPal Mafia","neo":"Founders and Investors","pol":"Politics and Government","prot":"Protégés","oth":"Other Connections","center":"Peter Thiel"},
