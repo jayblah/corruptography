@@ -658,7 +658,7 @@
   const OV = { size: 720, cx: 360, cy: 360, ring: 262, inner: 214 };
   const OV_BASE = { x: -40, y: 40, w: OV.size + 80, h: OV.size - 80 }, OV_ZMAX = 8; // the whole drawing in its own units, and the most the reader can zoom in
   let ovPos = {}, ovRank = {}, ovView = { z: 1, x: OV_BASE.x + OV_BASE.w / 2, y: OV_BASE.y + OV_BASE.h / 2 }, ovFrame = 0, ovDrag = null, ovSuppress = false;
-  const OV_IDLE = 'Hover or focus a dot to see its links. Select it to open the card.';
+  const OV_IDLE = ''; // the caption names the dot under the pointer, and is empty otherwise (the how-to is in the folded help)
   const f1 = x => x.toFixed(1);
   function renderOverview() {
     const cats = Object.keys(CAT).filter(c => c !== 'center'), ids = Object.keys(N).filter(id => !isHub(id));
@@ -694,6 +694,7 @@
     ovApply();
     $('#ovKey').innerHTML = [...cats, 'center'].filter(c => CAT[c]).map(c => `<span class="cat-${c}"><i></i>${esc(CAT[c])}</span>`).join('')
       + (E.some(e => e.flow === 'in') ? '<span class="flowkey"><svg viewBox="0 0 26 10" aria-hidden="true"><path d="M1,5 H22"/><path class="hd" d="M15,1 L23,5 L15,9 z"/></svg>Money to the central figure</span>' : '');
+    $('#ovHelp').open = detailsOpen(); // the how-to follows the Options choice for the details
     $('#ovLegend').open = !matchMedia('(max-width: 640px)').matches; /* the legend starts folded on a phone */
     ovMap.classList.remove('focus'); ovCap.textContent = OV_IDLE;
   }

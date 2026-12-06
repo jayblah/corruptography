@@ -285,10 +285,14 @@ dialog h2 { margin: 0 0 8px; font-size: 1.15rem; }
 .ovctl .btn { flex: none; width: 30px; height: 30px; min-height: 0; padding: 0; display: inline-grid; place-items: center; }
 .ovctl input[type=range] { flex: 0 1 260px; min-width: 60px; width: 260px; accent-color: var(--accent); }
 .ovctl .linkbtn { flex: none; }
-.ovtools .hint { font-size: .8rem; text-align: center; }
+.ovhelp { margin: 0 0 6px; font-size: .85rem; color: var(--mute); }
+.ovhelp summary { cursor: pointer; padding: 2px 0; }
+.ovhelp p { margin: 2px 0 4px; }
+.ovstage { flex: 1 1 auto; min-height: 0; position: relative; display: flex; flex-direction: column; }
 .ovlegend { margin-top: 6px; font-size: .85rem; color: var(--mute); }
 .ovlegend summary { cursor: pointer; padding: 2px 0; }
-.ovcap { margin: 0 0 6px; min-height: 1.5em; color: var(--mute); font-size: .92rem; }
+.ovcap { position: absolute; top: 0; left: 0; z-index: 1; margin: 0; padding: 2px 8px; max-width: 100%; border-radius: 8px; background: var(--panel); color: var(--mute); font-size: .92rem; pointer-events: none; }
+.ovcap:empty { display: none; }
 .ovcap b { color: var(--ink); }
 #ovMap { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; touch-action: none; cursor: grab; }
 #ovMap.drag { cursor: grabbing; }
