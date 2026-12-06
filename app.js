@@ -433,7 +433,7 @@
     showCount(null);
     paintSelection();
     showDetails(id);
-    if (overview.open) openModal(cardDlg); else openPanel(cardDlg); // from the whole network the card opens over it, so closing the card returns to the network
+    if (overview.open) openModal(cardDlg); else openPanel(cardDlg); // from the network the card opens over it, so closing the card returns to the network
     syncUrl();
   }
   // Spotlight what is selected: one card's connections.
@@ -575,7 +575,7 @@
   $('#updatesBody').innerHTML = `<h2 id="updatesTitle">Data updates</h2>` + DATA.updates.map(u => `<h3>${esc(new Date(u.date + 'T00:00:00').toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }))}</h3><ul>${u.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>`).join('');
   $('#ver').addEventListener('click', () => openModal($('#updates')));
 
-  $('#overviewTitle').textContent = `${N[HUB].name}’s Whole Network`; // whose network it is
+  $('#overviewTitle').textContent = `${N[HUB].name}’s Network`; // whose network it is
   renderLegend();
   renderChips();
   renderKey();
@@ -718,7 +718,7 @@
   const ovNode = el => el && el.closest ? el.closest('.ovn') : null;
   ['mouseover', 'focusin'].forEach(t => ovMap.addEventListener(t, e => { const g = ovNode(e.target); if (g) ovFocus(g.dataset.id); }));
   ['mouseout', 'focusout'].forEach(t => ovMap.addEventListener(t, e => { if (ovNode(e.target) && !ovNode(e.relatedTarget)) ovFocus(null); }));
-  // A card chosen on the whole network opens over it (as a modal, so it sits above the network); closing the card leaves the network open.
+  // A card chosen on the network opens over it (as a modal, so it sits above the network); closing the card leaves the network open.
   const ovOpen = g => {
     const id = g.dataset.id;
     if (cardDlg.open && !cardDlg.matches(':modal')) { cardDlg.addEventListener('close', () => pin(id), { once: true }); cardDlg.close(); } // a card open beside the map is closed first, to reopen as a modal
