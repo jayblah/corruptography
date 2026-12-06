@@ -44,7 +44,7 @@ function importFile() {
     const line = raw.trim();
     let m;
     if (/^#(?!#)/.test(line)) continue;
-    if ((m = line.match(/^## .*\((data[\w-]*\.js)\)$/))) { file = m[1]; id = null; }
+    if ((m = line.match(/^## .*\((data[\w/-]*\.js)\)$/))) { file = m[1]; id = null; }
     else if ((m = line.match(/^(\w+) \| /))) { id = m[1]; (edits[file] ||= {})[id] = {}; }
     else if (id && (m = line.match(/^(hook|story):\s?(.*)$/i))) edits[file][id][m[1].toLowerCase()] = m[2].trim(); // the file labels are HOOK: and STORY:, read in any case
   }
@@ -92,7 +92,7 @@ function pruneFile() {
   const start = piece => { cur = piece; pieces.push(piece); };
   for (const line of raw.split(/\r?\n/)) {
     let m;
-    if ((m = line.match(/^## .*\((data[\w-]*\.js)\)\s*$/))) { file = m[1]; start({ head: true, file, lines: [line] }); continue; }
+    if ((m = line.match(/^## .*\((data[\w/-]*\.js)\)\s*$/))) { file = m[1]; start({ head: true, file, lines: [line] }); continue; }
     if (file && /^-{20,}$/.test(line.trim())) { start({ id: null, file, lines: [line] }); continue; }
     if (file && (m = line.match(/^(\w+) \| /))) { if (!cur || cur.head || cur.id) start({ id: null, file, lines: [] }); cur.id = m[1]; }
     if (!cur) start({ head: true, file: null, lines: [] });
@@ -119,7 +119,7 @@ function sections(lines) {
   const out = [];
   lines.forEach((line, i) => {
     let m;
-    if ((m = line.match(/^## .*\((data[\w-]*\.js)\)\s*$/))) { if (out.length) out[out.length - 1].end = i; out.push({ file: m[1], start: i, end: lines.length, ids: [] }); }
+    if ((m = line.match(/^## .*\((data[\w/-]*\.js)\)\s*$/))) { if (out.length) out[out.length - 1].end = i; out.push({ file: m[1], start: i, end: lines.length, ids: [] }); }
     else if (out.length && (m = line.match(/^(\w+) \| /))) out[out.length - 1].ids.push(m[1]);
   });
   return out;
@@ -162,7 +162,7 @@ function status() {
   const texts = {}; let file = null, id = null;
   for (const raw of lines) {
     let m; const line = raw.trim();
-    if ((m = line.match(/^## .*\((data[\w-]*\.js)\)$/))) { file = m[1]; id = null; }
+    if ((m = line.match(/^## .*\((data[\w/-]*\.js)\)$/))) { file = m[1]; id = null; }
     else if ((m = line.match(/^(\w+) \| /))) { id = m[1]; (texts[file] ||= {})[id] = {}; }
     else if (id && (m = line.match(/^(hook|story):\s?(.*)$/i))) texts[file][id][m[1].toLowerCase()] = m[2].trim();
   }

@@ -4,7 +4,7 @@ const PAGES = require('./people').map(p => ({ html: p.href === './' ? 'index.htm
 const fs = require('fs');
 const vm = require('vm');
 
-function loadData(file = 'data.js') {
+function loadData(file) {
   const sandbox = {};
   vm.runInNewContext(fs.readFileSync(file, 'utf8') + '\nthis.DATA = DATA;', sandbox);
   return sandbox.DATA;
