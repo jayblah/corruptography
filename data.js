@@ -9,8 +9,8 @@ const DATA={
  repo:"https://github.com/jayblah/corruptography", // where corrections are reported (the footer link and each card's correction link)
  hubShort:"Thiel", // the hub as named in running text ("Link to Thiel", "Without Thiel")
  hub:"T", // id of the central card (Peter Thiel); app.js, build-static.js and the digest read it from here
- pageTitle:"Peter Thiel's network", // the page title and the title shown when the page is shared
- description:"Sourced maps of the money, power and relationships around powerful people ruining American democracy. Now showing Peter Thiel's network. Filter by badge, trace connections and find how any two are linked.",
+ pageTitle:"Peter Thiel's Network: Palantir, DOGE and the Trump Administration", // the page title and the title shown when the page is shared
+ description:"Sourced map of Peter Thiel's network in the Trump administration: Palantir, DOGE, Anduril, Vance and the donors and investors around them.",
  ingest:{ // whom the weekly digest looks up (ingest/ingest.js)
   contracts:{label:"Palantir",search:"PALANTIR",parent:"1ea8a9a4-3726-3491-9040-66950bb67606-P"},
   donors:[{name:"Thiel, Peter",match:"^THIEL, PETER$",employer:"FOUNDERS|THIEL|VALAR|MITHRIL|INVEST|SELF"}],
