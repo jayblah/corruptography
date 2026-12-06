@@ -18,7 +18,7 @@ const DATA={
  edgeTypes:[["fam","Family"],["foreign","Gulf money"],["deal","Deals"],["gov","Government role"]],
  sections:[["pol"],["pp"],["neo"]],
  govKinds:[
- {"key":"official","color":"gold","icon":"official","pill":"Government","title":"Holds or held a government role","reach":"Government"},
+ {"key":"official","color":"gold","icon":"official","pill":"Government","menu":"Power","title":"Holds or held a government role","reach":"Government"},
  {"key":"contractor","color":"navy","icon":"contractor","pill":"Contracts","title":"Government contractor","reach":"Contracts"}
  ],
  cats:{"pol":"Family and Government","pp":"Gulf Money","neo":"Deals and Dealmakers","center":"Jared Kushner"},

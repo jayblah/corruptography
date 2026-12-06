@@ -6,7 +6,7 @@
 //   desc            the badge's description in the legend
 //   color, icon     badge, block and chip styling (icon names are in app.js)
 //   head            the heading of the block in the card's details (none: no block)
-//   chip, chipId    the filter's name; chipId when the filter has an id other than the key
+//   chip, chipId    the filter's name; chipId when the filter has an id other than the key (Settlement has none: the Money filter matches it)
 //   badge: false    no badge on the small card (the block in the card's details stays). Party and Companies are details only, and so are Calls for Investigation.
 //   textLabel       the label in the plain-text copy of the page (none: not listed there)
 // Facets that need code (power, party) have their tests in app.js, under FACET_LOGIC.
@@ -19,7 +19,7 @@ const FACET_DEFS = [
  { key: 'pardon', color: 'orange', icon: 'pardon', label: 'Pardon', plural: 'Pardons', desc: 'Pardon or commutation', head: 'Pardon', chip: 'Pardons', textLabel: 'Pardon' },
  { key: 'foreign', color: 'purple', icon: 'abroad', label: 'Foreign Money', desc: 'Money from a foreign government or its funds', head: 'Foreign Money', chip: 'Foreign Money', textLabel: 'Foreign Money' },
  { key: 'dropped', color: 'slate', icon: 'dropped', label: 'Case Dropped', plural: 'Cases Dropped', desc: 'Prosecution dropped or investigation closed', head: 'Case Dropped', chip: 'Cases Dropped', textLabel: 'Case Dropped' },
- { key: 'settle', color: 'pink', icon: 'settle', label: 'Settlement', plural: 'Settlements', desc: 'Paid Trump or his library fund to settle a suit', head: 'Settlement', chip: 'Settlements', textLabel: 'Settlement' },
+ { key: 'settle', color: 'pink', icon: 'settle', label: 'Settlement', plural: 'Settlements', desc: 'Paid Trump or his library fund to settle a suit', head: 'Settlement', textLabel: 'Settlement' },
  { key: 'probes', color: 'slate', icon: 'official', label: 'Investigations', desc: 'Calls for an investigation', head: 'Calls for Investigation', badge: false, textLabel: 'Calls for Investigation' },
 ];
 if (typeof module !== 'undefined') module.exports = FACET_DEFS;

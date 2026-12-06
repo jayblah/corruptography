@@ -55,7 +55,7 @@ frame.addEventListener('load', async () => {
     const chip = id => $(`.chip[data-f="${id}"], input[data-f="${id}"]`); // a chip, or a checkbox in a dropdown
     if (chip('fund')) {
       chip('fund').click();
-      const moneyExpected = expected(n => n.fund);
+      const moneyExpected = expected(n => n.fund || n.settle);
       check('Money chip spotlights the cards that carry it', shown() === moneyExpected, `${shown()} shown, expected ${moneyExpected}`);
       check('result count is shown', /of \d+ shown/.test($('#count').textContent), $('#count').textContent);
       check('the status line names the active filter', $('#count').textContent.includes('Money'), $('#count').textContent);
@@ -66,7 +66,7 @@ frame.addEventListener('load', async () => {
       check('clicking the chip again clears the filter', dimmed() === 0 && $('#count').textContent === '');
     }
     // each filter that suits this map: it finds exactly the cards that carry the field
-    for (const k of ['pardon', 'dropped', 'foreign', 'settle'].filter(k => chip(k))) {
+    for (const k of ['pardon', 'dropped', 'foreign'].filter(k => chip(k))) {
       chip(k).click();
       const want = expected(n => n[k]);
       check('the ' + k + ' chip finds the cards that carry it', shown() === want, shown() + ' shown, expected ' + want);
@@ -79,7 +79,7 @@ frame.addEventListener('load', async () => {
     chip('fund').click();
     const second = ['pardon', 'dropped', 'gov:official', 'gov:contractor'].find(k => chip(k)); // Gave Money combined with the first Got option this map has (a map with none skips the check)
     if (second) chip(second).click();
-    if (second) check('chips combine: a card must match every chosen filter', shown() === expected(n => n.fund && (second.startsWith('gov:') ? n.gov && n.gov.kinds.includes(second.slice(4)) : n[second])) && chip('fund').checked && $('#count').textContent.includes(' + '), `${shown()} shown; ${$('#count').textContent}`);
+    if (second) check('chips combine: a card must match every chosen filter', shown() === expected(n => (n.fund || n.settle) && (second.startsWith('gov:') ? n.gov && n.gov.kinds.includes(second.slice(4)) : n[second])) && chip('fund').checked && $('#count').textContent.includes(' + '), `${shown()} shown; ${$('#count').textContent}`);
     $('#count [data-clear]').click();
     check('Clear resets all the chosen filters', dimmed() === 0 && (!second || !chip(second).checked) && !chip('fund').checked);
 
@@ -99,14 +99,14 @@ frame.addEventListener('load', async () => {
     doc.body.click();
     check('a click elsewhere closes the menu', menu('gave').hidden);
     // two options in one menu: any chosen option matches, and the button counts them
-    const gaveKeys = ['fund', 'foreign', 'settle'].filter(k => chip(k));
+    const gaveKeys = ['fund', 'foreign'].filter(k => chip(k));
     if (gaveKeys.length >= 2) {
-      const [a, b] = gaveKeys;
+      const [a, b] = gaveKeys, has = k => n => k === 'fund' ? n.fund || n.settle : n[k]; // the Money filter also takes settlements
       chip(a).click();
       const only = shown();
       chip(b).click();
-      const either = expected(n => n[a] || n[b]);
-      check('a chosen option narrows Gave, and two options show either', only === expected(n => n[a]) && shown() === either, `${only} then ${shown()}, expected ${either}`);
+      const either = expected(n => has(a)(n) || has(b)(n));
+      check('a chosen option narrows Gave, and two options show either', only === expected(has(a)) && shown() === either, `${only} then ${shown()}, expected ${either}`);
       check('the dropdown button shows how many options are on', opener('gave').textContent.includes('(2)') && opener('gave').classList.contains('on'));
       chip(a).click();
       chip(b).click();
