@@ -2,7 +2,7 @@
 // To add a badge/detail type or a filter chip, add one entry to facets.js (and, for a chip, to BAR below). The kinds of government reach (govKinds) are in data.js.
 (() => {
   'use strict';
-  const { nodes: N, edges: E, cats: CAT, sections: SECTIONS, govKinds: GOV, people: PEOPLE, portraits: PICS } = DATA;
+  const { nodes: N, edges: E, cats: CAT, sections: SECTIONS, govKinds: GOV, portraits: PICS } = DATA;
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 
   // ---------- configuration ----------
@@ -250,12 +250,11 @@
 
   // ---------- cards and sections ----------
   // A person's portrait: a round photo when a freely licensed one exists, otherwise their initials in the card's colour.
-  const PERSON = new Set(PEOPLE);
   const initials = name => name.replace(/^(Lord|Fr\.|Dr\.)\s+/, '').split(/\s+/).filter(w => /^\p{L}/u.test(w)).map((w, i, a) => i === 0 || i === a.length - 1 ? w[0] : '').join('');
   const avatar = (id, cls = '', size = 36, extra = 'loading="lazy"') => PICS[id]
     ? `<img class="pic${cls}" src="img/${id}.webp" alt="" width="${size}" height="${size}" ${extra}>`
     : `<span class="pic mono${cls}" aria-hidden="true">${esc(initials(N[id].name))}</span>`;
-  const portrait = n => PERSON.has(n.id) ? avatar(n.id, '', 112, `${n.id === HUB ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"`) : '';
+  const portrait = n => avatar(n.id, '', 112, `${n.id === HUB ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"`);
   // The small round links of a card: the Wikipedia "W", then the card's own link. `cls` places them (corner of the card, or beside the name in the dialog).
   const cornerLink = (url, mark, title, cls) => extLink(`wp${cls ? ' ' + cls : ''}`, url, mark, `title="${esc(title)}" aria-label="${esc(title)}${NEW_TAB}"`);
   const cornerLinks = (n, cls = '') => (n.wiki ? cornerLink(n.wiki, 'W', `Wikipedia article: ${n.name}`, cls) : '')
@@ -474,7 +473,7 @@
 
   // The connections of one card as a star: the card in the middle, each connected card on an ellipse around it.
   // Written by hand (a star needs no layout engine, and the strict policy rules out a library loaded from elsewhere).
-  const GRAPH = { w: 880, h: 500, rx: 270, ry: 180, r: 21, rc: 38, maxNodes: DATA.graphMax || 16 }; // size, ellipse radii, bubble radii, most bubbles on the ring (a card with more is shown grouped instead; a data file can set graphMax)
+  const GRAPH = { w: 880, h: 500, rx: 270, ry: 180, r: 21, rc: 38, maxNodes: 16 }; // size, ellipse radii, bubble radii, most bubbles on the ring (a card with more is shown grouped instead)
   const nameLines = name => {
     if (name.length <= 14 || !name.includes(' ')) return [name];
     const mid = name.length / 2, spaces = [...name].map((c, i) => c === ' ' ? i : -1).filter(i => i >= 0);
@@ -488,7 +487,7 @@
     return `<circle class="bub" cx="${x}" cy="${y}" r="${r}"/>${face}<circle class="rim" cx="${x}" cy="${y}" r="${r}"/>`;
   };
   // Initials for a person with no photo. Kept out of the link itself (text inside a link must be part of its accessible name), so the outer ones sit in their own aria-hidden layer that ignores the pointer.
-  const mono = (id, x, y, cls = '') => PICS[id] || !PERSON.has(id) ? '' : `<text class="ini ${cls}" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central">${esc(initials(N[id].name))}</text>`;
+  const mono = (id, x, y, cls = '') => PICS[id] ? '' : `<text class="ini ${cls}" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central">${esc(initials(N[id].name))}</text>`;
   const GRAPH_HINT = TOUCH.matches ? 'Tap a bubble to see how it connects; tap it again to open its card.' : 'Hover or focus a bubble to see how it connects; select it to open its card.';
   function connectionGraph(id) {
     const cons = consOf(id), k = cons.length, { r, rc, w, h } = GRAPH, cx = w / 2, cy = h / 2;
@@ -549,7 +548,7 @@
     const n = N[id], cons = consOf(id);
     const links = cornerLinks(n, 'inline'); // the same round links as on the card, beside the name, in the hub's plain style
     // the portrait gets a column of its own beside the name, the line under it and the hook; the story runs the full width below, so no text wraps round the photo
-    const pic = portraitCredit(id) || (PERSON.has(id) ? `<figure class="dpic cat-${n.cat}"><span class="pic mono big" aria-hidden="true">${esc(initials(n.name))}</span></figure>` : ''); // no freely licensed photo: the initials in a circle, as on the card
+    const pic = portraitCredit(id) || `<figure class="dpic cat-${n.cat}"><span class="pic mono big" aria-hidden="true">${esc(initials(n.name))}</span></figure>`; // no freely licensed photo: the initials in a circle, as on the card
     cardBody.innerHTML = `<div class="dhead${pic ? ' haspic' : ''}">${pic}<div class="dtext"><div class="dtitle"><h2 id="cardTitle">${esc(n.name)}</h2>${facetHtml.pills(n, f => f.partyBadge)}${n.id === HUB ? '' : `<span class="cat cat-${n.cat}">${CAT[n.cat] || ''}</span>`}${links}</div>`
       + (n.sub.length ? `<div class="hint">${subText(n)}</div>` : '')
       + (n.hook && !n.story ? `<p class="dhook">${fmt(n.hook)}</p>` : '') // the hook is the card's own text, so the details repeat it only when there is no story to read instead

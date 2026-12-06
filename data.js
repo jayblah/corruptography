@@ -149,7 +149,6 @@ const DATA={
  ],
  // Individuals get a round portrait on their card. people: every card that is a person. portraits: id -> [photographer, licence, Wikimedia Commons page];
  // the image files are img/<id>.webp (card) and img/<id>-lg.webp (details). A person with no free photo shows initials instead.
- people:["T","LoSapio","Barbaccia","Ramaswamy","Farritor","Witt", "Johnson", "Helberg", "Bobba", "Jancso", "Minor", "Carroll", "Cooper", "Obadal", "Wunderly", "Musk", "Sacks", "Lonsdale", "Howery", "Srinivasan", "Andreessen", "Brown", "Vance", "Trump", "TrumpJr", "ONeill", "Kratsios", "Mercer", "Buskirk", "Boyle", "Altman", "Stephens", "Luckey", "Karp", "Armstrong", "Cowen", "Epstein"],
  portraits:{
   "TrumpJr":["Gage Skidmore","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Donald_Trump,_Jr._(55021618832)_(cropped_2).jpg"],
   "Johnson":["United States Congress","Public domain","https://commons.wikimedia.org/wiki/File:Speaker_Mike_Johnson_Official_Portrait_(cropped)(b).jpg"],
