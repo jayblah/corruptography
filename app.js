@@ -575,6 +575,7 @@
   $('#updatesBody').innerHTML = `<h2 id="updatesTitle">Data updates</h2>` + DATA.updates.map(u => `<h3>${esc(new Date(u.date + 'T00:00:00').toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }))}</h3><ul>${u.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>`).join('');
   $('#ver').addEventListener('click', () => openModal($('#updates')));
 
+  $('#overviewTitle').textContent = `${N[HUB].name}’s Whole Network`; // whose network it is
   renderLegend();
   renderChips();
   renderKey();
