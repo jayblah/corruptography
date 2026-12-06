@@ -135,6 +135,10 @@ D['investing.com'] = [T.SYN, 'Investing.com (carrying the Reuters wire)', 'A cop
 D['globenewswire.com'] = [T.ORG, 'GlobeNewswire (company press release)', "A company's own release."];
 D['blog.newlimit.com'] = [T.ORG, 'NewLimit (company blog)', "The company's own announcement."];
 D['cryptoinamerica.com'] = [T.REVIEW, 'Crypto In America (Substack newsletter by journalist Eleanor Terrett)', "A reporter's own newsletter with original reporting (the White House confirmed to it). Not a newsroom, so I flag it for you."];
+D['sportico.com'] = [T.TRADE, 'Sportico', 'Sports business news (Penske Media).'];
+D['independent.co.uk'] = [T.NEWS, 'The Independent', 'UK national newspaper.'];
+D['nypost.com'] = [T.NEWS, 'New York Post', 'A tabloid with a conservative line; news desk reporting.'];
+D['gvwire.com'] = [T.SYN, 'GV Wire (carrying a New York Times article)', 'A local site carrying the Times article with its byline. Prefer nytimes.com if it opens.'];
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, '').replace(/^edition\./, '').replace(/^m\./, ''); } catch { return '?'; } };
 const lookup = h => D[h] || D[h.split('.').slice(-2).join('.')] || null;
 const tierOf = u => { const h = host(u), info = lookup(h); return { domain: h, tier: info ? info[0] : T.REVIEW, outlet: info ? info[1] : h + ' (not classified)', note: info ? info[2] : 'Not yet classified. Please review.' }; };
