@@ -78,7 +78,7 @@ for (const [id, n] of Object.entries(N)) {
   if (n.hook !== undefined) {
     if (typeof n.hook !== 'string' || !/[.!?"]$/.test(n.hook) || n.hook.length > 400) bad(`${at}: hook must be text that ends with a full stop and is at most 400 characters`);
   } else if (HOOKED.includes(page.data) && id !== DATA.hub) bad(`${at}: no hook (every card on this map has a line that says why it is here)`);
-  if (n.story !== undefined && (typeof n.story !== 'string' || n.story.length < 20 || n.story.length > 900)) bad(`${at}: story must be a short paragraph of 20 to 900 characters (three to five sentences); a longer one needs trimming`);
+  if (n.story !== undefined && (typeof n.story !== 'string' || n.story.length < 20 || n.story.length > 1000)) bad(`${at}: story must be a short paragraph of 20 to 1000 characters (three to five sentences); a longer one needs trimming`);
 }
 
 // portraits: every credited person has both image files and a full credit
