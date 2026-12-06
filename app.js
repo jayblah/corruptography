@@ -694,8 +694,7 @@
     ovApply();
     $('#ovKey').innerHTML = [...cats, 'center'].filter(c => CAT[c]).map(c => `<span class="cat-${c}"><i></i>${esc(CAT[c])}</span>`).join('')
       + (E.some(e => e.flow === 'in') ? '<span class="flowkey"><svg viewBox="0 0 26 10" aria-hidden="true"><path d="M1,5 H22"/><path class="hd" d="M15,1 L23,5 L15,9 z"/></svg>Money to the central figure</span>' : '');
-    $('#ovHelp').open = detailsOpen(); // the how-to follows the Options choice for the details
-    $('#ovLegend').open = !matchMedia('(max-width: 640px)').matches; /* the legend starts folded on a phone */
+    $('#ovHelp').open = $('#ovLegend').open = detailsOpen(); // the how-to and the legend follow the Options choice for the details
     ovMap.classList.remove('focus'); ovCap.textContent = OV_IDLE;
   }
   // Zoom and pan: the view is a window on the drawing (its centre and a zoom from 1 to 8). Dots, names and lines keep a steady size on the screen,
