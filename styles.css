@@ -279,10 +279,14 @@ dialog h2 { margin: 0 0 8px; font-size: 1.15rem; }
 /* the overview: every card as a dot on a ring, grouped by category, every link a thin line; a dot's own links are drawn bold when it is hovered or focused */
 #overview { width: calc(100vw - 32px); max-width: 1500px; height: calc(100dvh - 32px); max-height: calc(100dvh - 32px); overflow: hidden; } /* most of the screen, never more than it, so the close button is always in view */
 #overview[open] { display: flex; flex-direction: column; }
-.ovtools { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 0 0 6px; }
-.ovtools .btn { width: 30px; height: 30px; min-height: 0; padding: 0; display: inline-grid; place-items: center; }
-.ovtools input[type=range] { width: min(260px, 40vw); accent-color: var(--accent); }
-.ovtools .hint { font-size: .8rem; }
+.ovtools { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0 0 6px; }
+.ovctl { display: flex; align-items: center; justify-content: center; gap: 8px; max-width: 100%; }
+.ovctl .btn { flex: none; width: 30px; height: 30px; min-height: 0; padding: 0; display: inline-grid; place-items: center; }
+.ovctl input[type=range] { flex: 0 1 260px; min-width: 60px; width: 260px; accent-color: var(--accent); }
+.ovctl .linkbtn { flex: none; }
+.ovtools .hint { font-size: .8rem; text-align: center; }
+.ovlegend { margin-top: 6px; font-size: .85rem; color: var(--mute); }
+.ovlegend summary { cursor: pointer; padding: 2px 0; }
 .ovcap { margin: 0 0 6px; min-height: 1.5em; color: var(--mute); font-size: .92rem; }
 .ovcap b { color: var(--ink); }
 #ovMap { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; touch-action: none; cursor: grab; }
@@ -305,7 +309,7 @@ dialog h2 { margin: 0 0 8px; font-size: 1.15rem; }
 .ovn.hot .ovlbl, .ovn.nb .ovlbl, .ovn.lbl .ovlbl { display: block; }
 .ovn.off .ovlbl, #ovMap.focus .ovn:not(.hot):not(.nb) .ovlbl { display: none; } /* a dimmed dot keeps no name: it would be too faint to read */
 .ovn.nb .ovlbl { font-weight: 400; }
-.ovkey { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: .85rem; color: var(--mute); }
+.ovkey { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; }
 .ovkey i { display: inline-block; width: .8em; height: .8em; margin-right: 5px; border-radius: 50%; background: var(--c); vertical-align: -1px; }
 .ovkey .cat-center i { background: var(--ink); }
 @media (max-width: 700px) { #overview { padding: 16px 12px 18px; } }
