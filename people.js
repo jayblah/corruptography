@@ -6,7 +6,7 @@ const DIRECTORY = [
  { id: 'trump', name: 'Donald Trump', hub: 'Trump', pic: true, href: './', data: 'data-trump.js' },
  { id: 'trumpjr', name: 'Donald Trump Jr.', hub: 'TrumpJr', pic: true, href: './trumpjr.html', data: 'data-trumpjr.js' },
  { id: 'erictrump', name: 'Eric Trump', hub: 'EricTrump', pic: true, href: './erictrump.html', data: 'data-erictrump.js' },
- { id: 'thiel', name: 'Peter Thiel', hub: 'T', pic: true, href: './thiel.html', data: 'data.js' },
+ { id: 'thiel', name: 'Peter Thiel', hub: 'T', pic: true, href: './thiel.html', data: 'data-thiel.js' },
  { id: 'kushner', name: 'Jared Kushner', hub: 'Kushner', pic: true, href: './kushner.html', data: 'data-kushner.js' },
 ];
 if (typeof module !== 'undefined') module.exports = DIRECTORY;

@@ -1,7 +1,4 @@
-// Donald Trump's map. Same shape as data.js (see the notes at the top of that file), plus these card fields:
-//   pardon, foreign, settle (text; each one adds a badge and a filter chip), and the page's own `description`.
-// A number that is part of a name is joined to it with a no-break space (Hut 8), so it is not coloured as a figure.
-// Money, Power and Politics are on every map; Pardons, Foreign money, Settlements and Crypto appear because cards here carry them.
+// Donald Trump's map. The shape of this file is described in BLUEPRINT.md, section 3.
 const DATA={
  repo:"https://github.com/jayblah/corruptography",
  hubShort:"Trump",

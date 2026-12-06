@@ -1,10 +1,4 @@
-// All map content. Edit here; app.js and styles.css hold no data.
-// govKinds: the kinds of government reach (colour and icon names are defined in styles.css and app.js).
-// cats: category key -> group title. sections: the display order of the groups.
-// Node (key = id): name, cat, sub [lines under the name], hook (one complete sentence, shown on the small card and first in the details), story (a short paragraph for the details), cos (companies), fund, crypto, party (gop|dem|both) with partyNote, beliefs and totals (the hub only),
-//   gov {kinds [keys from govKinds], text}, link {u,l} (replaces the Wikipedia link on the card),
-//   wiki, sources [{l,u,s:ok|blocked}]. Empty fields are simply left out.
-// Edge: a, b, label, kind (strong|normal|weak|plain), type (a key of edgeTypes; required on the hub's connections).
+// Peter Thiel's map. The shape of this file is described in BLUEPRINT.md, section 3.
 const DATA={
  repo:"https://github.com/jayblah/corruptography", // where corrections are reported (the footer link and each card's correction link)
  hubShort:"Thiel", // the hub as named in running text ("Link to Thiel", "Without Thiel")
