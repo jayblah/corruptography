@@ -34,7 +34,7 @@ Expect change. Cards are added, merged and removed, badges and groups are rename
 - `img/`: portraits of the people on the map (Wikimedia Commons, freely licensed; credits live in `data.js` under `portraits`). People without a free photo show initials.
 - `build-static.js`: `node build-static.js` writes a plain-text copy of the whole map into `index.html` (inside `<noscript>`) for search engines, social-media crawlers and visitors with JavaScript off. Rerun it after changing `data.js`; `node check.js` fails if the copy is stale.
 - `social.png`: the preview image shown when the site is shared.
-- `robots.txt`: allows search engines to index the page.
+- `robots.txt` and `sitemap.xml`: let search engines index every map. `node build-static.js` writes the sitemap from the maps and the date of each one's latest update, and `node check.js` fails if it is out of date. Every page also carries a canonical link and structured data (JSON-LD), built from its data file.
 
 ## Checks
 
