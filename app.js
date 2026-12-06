@@ -66,7 +66,6 @@
     cos: '<path d="M5 21V4h9v17M14 9h5v12M3 21h18M8 8h2M8 12h2M8 16h2"/>',
     contractor: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/>',
     official: '<path d="M12 3 3 8.5h18zM5 11v7M9.7 11v7M14.3 11v7M19 11v7M3 21h18M4 18h16"/>',
-    influence: '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM16 8.5a5 5 0 0 1 0 7"/>',
     gop: '<path d="M9 6h6.5A4.5 4.5 0 0 1 20 10.5V17h-3v-3.5M9 6C6.5 6 5 7.7 5 10v8H3.5a1 1 0 0 1-1-1v-5M9 17v-3.5M12 14h3M9 17H6.5"/><circle cx="10" cy="10" r="1.7"/><path d="M20 11.5l1.5 2"/>', // an elephant
     dem: '<path d="M8.5 9.5 11 3M12.5 8 15 3.5"/><path d="M8.5 9.5C6 10 3.5 12.5 3 16c-.2 1.5.8 2.5 2 2.5h3L12 15.5V22M12.5 8c3 .5 5.5 3 5.5 6.5V22"/><circle cx="10.5" cy="12" r=".7"/>', // a donkey
     politics: '<path d="M5 21V4M5 5h12l-2.5 4 2.5 4H5"/>', // a flag
@@ -74,7 +73,6 @@
     dropped: '<path d="M3 6h7l2 2h9v11H3z"/><path d="M9.5 11.5l5 4M14.5 11.5l-5 4"/>', // a closed case file
     pardon: '<path d="M6 3h9l3 3v15H6z"/><path d="M15 3v3h3M9 14l2 2 4-4"/>', // a signed document
     settle: '<path d="M12 4v16M7 20h10M5 8h14M5 8l-2.5 6a2.8 2.8 0 0 0 5 0zM19 8l-2.5 6a2.8 2.8 0 0 0 5 0z"/>', // scales
-    abroad: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.5 3.2 3.5 14.8 0 18M12 3c-3.5 3.2-3.5 14.8 0 18"/>',
   };
   const icon = name => `<svg class="ic${name === 'gop' || name === 'dem' ? ' party' : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
   const iconed = (name, html) => (name ? icon(name) : '') + html;
@@ -124,13 +122,11 @@
     FILTERS[f.chipId || f.key] = { test: f.chipTest || f.filter || f.has, name: f.chip || f.label, color: f.color, icon: f.icon };
   });
   GOV.forEach(g => { FILTERS[`gov:${g.key}`] = { test: n => n.gov && n.gov.kinds.includes(g.key), name: g.reach, color: g.color, icon: g.icon }; });
-  // The filter bar, left to right. A filter on its own is a chip; a group is a dropdown of checkboxes. Within a group any chosen option matches; a card must match every group that has a choice.
+  // The filter bar, left to right: two dropdowns of checkboxes that ask what a card gave and what it got. Within a menu any chosen option matches; a card must match every menu that has a choice.
+  // An option only appears when this person's map has at least one card that matches it, and a menu with no options is left out.
   const BAR = [
-  // `fixed` filters are on every person's map; the others only appear when the person's map has at least one card that matches.
-    { fixed: true, keys: ['fund'] },
-    { fixed: true, id: 'power', name: 'Power', color: 'navy', icon: 'official', keys: GOV.map(g => `gov:${g.key}`) },
-    { fixed: true, id: 'politics', name: 'Politics', color: 'slate', icon: 'politics', keys: ['gop', 'dem'] },
-    { keys: ['pardon'] }, { keys: ['dropped'] }, { keys: ['foreign'] }, { keys: ['settle'] },
+    { id: 'gave', name: 'Gave', title: 'What the card paid or gave', color: 'green', icon: 'fund', keys: ['fund', 'foreign', 'settle'] },
+    { id: 'got', name: 'Got', title: 'What the card received', color: 'navy', icon: 'official', keys: ['pardon', 'dropped', ...GOV.map(g => `gov:${g.key}`)] },
   ];
 
   const facetHtml = {
@@ -201,17 +197,15 @@
     $('#key').innerHTML = '<span class="kt">Badges on cards:</span> ' + specs.map(sp => pill(sp.plural || sp.label, sp.color, { icon: sp.icon, title: sp.title })).join(' ');
   }
   function renderChips() {
-    const chip = k => `<button class="btn chip tinted c-${FILTERS[k].color}" data-f="${k}">${iconed(FILTERS[k].icon, esc(FILTERS[k].name))}</button>`;
     const option = k => `<label class="opt c-${FILTERS[k].color}"><input type="checkbox" data-f="${k}">${iconed(FILTERS[k].icon, `<span>${esc(FILTERS[k].name)}</span>`)}<span class="fig">${countWhere(FILTERS[k].test)}</span></label>`;
-    const dropdown = g => `<div class="dd c-${g.color}"><button type="button" class="btn chip tinted parent" data-dd="${g.id}" aria-expanded="false" aria-controls="dd-${g.id}">${iconed(g.icon, esc(g.name))}<span class="dd-n"></span></button>`
-      + `<div class="ddmenu" id="dd-${g.id}" role="group" aria-label="${esc(g.name)}" hidden>${g.keys.map(option).join('')}</div></div>`;
+    const dropdown = g => `<div class="dd c-${g.color}"><button type="button" class="btn chip tinted parent" data-dd="${g.id}" aria-expanded="false" aria-controls="dd-${g.id}" title="${esc(g.title)}">${iconed(g.icon, esc(g.name))}<span class="dd-n"></span></button>`
+      + `<div class="ddmenu" id="dd-${g.id}" role="group" aria-label="${esc(g.name)}: ${esc(g.title.toLowerCase())}" hidden>${g.options.map(option).join('')}</div></div>`;
     // the funnel button in the header is only shown on a phone, where it opens and closes the chips (see styles.css)
     $('#helpBtn').insertAdjacentHTML('beforebegin', `<button type="button" class="btn ftoggle" id="fToggle" aria-expanded="false" aria-controls="filters" aria-label="Filters" title="Filters">${icon('filter')}<span class="dd-n" aria-hidden="true"></span></button>`);
-    // the person picker comes first, then the fixed filters, then the ones that suit this person; a thin rule (a line break on a phone) separates the three groups
+    // the person picker comes first, then the menus; a thin rule (a line break on a phone) separates them
     const sep = '<span class="sep" aria-hidden="true"></span>';
-    const shown = BAR.filter(g => g.fixed || g.keys.some(k => countWhere(FILTERS[k].test)));
-    const fixed = shown.filter(g => g.fixed), tailored = shown.filter(g => !g.fixed), part = g => g.id ? dropdown(g) : chip(g.keys[0]);
-    $('#filters').insertAdjacentHTML('beforeend', picker() + sep + fixed.map(part).join('') + (tailored.length ? sep + tailored.map(part).join('') : '') + '<span id="count" class="count" aria-live="polite"></span>');
+    const menus = BAR.map(g => ({ ...g, options: g.keys.filter(k => countWhere(FILTERS[k].test)) })).filter(g => g.options.length);
+    $('#filters').insertAdjacentHTML('beforeend', picker() + sep + menus.map(dropdown).join('') + '<span id="count" class="count" aria-live="polite"></span>');
   }
   // The chosen filters: any number. Everything that sets a filter (chips, checkboxes, badges, counts) shows which ones are active.
   const sel = new Set();
@@ -233,6 +227,7 @@
     $('#fToggle').setAttribute('aria-label', sel.size ? `Filters (${sel.size} on)` : 'Filters');
     BAR.filter(g => g.id).forEach(g => { // a dropdown's button shows how many of its options are on
       const n = g.keys.filter(k => sel.has(k)).length, btn = $(`[data-dd="${g.id}"]`);
+      if (!btn) return;
       btn.classList.toggle('on', n > 0);
       btn.classList.toggle('none', !n && sel.size > 0 && g.keys.every(k => leavesNone(k)));
       btn.querySelector('.dd-n').textContent = n ? `(${n})` : '';

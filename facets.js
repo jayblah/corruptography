@@ -7,15 +7,15 @@
 //   color, icon     badge, block and chip styling (icon names are in app.js)
 //   head            the heading of the block in the card's details (none: no block)
 //   chip, chipId    the filter's name; chipId when the filter has an id other than the key
-//   badge: false    no badge on the small card (the block in the card's details stays). The map is about money, power and corruption only.
+//   badge: false    no badge on the small card (the block in the card's details stays). Party and Companies are details only, and so are Calls for Investigation.
 //   textLabel       the label in the plain-text copy of the page (none: not listed there)
 // Facets that need code (power, party) have their tests in app.js, under FACET_LOGIC.
 const FACET_DEFS = [
  { key: 'fund', color: 'green', icon: 'fund', label: 'Money', desc: 'Money', head: 'Money', chip: 'Money', textLabel: 'Money' },
  { key: 'gov', color: 'navy', icon: 'official', label: 'Power', head: 'Power', lead: true },
- { key: 'gop', field: 'partyNote', color: 'red', icon: 'gop', label: 'Republican', desc: 'Republican', head: 'Party', chip: 'Republican', textLabel: 'Party' },
- { key: 'dem', field: 'partyNote', color: 'blue', icon: 'dem', label: 'Democrat', desc: 'Democrat', head: 'Party', chip: 'Democrat' },
- { key: 'cos', color: 'pink', icon: 'cos', label: 'Companies', desc: 'Companies listed', head: 'Companies / Projects', commas: true, textLabel: 'Companies' },
+ { key: 'gop', field: 'partyNote', color: 'red', icon: 'gop', label: 'Republican', badge: false, head: 'Party', textLabel: 'Party' },
+ { key: 'dem', field: 'partyNote', color: 'blue', icon: 'dem', label: 'Democrat', badge: false, head: 'Party' },
+ { key: 'cos', color: 'pink', icon: 'cos', label: 'Companies', badge: false, head: 'Companies / Projects', commas: true, textLabel: 'Companies' },
  { key: 'pardon', color: 'orange', icon: 'pardon', label: 'Pardon', plural: 'Pardons', desc: 'Pardon or commutation', head: 'Pardon', chip: 'Pardons', textLabel: 'Pardon' },
  { key: 'foreign', color: 'purple', icon: 'abroad', label: 'Foreign Money', desc: 'Money from a foreign government or its funds', head: 'Foreign Money', chip: 'Foreign Money', textLabel: 'Foreign Money' },
  { key: 'dropped', color: 'slate', icon: 'dropped', label: 'Case Dropped', plural: 'Cases Dropped', desc: 'Prosecution dropped or investigation closed', head: 'Case Dropped', chip: 'Cases Dropped', textLabel: 'Case Dropped' },
