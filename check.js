@@ -151,8 +151,8 @@ if (!problems.some(p => p.startsWith(page.data))) console.log(`${page.data} ok: 
 
 PAGES.forEach(checkPage);
 // every map's files are registered in people.js, and no file is left behind by a removed map
+for (const f of fs.readdirSync('data')) if (!DIRECTORY.some(p => p.data === `data/${f}`)) problems.push(`data/${f} is not listed in people.js (run node new-map.js, or remove the file)`);
 for (const f of fs.readdirSync('.')) {
-  if (/^data-.+\.js$/.test(f) && f !== 'data-loader.js' && !DIRECTORY.some(p => p.data === f)) problems.push(`${f} is not listed in people.js (run node new-map.js, or remove the file)`);
   if (/\.html$/.test(f) && !/^(index|trump|google.*)\.html$/.test(f) && !DIRECTORY.some(p => p.href === `./${f}`)) problems.push(`${f} is not a page listed in people.js (a removed map's page, or one added by hand)`);
 }
 // the source audit trail: every source on a card has a row in sources-log.csv, and none comes from an aggregator (see sources-log.js)
