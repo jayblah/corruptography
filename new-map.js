@@ -46,9 +46,7 @@ const DATA={
  sections:[["pol"],["oth"]],
  govKinds:[
  {"key":"official","color":"gold","icon":"official","pill":"Government","title":"Holds or held a government role","reach":"Government"},
- {"key":"contractor","color":"navy","icon":"contractor","pill":"Contracts","title":"Government contractor","reach":"Contracts"},
- {"key":"influence","color":"slate","icon":"influence","pill":"Influence","title":"Investor or lobbyist with gov. reach","reach":"Influence"},
- {"key":"abroad","color":"teal","icon":"abroad","pill":"Global","title":"Dealings with non-US governments","reach":"Global"}
+ {"key":"contractor","color":"navy","icon":"contractor","pill":"Contracts","title":"Government contractor","reach":"Contracts"}
  ],
  cats:{"pol":"Family and Government","oth":"Donors and Deals","center":${q(name)}},
  nodes:{

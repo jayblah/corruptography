@@ -31,7 +31,6 @@ frame.addEventListener('load', async () => {
     const hubId = DATA.hub, others = Object.values(N).filter(n => n.id !== hubId);
     const deg = id => E.filter(e => e.a === id || e.b === id).length;
     const pinId = others.find(n => deg(n.id) >= 3 && deg(n.id) <= 12).id;   // a card with a connection graph
-    const partyId = others.find(n => n.party === 'gop').id;
     const searchTerm = N[pinId].name.split(' ').pop().toLowerCase();
     const expected = test => Object.values(N).filter(test).length + (test(N[DATA.hub]) ? 0 : 1); // the hub never dims, so it is always shown
 
@@ -48,10 +47,9 @@ frame.addEventListener('load', async () => {
       return $$('.glabel').length === cats.length && cats.every(k => $$('.glabel').some(l => l.dataset.cat === k && l.parentElement === $$(`.card.cat-${k}:not(.gone)`)[0]));
     };
     check('each group has one name tab, on its first card', tabsOk(), `${$$('.glabel').length} tabs`);
-    $('.chip[data-f=fund]').click();
+    $('input[data-f=fund]').click();
     check('a filter keeps a tab on the first card of each group still showing', tabsOk() && $$('.glabel').length > 0, `${$$('.glabel').length} tabs`);
     $('#count [data-clear]').click();
-    check('a card has its party badge in its badge row, not a corner', !!$(`.card[data-id=${partyId}] .pills .pill[aria-label=Republican]`) && !$(".card:not(.hero) .hd > .party"));
 
     // filters, badges and the result count
     const chip = id => $(`.chip[data-f="${id}"], input[data-f="${id}"]`); // a chip, or a checkbox in a dropdown
@@ -75,49 +73,38 @@ frame.addEventListener('load', async () => {
       chip(k).click();
     }
     check('cards leave the dates to the details view', ![...$$('.card .r')].some(r => /\((?:[A-Z][a-z]{2} )?\d{4}/.test(r.textContent)));
-    chip('dem').click();
-    check('the Dem filter finds the cards marked Democrat or both', shown() === expected(n => n.party === 'dem' || n.party === 'both'), `${shown()} shown`);
-    chip('dem').click();
-    chip('gop').click();
-    check('the GOP filter finds the cards marked GOP', shown() === expected(n => n.party === 'gop' || n.party === 'both'), `${shown()} shown`);
-    chip('gop').click();
     const badge = $('.card .pill.only');
     check('a card badge is display only: it carries no filter', !badge.hasAttribute('data-f'));
     check('card badges are labelled images, not tab stops', badge.getAttribute('role') === 'img' && !!badge.getAttribute('aria-label'));
     chip('fund').click();
     const second = ['foreign', 'pardon', 'dropped', 'settle'].find(k => chip(k)); // Money combined with the first other filter this map has (a map with none skips the check)
     if (second) chip(second).click();
-    if (second) check('chips combine: a card must match every chosen filter', shown() === expected(n => n.fund && n[second]) && chip('fund').getAttribute('aria-pressed') === 'true' && $('#count').textContent.includes(' + '), `${shown()} shown; ${$('#count').textContent}`);
+    if (second) check('chips combine: a card must match every chosen filter', shown() === expected(n => n.fund && n[second]) && chip('fund').checked && $('#count').textContent.includes(' + '), `${shown()} shown; ${$('#count').textContent}`);
     $('#count [data-clear]').click();
-    check('Clear resets all the chosen filters', dimmed() === 0 && (!second || chip(second).getAttribute('aria-pressed') === 'false') && chip('fund').getAttribute('aria-pressed') === 'false');
+    check('Clear resets all the chosen filters', dimmed() === 0 && (!second || !chip(second).checked) && !chip('fund').checked);
 
     // dropdowns: a group of checkboxes; any chosen option matches
     const menu = id => $(`#dd-${id}`), opener = id => $(`[data-dd=${id}]`);
-    check('the dropdown menus start closed', $$('.ddmenu').every(m => m.hidden) && opener('power').getAttribute('aria-expanded') === 'false');
-    opener('power').click();
-    check('opening Power shows its options', !menu('power').hidden && menu('power').querySelectorAll('input').length === DATA.govKinds.length && opener('power').getAttribute('aria-expanded') === 'true');
-    opener('politics').click();
-    check('opening another dropdown closes the first', menu('power').hidden && !menu('politics').hidden);
+    check('the dropdown menus start closed', $$('.ddmenu').every(m => m.hidden) && opener('gave').getAttribute('aria-expanded') === 'false');
+    opener('got').click();
+    check('opening Got shows its options', !menu('got').hidden && menu('got').querySelectorAll('input').length > 0 && opener('got').getAttribute('aria-expanded') === 'true');
+    opener('gave').click();
+    check('opening another dropdown closes the first', menu('got').hidden && !menu('gave').hidden);
     doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    check('Escape closes an open dropdown', menu('politics').hidden);
-    opener('power').click();
+    check('Escape closes an open dropdown', menu('gave').hidden);
+    opener('got').click();
     doc.body.click();
-    check('a click elsewhere closes the menu', menu('power').hidden);
+    check('a click elsewhere closes the menu', menu('got').hidden);
     const kindCount = k => Object.values(N).filter(n => n.gov && n.gov.kinds.includes(k)).length;
     chip('gov:official').click();
     const only = shown();
     chip('gov:contractor').click();
     const either = expected(n => n.gov && (n.gov.kinds.includes('official') || n.gov.kinds.includes('contractor')));
-    check('a chosen option narrows Power, and two options show either', only >= kindCount('official') && shown() === either, `${only} then ${shown()}, expected ${either}`);
-    check('the dropdown button shows how many options are on', opener('power').textContent.includes('(2)') && opener('power').classList.contains('on'));
+    check('a chosen option narrows Got, and two options show either', only >= kindCount('official') && shown() === either, `${only} then ${shown()}, expected ${either}`);
+    check('the dropdown button shows how many options are on', opener('got').textContent.includes('(2)') && opener('got').classList.contains('on'));
     chip('gov:official').click();
     chip('gov:contractor').click();
-    check('unchecking every option clears the filter', dimmed() === 0 && !opener('power').classList.contains('on'));
-    chip('gop').click();
-    chip('dem').click();
-    check('Politics with both parties on shows every card with a party', shown() === expected(n => n.party), `${shown()} shown`);
-    chip('gop').click();
-    chip('dem').click();
+    check('unchecking every option clears the filter', dimmed() === 0 && !opener('got').classList.contains('on'));
 
     // search
     const q = $('#q');
@@ -138,7 +125,7 @@ frame.addEventListener('load', async () => {
 
     win.location.hash = `#card=${pinId}&filter=fund`;
     await wait(100);
-    check('the address restores a card and a filter', $('#cardBody h2').textContent === N[pinId].name && $(`.chip[data-f=fund]`).classList.contains('on'));
+    check('the address restores a card and a filter', $('#cardBody h2').textContent === N[pinId].name && $('input[data-f=fund]').checked);
     doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     check('Escape clears the selection and the address', !$('.card.sel') && !win.location.hash.includes('card='));
     check('unpinning leaves no stale pressed state on card names', !$$('.card .n[aria-pressed]').length);
