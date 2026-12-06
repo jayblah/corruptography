@@ -17,6 +17,7 @@ const STATES = [
   ['a dropdown open with a choice made', async p => { await p.click('[data-dd=power]'); await p.click('input[data-f="gov:official"]'); }],
   ['help panel open', async p => { await p.click('#helpBtn'); }],
   ['options dialog open', async p => { await p.click('#optionsBtn'); }],
+  ['options set: large text, compact cards, high contrast, every name', async p => { await p.evaluate(() => { for (const k of ['Compact', 'Contrast', 'Names']) localStorage.setItem('corruptography' + k, 'on'); localStorage.setItem('corruptographyText', 'large'); }); await p.reload(); await p.waitForSelector('.card'); await p.click('#overviewBtn'); }],
   ['overview open, a dot hovered', async p => { await p.click('#overviewBtn'); await p.hover('#overview .ovn:nth-of-type(6) circle'); }],
 ];
 // Every person's page and the states worth scanning on it.
