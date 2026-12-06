@@ -223,6 +223,7 @@ button.pill:hover { filter: brightness(1.12); }
 .ic { width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .ic.party { width: 1.6em; height: 1.6em; stroke-width: 1.7; margin: -.25em 0; } /* the elephant and donkey are drawn larger so they read at badge size */
 .dsec .h .ic { vertical-align: -.17em; margin-right: 4px; }
+.dsec > summary.h .pill { align-self: center; }
 .dsec .h .pill .ic { margin: 0; vertical-align: baseline; } /* the badge beside a heading keeps its own spacing */
 .dhook { margin: 10px 0 6px; font-size: 1.05rem; font-weight: 600; line-height: 1.4; } /* the card's one-line hook, first in the details */
 .story { margin: 8px 0; }
@@ -278,7 +279,7 @@ button.pill:hover { filter: brightness(1.12); }
 }
 
 /* dialogs: help and legend, and a card's details */
-#helpBtn { width: 32px; height: 32px; padding: 0; font-weight: 700; display: inline-grid; place-items: center; }
+#helpBtn { align-self: stretch; height: auto; aspect-ratio: 1; padding: 0; font-weight: 700; display: inline-grid; place-items: center; }
 /* the network button sits in the hub card's upper right corner and names the person, so it reads as that person's network */
 .netbtn { position: absolute; z-index: 3; right: 11px; top: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px 6px 10px; border: 0; border-radius: 99px; background: var(--accent); color: var(--on-accent); font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
 .netbtn .ic { width: 1.1rem; height: 1.1rem; stroke-width: 2.2; }
@@ -364,6 +365,8 @@ dialog h2 { margin: 0 0 8px; font-size: 1.15rem; }
 .dhead.haspic { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 0 18px; align-items: start; margin-bottom: 8px; } /* the portrait in a column of its own, the name, hook and the rest beside it */
 .dpic { width: 120px; margin: 0; }
 .dpic img { display: block; width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 3px solid var(--c, var(--accent)); background: var(--bg); }
+.dpic.cat-center img, .dpic.cat-center .pic { border-color: var(--ink); } /* the hub's own colour is near-black, invisible on the dark theme */
+.dpic .pic.big { width: 120px; height: 120px; border-width: 3px; font-size: 2.4rem; }
 .dpic figcaption { margin-top: 5px; font-size: .68rem; line-height: 1.25; color: var(--mute); text-align: center; }
 .dpic a { color: inherit; }
 /* Reach into government: one line inside the hub card */
@@ -385,11 +388,12 @@ dialog h2 { margin: 0 0 8px; font-size: 1.15rem; }
 .dsec > summary.h::before { content: "\25BE"; flex: none; width: 1em; font-size: .9rem; } /* a small down arrow, turned right when the section is closed */
 .dsec:not([open]) > summary.h::before { content: "\25B8"; }
 .dsec > summary.h:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
-.dsec .h { display: block; font-size: .75rem; text-transform: uppercase; letter-spacing: .07em; font-weight: 700; margin-bottom: 2px; color: var(--mute); }
+.dsec .h { display: block; font-size: 1rem; font-weight: 700; margin-bottom: 2px; color: var(--ink); } /* a section heading is at least as large as the text under it */
 .dsec .h .ic { color: var(--k); }
 .dtools { clear: both; display: flex; justify-content: space-between; align-items: center; margin: 12px 0 0; padding-top: 8px; border-top: 1px solid var(--line); } /* clears the floated portrait; the label sits left and the expand/collapse link right, on the line above the sections */
-.dlabel { font-size: .75rem; text-transform: uppercase; letter-spacing: .07em; font-weight: 700; color: var(--mute); }
-.dsec .body { margin-top: 2px; }
+.dlabel { font-size: 1.15rem; font-weight: 700; color: var(--ink); } /* the largest of the three levels: Details, then each section, then the text */
+.dsec .body { margin-top: 2px; padding-left: calc(1em + 8px); } /* in line with the heading's icon, past its arrow */
+.also { margin: 0 0 6px; font-size: .85rem; color: var(--mute); }
 .dsec .fine { font-size: .8rem; margin-top: 4px; }
 .graph { display: block; width: 100%; height: auto; margin: 4px 0 2px; }
 .graph .gnode { cursor: pointer; }
