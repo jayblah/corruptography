@@ -48,7 +48,7 @@ const DATA={
   {"a":"Power","b":"TrumpJr","label":"1789 Capital invested in Power's company Hadrian in 2025 and again in August 2026.","kind":"normal","type":"gov"},
   {"a":"Maslin","b":"TrumpJr","label":"1789 Capital joined a $65 million round in Maslin's company Vulcan Elements in August 2025.","kind":"normal","type":"gov"},
   {"a":"Coplan","b":"TrumpJr","label":"1789 Capital invested in Coplan's Polymarket in August 2025, and Trump Jr. joined its advisory board.","kind":"normal","type":"pred"},
-  {"a":"Mansour","b":"TrumpJr","label":"Kalshi, which Mansour runs, made Trump Jr. an adviser in January 2025 and ended the contract in November 2026.","kind":"normal","type":"pred"},
+  {"a":"Mansour","b":"TrumpJr","label":"Kalshi, which Mansour runs, made Trump Jr. an adviser in January 2025 and ended the contract in November 2026.","kind":"normal","type":"pred","flow":"in"},
   {"a":"ZachWitkoff","b":"TrumpJr","label":"Zach Witkoff runs World Liberty Financial with Trump's three sons.","kind":"normal","type":"crypto"},
   {"a":"Trump","b":"EricTrump","label":"his son; cofounded World Liberty Financial and American Bitcoin","kind":"strong"},
   {"a":"Malik","b":"Buskirk","label":"cofounders of 1789 Capital","kind":"strong"},

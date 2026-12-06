@@ -41,7 +41,7 @@ const DATA={
   {"a":"Trump","b":"EricTrump","label":"Trump is Eric Trump's father, and Eric runs the Trump Organization with his brother.","kind":"strong","type":"fam"},
   {"a":"TrumpJr","b":"EricTrump","label":"Trump Jr. is Eric Trump's brother and cofounded American Bitcoin and World Liberty Financial.","kind":"strong","type":"fam"},
   {"a":"ZachWitkoff","b":"EricTrump","label":"Zach Witkoff and Eric Trump cofounded World Liberty Financial.","kind":"strong","type":"crypto"},
-  {"a":"Tahnoon","b":"EricTrump","label":"Eric Trump signed the $500 million sale of 49% of World Liberty Financial to Tahnoon's Aryam Investment 1.","kind":"strong","type":"foreign"},
+  {"a":"Tahnoon","b":"EricTrump","label":"Eric Trump signed the $500 million sale of 49% of World Liberty Financial to Tahnoon's Aryam Investment 1.","kind":"strong","type":"foreign","flow":"in"},
   {"a":"ElChaar","b":"EricTrump","label":"El Chaar is Dar Global's CEO and a partner on Trump-branded projects in Saudi Arabia, Oman, Qatar and Dubai.","kind":"normal","type":"foreign"},
   {"a":"AlShelash","b":"EricTrump","label":"Al Shelash chairs Dar Global's parent and stood with Eric Trump at the January 2026 Wadi Safar launch.","kind":"normal","type":"foreign"},
   {"a":"Gould","b":"EricTrump","label":"Gould's Office of the Comptroller of the Currency conditionally approved a national trust charter for the family's World Liberty Trust on August 14, 2026.","kind":"normal","type":"gov"},

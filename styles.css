@@ -10,6 +10,7 @@
   --panel: light-dark(#ffffff, #181d2b);
   --ink: light-dark(#1c2230, #e8ebf3);
   --mute: light-dark(#4b5565, #9aa4bb);      /* >= 4.5:1 on every card tint */
+  --flow: light-dark(#13803f, #3ddc84);        /* money to the central figure on the Whole Network: green on both themes */
   --ctl: light-dark(#767f91, #7d889f);       /* borders of buttons and inputs: >= 3:1 (WCAG 1.4.11) */
   --line: light-dark(#d9dde6, #2b3350);
   --accent: light-dark(#4338ca, #9995ff);
@@ -294,6 +295,11 @@ dialog h2 { margin: 0 0 8px; font-size: 1.15rem; }
 #ovMap svg { display: block; width: 100%; height: 100%; }
 .ovedge { fill: none; stroke: var(--ctl); stroke-width: 1; opacity: .5; vector-effect: non-scaling-stroke; } /* lines keep their width on the screen as the view zooms */
 .ovedge.hub { opacity: .12; }
+.ovedge.flow { stroke: var(--flow); opacity: .75; stroke-width: 1.4; } /* money to the central figure: green, with an arrowhead on the line */
+.ovarr { fill: var(--flow); stroke: none; pointer-events: none; }
+.flowkey svg { width: 26px; height: 10px; margin-right: 6px; vertical-align: -1px; }
+.flowkey path { fill: none; stroke: var(--flow); stroke-width: 1.6; }
+.flowkey .hd { fill: var(--flow); stroke: none; }
 .ovedge.strong { stroke-width: 1.8; }
 .ovn { cursor: pointer; }
 .ovn circle { fill: var(--c); stroke: var(--panel); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
@@ -304,8 +310,10 @@ dialog h2 { margin: 0 0 8px; font-size: 1.15rem; }
 .ovlbl { display: none; font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: var(--panel); stroke-linejoin: round; pointer-events: none; } /* size and halo are set from script, so a name stays the same size as the view zooms */
 #ovMap.focus .ovn { opacity: .25; }
 #ovMap.focus .ovn.nb, #ovMap.focus .ovn.hot { opacity: 1; }
-#ovMap.focus .ovedge { opacity: .06; }
+#ovMap.focus .ovedge, #ovMap.focus .ovarr { opacity: .06; }
 #ovMap.focus .ovedge.hot { opacity: .95; stroke: var(--ink); stroke-width: 2; }
+#ovMap.focus .ovedge.flow.hot { stroke: var(--flow); }
+#ovMap.focus .ovarr.hot { opacity: 1; }
 .ovn.hot .ovlbl, .ovn.nb .ovlbl, .ovn.lbl .ovlbl { display: block; }
 .ovn.off .ovlbl, #ovMap.focus .ovn:not(.hot):not(.nb) .ovlbl { display: none; } /* a dimmed dot keeps no name: it would be too faint to read */
 .ovn.nb .ovlbl { font-weight: 400; }
