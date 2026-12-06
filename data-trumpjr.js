@@ -2,7 +2,7 @@
 const DATA={
  repo:"https://github.com/jayblah/corruptography",
  hubShort:"Trump Jr.",
- pageTitle:"Donald Trump Jr.'s network",
+ pageTitle:"Donald Trump Jr. Corruption Map: 1789 Capital and Pentagon Deals",
  reachLabel:"Government ties on this map",
  hub:"TrumpJr",
  ingest:{ // whom the weekly digest looks up (ingest/ingest.js)
@@ -10,7 +10,7 @@ const DATA={
   lobbying:[{client:"1789 Capital"},{client:"Polymarket"},{client:"Kalshi"},{client:"Hadrian"},{client:"GrabAGun"},{client:"Vulcan Elements"}],
   filings:[{ticker:"PEW"},{ticker:"UMAC"}]
  },
- description:"Sourced maps of the money, power and relationships around powerful people ruining American democracy. Now showing Donald Trump Jr.'s network, covering 1789 Capital and its portfolio, prediction markets, crypto ventures and the congressional requests for records. Filter by badge, trace connections and find how any two are linked.",
+ description:"Sourced map of Donald Trump Jr.'s money and power: 1789 Capital, prediction markets, drone and defense deals, World Liberty and the congressional probes.",
  updates:[
  {"date":"2026-12-05","items":["Removed statements of denial and defense from the cards (the subject's, lawyers', spokespeople', the White House's and agencies'). Court rulings, official findings and legal status stay"]},
  {"date":"2026-12-04","items":["Discovery sweep of the first term and the years out of office: added the Dominari advisory shares, the February 2018 India trip with the paid dinner offer, the Mueller report on the Trump Tower meeting and the Trump Foundation case to Trump Jr.'s details, each with sources"]},

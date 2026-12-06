@@ -2,7 +2,7 @@
 const DATA={
  repo:"https://github.com/jayblah/corruptography",
  hubShort:"Eric Trump",
- pageTitle:"Eric Trump's network",
+ pageTitle:"Eric Trump Corruption Map: World Liberty and Gulf Money",
  reachLabel:"Government ties on this map",
  hub:"EricTrump",
  ingest:{ // whom the weekly digest looks up (ingest/ingest.js)
@@ -11,7 +11,7 @@ const DATA={
   lobbying:[{client:"World Liberty Financial"},{client:"American Bitcoin"},{client:"Hut 8"},{client:"Dar Global"},{client:"Trump Organization"}],
   filings:[{ticker:"ABTC"},{ticker:"HUT"}]
  },
- description:"Sourced maps of the money, power and relationships around powerful people ruining American democracy. Now showing Eric Trump's network, covering American Bitcoin, World Liberty Financial, the Trump Organization's Gulf property deals and the bank charter for the family's crypto business. Filter by badge, trace connections and find how any two are linked.",
+ description:"Sourced map of Eric Trump's business ties: World Liberty Financial, American Bitcoin, Trump-branded Gulf projects and the UAE money, with dates and sources.",
  updates:[
  {"date":"2026-12-05","items":["Removed statements of denial and defense from the cards (the subject's, lawyers', spokespeople', the White House's and agencies'). Court rulings, official findings and legal status stay"]},
  {"date":"2026-12-04","items":["Removed the Asher Genoot card (Hut 8 held American Bitcoin but showed no official act); his facts and sources moved into Eric Trump's details","Discovery sweep of the first term and the years out of office: added the Dominari advisory shares, the Trump Foundation case and the 2017 reporting on the Eric Trump Foundation to Eric Trump's details, each with sources"]},

@@ -5,6 +5,7 @@
 // Rerun this after changing a data file or index.html; `node check.js` fails if a page is out of date.
 const fs = require('fs');
 const { loadData, PAGES, TEXT_FIELDS } = require('./data-loader');
+const PEOPLE = require('./people');
 
 const START = '<!-- static-content:start -->';
 const END = '<!-- static-content:end -->';
@@ -40,6 +41,7 @@ function render(data) {
     const ids = Object.keys(N).filter(id => N[id].cat === cat);
     if (ids.length) out.push(`<h3>${esc(CAT[cat])}</h3>`, `<ul>${ids.map(id => person(N[id])).join('\n')}</ul>`);
   }
+  out.push('<h3>Other maps</h3>', `<ul>${PEOPLE.filter(p => p.hub !== HUB).map(p => `<li><a href="${esc(p.href)}">${esc(p.name)}'s network</a></li>`).join('')}</ul>`); // so a crawler reaches every map from every page
   out.push('</div>');
   return out.join('\n');
 }
@@ -61,16 +63,39 @@ function pageFor(master, page, data) {
   };
   const siteUrl = master.match(/<meta property="og:url" content="([^"]*)"/)[1];
   let html = master.split(PAGES[0].data + '?v=').join(page.data + '?v=');
-  const title = 'Corruptography™: ' + data.pageTitle; // the home page (the master) is the site's own address
+  const brand = ' | Corruptography™', title = data.pageTitle.length + brand.length <= 72 ? data.pageTitle + brand : data.pageTitle; // the keywords first, the brand after them when it fits
+  const url = page.html === PAGES[0].html ? siteUrl : siteUrl + page.html; // the home page (the master) is the site's own address
   html = html.replace(/<title>[^<]*<\/title>/, () => '<title>' + title.replace(/&/g, '&amp;') + '</title>');
   html = setContent(html, '<meta property="og:title" content="', title);
   html = setContent(html, '<meta name="description" content="', data.description);
   html = setContent(html, '<meta property="og:description" content="', data.description);
-  if (page.html !== PAGES[0].html) html = setContent(html, '<meta property="og:url" content="', siteUrl + page.html);
+  html = setContent(html, '<meta name="twitter:title" content="', title);
+  html = setContent(html, '<meta name="twitter:description" content="', data.description);
+  html = setContent(html, '<meta property="og:url" content="', url);
+  html = html.replace(/<link rel="canonical" href="[^"]*">/, () => '<link rel="canonical" href="' + url + '">');
+  html = html.replace(/(<h1><a href="\.\/">Corruptography™<\/a>)<span class="vh">[^<]*<\/span>/, (_, a) => a + '<span class="vh"> ' + data.pageTitle.split(':')[0].replace(/&/g, '&amp;') + '</span>'); // the heading names the map, for readers who cannot see it
+  // structured data: the site, this page, and the person the page is about
+  const hub = data.nodes[data.hub], last = data.updates && data.updates[0] && data.updates[0].date;
+  const ld = { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'WebSite', '@id': siteUrl + '#site', url: siteUrl, name: 'Corruptography' },
+    { '@type': 'WebPage', '@id': url + '#page', url, name: title, description: data.description, inLanguage: 'en', isPartOf: { '@id': siteUrl + '#site' }, ...(last ? { dateModified: last } : {}), about: { '@type': 'Person', name: hub.name, ...(hub.wiki ? { sameAs: hub.wiki } : {}) } },
+  ] };
+  html = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n?/, '');
+  html = html.replace('</head>', () => '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script>\n</head>');
   return inject(html, render(data));
 }
 
-module.exports = { render, inject, pageFor };
+// sitemap.xml: every map's address with the date of its latest update
+function sitemap() {
+  const siteUrl = fs.readFileSync(PAGES[0].html, 'utf8').match(/<meta property="og:url" content="([^"]*)"/)[1];
+  const urls = PAGES.map(p => {
+    const d = loadData(p.data), last = d.updates && d.updates[0] && d.updates[0].date;
+    return `  <url><loc>${p.html === PAGES[0].html ? siteUrl : siteUrl + p.html}</loc>${last ? `<lastmod>${last}</lastmod>` : ''}</url>`;
+  });
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.join('\n') + '\n</urlset>\n';
+}
+
+module.exports = { render, inject, pageFor, sitemap };
 
 if (require.main === module) {
   const raw = fs.readFileSync(PAGES[0].html, 'utf8');
@@ -81,4 +106,6 @@ if (require.main === module) {
     fs.writeFileSync(page.html, crlf ? html.replace(/\n/g, '\r\n') : html);
     console.log(`wrote ${page.html} (${html.length} characters)`);
   }
+  fs.writeFileSync('sitemap.xml', sitemap());
+  console.log('wrote sitemap.xml');
 }

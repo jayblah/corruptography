@@ -5,7 +5,7 @@
 const DATA={
  repo:"https://github.com/jayblah/corruptography",
  hubShort:"Trump",
- pageTitle:"Donald Trump's network", // the page title and the title shown when the page is shared
+ pageTitle:"Trump Corruption Map: Donors, Pardons and Foreign Money", // the page title and the title shown when the page is shared
  reachLabel:"Government ties on this map", // the heading of the counts under his name (the default, "Reach into government", suits someone outside government)
  hub:"Trump",
  ingest:{ // whom the weekly digest looks up (ingest/ingest.js)
@@ -15,7 +15,7 @@ const DATA={
   filings:[{ticker:"DJT"}],
   clemency:true
  },
- description:"Sourced maps of the money, power and relationships around powerful people ruining American democracy. Now showing Donald Trump's network, covering crypto ventures, pardons, foreign money and settlements. Filter by badge, trace connections and find how any two are linked.",
+ description:"Sourced map of Donald Trump's corruption: donors who got pardons, foreign money in his family's crypto, settlements and favors, each with dates and sources.",
  updates:[
  {"date":"2026-12-06","items":["Sacks: added the New York Times report, SF Standard, NPR and Quartz as sources, with the Nvidia export, UAE chip, BitGo and state AI law facts and a named ethics expert's comment on his waivers. Removed the statement that his waivers found no conflict.","Added sources and dated facts for Ellison (Warner Bros. Discovery approval, the Oracle and TikTok order, Larry Ellison's $45M gift), Zuckerberg (inauguration gift, ballroom gift, trade pressure on the EU), Herro (Dough Finance, revenue split), Ed Martin (Stop the Steal, weaponization group), Tamim (the September 2025 security order), and Trump Jr. (Pentagon awards to companies tied to the sons)","Corrected the date of Meta's $1M inauguration gift from January 2025 to December 2024","Added sources and case details for the pardons and commutations of Hernández, Santos, Cuellar, Homan, Schwartz, Jenkins, Archer, Galanis, Gentile, Watson, Hayes, Blagojevich, Casada, Fiore and Buyer","Added sources for Zach Witkoff's role in the Binance deal"]},
  {"date":"2026-12-05","items":["Removed statements of denial and defense from the cards (the subject's, lawyers', spokespeople', the White House's and agencies'). Court rulings, official findings and legal status stay"]},

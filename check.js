@@ -122,6 +122,14 @@ else {
 }
 // the plain-text copy of the map (for crawlers and visitors without scripts) must match its data file
 const master = inject(readPage(PAGES[0].html), render(loadData(PAGES[0].data)));
+{
+  const ti = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || '', de = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '';
+  if (ti.length < 20 || ti.length > 75) bad(`${page.html}: the title is ${ti.length} characters, which search results cut off or ignore (aim for 30 to 70)`);
+  if (de.length < 70 || de.length > 170) bad(`${page.html}: the description is ${de.length} characters (aim for 100 to 160)`);
+  if (!/<link rel="canonical" href="https:\/\/[^"]+">/.test(html)) bad(`${page.html} has no canonical link`);
+  if (!/<script type="application\/ld\+json">/.test(html)) bad(`${page.html} has no structured data`);
+  if (page.html === PAGES[0].html && !(fs.existsSync('sitemap.xml') && fs.readFileSync('sitemap.xml', 'utf8') === require('./build-static').sitemap())) bad('sitemap.xml is out of date: run node build-static.js');
+}
 if (pageFor(master, page, DATA) !== html) bad(`${page.html} is out of date (text copy, data file or description): run node build-static.js`);
 if (/\sstyle="/.test(html) || /style="/.test(appSource)) bad('inline style attributes are blocked by the Content-Security-Policy; set the property from script instead');
 

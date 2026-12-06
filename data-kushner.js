@@ -2,14 +2,14 @@
 const DATA={
  repo:"https://github.com/jayblah/corruptography",
  hubShort:"Kushner",
- pageTitle:"Jared Kushner's network",
+ pageTitle:"Jared Kushner Corruption Map: Gulf Money and Affinity Partners",
  reachLabel:"Government ties on this map",
  hub:"Kushner",
  ingest:{ // whom the weekly digest looks up (ingest/ingest.js)
   donors:[{name:"Kushner, Jared"},{name:"Kushner, Charles"},{name:"Witkoff, Steven"},{name:"Harris, Joshua"}],
   lobbying:[{client:"Affinity Partners"},{client:"Paramount Skydance"},{client:"Silver Lake"},{client:"Apollo Global Management"},{client:"Citigroup"}]
  },
- description:"Sourced maps of the money, power and relationships around powerful people ruining American democracy. Now showing Jared Kushner's network, covering the Gulf money behind Affinity Partners, the Electronic Arts and Warner Bros. bids, his deals in Albania and Serbia and his role as Trump's envoy. Filter by badge, trace connections and find how any two are linked.",
+ description:"Sourced map of Jared Kushner's money and power: Gulf funds in Affinity Partners, his work as Trump's envoy, Albania, loans and deals, with dates and sources.",
  updates:[
  {"date":"2026-12-05","items":["Removed statements of denial and defense from the cards (the subject's, lawyers', spokespeople', the White House's and agencies'). Court rulings, official findings and legal status stay"]},
  {"date":"2026-12-04","items":["Source audit: corrected the Albania figures (Al Jazeera values Sazan at $1.6B and Rama cites about €4B in all, not a separate $4.7B for Zvërnec), added the prosecutors' statement that their investigation does not concern any company associated with Kushner, added Wyden's 2022 statement that Brookfield's Qatar assurance turned out to be false, and corrected the clearance details against the NBC report","Added open second sources for the clearance, loan, EA, Paramount and Albania claims","Discovery sweep of the first term and the years out of office: added Kline (the security clearance override), Harris and Corbat (loans to Kushner Companies after White House meetings) and Nicole Kushner Meyer (the Beijing visa-financing pitch), and added the Anbang talks, the Cadre and Opportunity Zone facts, the Mueller finding on the VEB meeting, the 2017 ethics complaint and the first-term Saudi relationship to Kushner's details, each with sources","Removed the Ivanka Trump card, which showed a marriage and a wish for the island but no exchange. Her statement about Sazan Island now sits in the Rama card","Added the Jared Kushner map with 9 people tied to Affinity Partners, the Saudi and Qatari money behind it, the Electronic Arts buyout, the Paramount bid for Warner Bros. Discovery, the Albanian resort and his role as Trump's envoy, each with sources. The Senate and House probes and the lawsuit over a critical book are listed in his details","Added the 666 Fifth Avenue tower and its Brookfield lease, with Qatar's denial of any involvement, the 2017 Qatar financing approach and the blockade to the Qatar card and to Kushner's details"]}
