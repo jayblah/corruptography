@@ -3,8 +3,8 @@
 //   node hooks-edit.js import          reads hooks-edit.txt and puts every changed line into the data files
 //   node hooks-edit.js prune           removes the blocks of cards that are no longer in the data files (a card was removed from a map) and changes nothing else
 // For each card the file has an "id | name" line, then two lines:
-//   hook:   the line on the small card, and first in the details
-//   story:  an optional paragraph in the details. Leave it empty for no story, or write one for any card.
+//   HOOK:   the line on the small card, and first in the details
+//   STORY:  an optional paragraph in the details. Leave it empty for no story, or write one for any card.
 // Edit the text after each label. Leave the "id | name" lines and the labels alone. Each text stays on one line.
 // Run `node build-static.js` and `node check.js` after an import.
 const fs = require('fs');
@@ -16,8 +16,8 @@ const DIVIDER = '-'.repeat(60); // a line between cards; the import ignores it
 function exportFile() {
   if (fs.existsSync(FILE) && !process.argv.includes('--force')) { console.error(`${FILE} already exists. Edit it, or run with --force to rebuild it from the data files (that discards edits not yet imported).`); process.exit(1); }
   const out = [
-    '# Edit the text after "hook:" and "story:" for any card. Leave the "id | name" lines and the labels alone. Each text stays on one line.',
-    '# An empty "story:" means the card has no story, so write one there to add it. When you are done, tell Claude or run: node hooks-edit.js import',
+    '# Edit the text after "HOOK:" and "STORY:" for any card. Leave the "id | name" lines and the labels alone. Each text stays on one line.',
+    '# An empty "STORY:" means the card has no story, so write one there to add it. When you are done, tell Claude or run: node hooks-edit.js import',
     '',
   ];
   for (const page of PAGES) {
@@ -25,8 +25,8 @@ function exportFile() {
     out.push(`## ${D.nodes[D.hub].name} (${page.data})`, '');
     for (const n of Object.values(D.nodes)) {
       if (n.id === D.hub) continue;
-      out.push(DIVIDER, '', `${n.id} | ${n.name}${n.sub && n.sub.length ? ' | ' + n.sub.join(' · ') : ''}`, '', `hook: ${n.hook || ''}`, '');
-      out.push(`story: ${n.story || ''}`, '', '');
+      out.push(DIVIDER, '', `${n.id} | ${n.name}${n.sub && n.sub.length ? ' | ' + n.sub.join(' · ') : ''}`, '', `HOOK: ${n.hook || ''}`, '');
+      out.push(`STORY: ${n.story || ''}`, '', '');
     }
   }
   fs.writeFileSync(FILE, out.join('\n'));
@@ -44,7 +44,7 @@ function importFile() {
     if (/^#(?!#)/.test(line)) continue;
     if ((m = line.match(/^## .*\((data[\w-]*\.js)\)$/))) { file = m[1]; id = null; }
     else if ((m = line.match(/^(\w+) \| /))) { id = m[1]; (edits[file] ||= {})[id] = {}; }
-    else if (id && (m = line.match(/^(hook|story):\s?(.*)$/))) edits[file][id][m[1]] = m[2].trim();
+    else if (id && (m = line.match(/^(hook|story):\s?(.*)$/i))) edits[file][id][m[1].toLowerCase()] = m[2].trim(); // the file labels are HOOK: and STORY:, read in any case
   }
   let hooks = 0, stories = 0, removed = 0, warned = 0;
   const warn = msg => { console.warn(msg); warned++; };
