@@ -13,3 +13,7 @@ CLAUDE.local.md
 # Local secrets (FEC API key)
 .env.local
 hooks-edit.txt
+
+# The owner's private source audit (node sources-log.js report)
+SOURCES-AUDIT.md
+sources-audit.csv
