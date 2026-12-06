@@ -53,7 +53,6 @@ const DATA={
   {"a":"Tahnoon","b":"Zhao","label":"MGX, tied to Tahnoon, invested $2B in Binance and paid in World Liberty's USD1","kind":"normal"},
   {"a":"ZachWitkoff","b":"TrumpJr","label":"runs World Liberty Financial with Trump's three sons","kind":"normal"}
  ],
- people:["EricTrump","Trump","TrumpJr","ZachWitkoff","Tahnoon","Zhao","ElChaar","AlShelash","Gould"],
  portraits:{
   "EricTrump":["Xuthoria","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Consensus_2025_-_Eric_Trump_10.jpg"],
   "Trump":["Daniel Torok","Public domain","https://commons.wikimedia.org/wiki/File:Official_Presidential_Portrait_of_President_Donald_J._Trump_(2025).jpg"],

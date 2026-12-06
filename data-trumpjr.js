@@ -59,7 +59,6 @@ const DATA={
   {"a":"ZachWitkoff","b":"Tahnoon","label":"Aryam, which Tahnoon backs, paid $500M for 49% of World Liberty Financial","kind":"normal"},
   {"a":"ZachWitkoff","b":"EricTrump","label":"cofounders of World Liberty Financial","kind":"strong"}
  ],
- people:["TrumpJr","Trump","EricTrump","Malik","Buskirk","Mercer","ZachWitkoff","Tahnoon","Coplan","Mansour","Power","Maslin"],
  portraits:{
   "Trump":["Daniel Torok","Public domain","https://commons.wikimedia.org/wiki/File:Official_Presidential_Portrait_of_President_Donald_J._Trump_(2025).jpg"],
   "EricTrump":["Xuthoria","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Consensus_2025_-_Eric_Trump_10.jpg"],
