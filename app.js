@@ -615,12 +615,13 @@
     const t = term.trim().toLowerCase(), active = sel.size > 0 || !!t;
     const hit = n => !active || (matchesFilters(n) && (!t || haystack(n).includes(t)));
     const edges = E.map(e => {
-      const hub = isHub(e.a) || isHub(e.b), into = hub && e.flow === 'in' && isHub(e.b) ? 'b' : hub && e.flow === 'in' ? 'a' : null;
+      // money runs to the payee: the central figure, or one of the central figure's children (money to a child is money to the parent)
+      const payee = e.flow ? [e.a, e.b].find(isHub) || [e.a, e.b].find(x => N[x].family) : null, into = payee ? (payee === e.b ? 'b' : 'a') : null, hub = isHub(e.a) || isHub(e.b) || !!into;
       const A = pos[into === 'a' ? e.b : e.a], B = pos[into === 'a' ? e.a : e.b]; // a money line is drawn from the payer to the central figure
       const d = hub ? `M${f1(A.x)},${f1(A.y)} L${f1(B.x)},${f1(B.y)}`
         : `M${f1(A.x)},${f1(A.y)} Q${f1(OV.cx + (A.x + B.x - 2 * OV.cx) * .22)},${f1(OV.cy + (A.y + B.y - 2 * OV.cy) * .22)} ${f1(B.x)},${f1(B.y)}`; // a link bends toward the middle so it does not cross the dots
       const arrow = into ? `<path class="ovarr" data-a="${esc(e.a)}" data-b="${esc(e.b)}" data-x="${f1(A.x + (B.x - A.x) * .68)}" data-y="${f1(A.y + (B.y - A.y) * .68)}" data-t="${Math.atan2(B.y - A.y, B.x - A.x).toFixed(3)}"/><text class="ovusd" data-a="${esc(e.a)}" data-b="${esc(e.b)}" x="${f1(A.x + (B.x - A.x) * .42)}" y="${f1(A.y + (B.y - A.y) * .42)}" text-anchor="middle" dominant-baseline="central">$</text>` : ''; // a line arrow toward the central figure, and a dollar sign on the line
-      return `<path class="ovedge ${e.kind}${hub ? ' hub' : ''}${into ? ' flow' : ''}" data-a="${esc(e.a)}" data-b="${esc(e.b)}" d="${d}"/>${arrow}`;
+      return `<path class="ovedge ${e.kind}${hub ? ' hub' : ''}${into ? ` flow ${e.flow}` : ''}" data-a="${esc(e.a)}" data-b="${esc(e.b)}" d="${d}"/>${arrow}`;
     }).join('');
     // the names show a few at a time, the best connected first; zooming in shows more (ovApply)
     ovPos = pos; ovRank = {};
@@ -634,7 +635,8 @@
     ovView = { z: 1, x: OV_BASE.x + OV_BASE.w / 2, y: OV_BASE.y + OV_BASE.h / 2 };
     ovApply();
     $('#ovKey').innerHTML = [...cats, 'center'].filter(c => CAT[c]).map(c => `<span class="cat-${c}"><i></i>${esc(CAT[c])}</span>`).join('')
-      + (E.some(e => e.flow === 'in') ? '<span class="flowkey"><svg viewBox="0 0 26 10" aria-hidden="true"><path d="M1,5 H22"/><path d="M17,1.5 L22.5,5 L17,8.5"/><text x="9" y="8.3" text-anchor="middle">$</text></svg>Money to the central figure</span>' : '');
+      + (E.some(e => e.flow === 'in') ? '<span class="flowkey"><svg viewBox="0 0 26 10" aria-hidden="true"><path d="M1,5 H22"/><path d="M17,1.5 L22.5,5 L17,8.5"/><text x="9" y="8.3" text-anchor="middle">$</text></svg>Money paid to the central figure or their children</span>' : '')
+      + (E.some(e => e.flow === 'via') ? '<span class="flowkey"><svg viewBox="0 0 26 10" aria-hidden="true"><path class="dash" d="M1,5 H22"/><path d="M17,1.5 L22.5,5 L17,8.5"/><text x="9" y="8.3" text-anchor="middle">$</text></svg>Money that reached them through a third party</span>' : '');
     ovMap.classList.remove('focus'); ovCap.textContent = OV_IDLE;
   }
   // Zoom and pan: the view is a window on the drawing (its centre and a zoom from 1 to 8). Dots, names and lines keep a steady size on the screen,
