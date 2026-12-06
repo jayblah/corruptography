@@ -1,12 +1,12 @@
-// Network map behaviour. Content lives in data.js, styling in styles.css.
-// To add a badge/detail type or a filter chip, add one entry to facets.js (and, for a chip, to BAR below). The kinds of government reach (govKinds) are in data.js.
+// Network map behaviour. Content lives in the map's data file (data-<id>.js), styling in styles.css.
+// To add a badge/detail type or a filter chip, add one entry to facets.js (and, for a chip, to BAR below). The kinds of government reach (govKinds) are in each data file.
 (() => {
   'use strict';
   const { nodes: N, edges: E, cats: CAT, sections: SECTIONS, govKinds: GOV, portraits: PICS } = DATA;
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 
   // ---------- configuration ----------
-  const HUB = DATA.hub; // id of the central card, set in data.js
+  const HUB = DATA.hub; // id of the central card, set in the data file
   const HUB_SHORT = DATA.hubShort || DATA.nodes[HUB].name; // how the central person is named in running text ("Thiel")
   const BEND = { max: 120, ratio: .25 };   // how far connection lines curve
   const STORE = { theme: 'corruptographyTheme', details: 'corruptographyDetails', text: 'corruptographyText', compact: 'corruptographyCompact', contrast: 'corruptographyContrast', motion: 'corruptographyMotion', names: 'corruptographyNames' }; // keep in step with the inline script in index.html
@@ -15,7 +15,7 @@
   const NEW_TAB = ' (opens in a new tab)';
   const EXT = '&#8599;'; // the north-east arrow that marks a link out
 
-  // GOV (the kinds of government reach, in display order) comes from data.js; colour names map to .c-<colour> classes in styles.css.
+  // GOV (the kinds of government reach, in display order) comes from the data file; colour names map to .c-<colour> classes in styles.css.
   const GOV_BY_KEY = Object.fromEntries(GOV.map(g => [g.key, g]));
   const govSpec = g => ({ label: g.pill, color: g.color, icon: g.icon, f: `gov:${g.key}`, title: g.title });
 
