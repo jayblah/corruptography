@@ -6,24 +6,24 @@ Live site: https://jayblah.github.io/corruptography/
 
 ## Status
 
-This is a work in progress. It began as a map of Peter Thiel's network, now at `thiel.html`, limited to its money and power. The home page shows the Donald Trump map (`data-trump.js`). Neither map is limited to the book: cards, figures and connections are added from public records (FEC filings, USAspending) and press reporting, and other maps may follow.
+This is a work in progress. It began as a map of Peter Thiel's network, now at `thiel.html`. The home page shows the Donald Trump map (`data-trump.js`), and Donald Trump Jr., Eric Trump and Jared Kushner have maps too. Cards, figures and connections come from public records (FEC filings, USAspending, court and agency documents) and press reporting. Each person has their own map.
 
-Expect change. Cards are added, merged and removed, badges and groups are renamed, and figures are corrected as better sources turn up. Each card lists its sources, and every dollar figure should cite one. The version badge in the footer opens a dated log of the content that changed. Report an error from the link on any card.
+Expect change. Cards are added, merged and removed, badges and groups are renamed, and figures are corrected as better sources turn up. Each card lists its sources, and every dollar figure should cite one. The version in the footer opens a dated log of the content and sources that changed. Report an error from the link on any card.
 
 ## Using it
 
-- Hover a card to trace its connections; click it to pin it and read the details. Choosing a filter or clicking a government count in the Thiel card spotlights the matching cards.
+- Hover a card to trace its connections; click it to pin it and read the details. Choosing a filter or clicking a government count on the main card spotlights the matching cards.
 - The filter bar starts with **Money**, then the **Power** and **Politics** dropdowns. Power holds Government, Contracts, Influence and Global; Politics holds Republican and Democrat. Tick any number of options in a dropdown: a card matches if it fits any of them, and it must fit every filter that is on. **Pardons**, **Foreign money**, **Cases dropped** and **Settlements** are single filters that appear when a map has matching cards. The maps cover money, power and corruption only. **Clear** resets all filters and the search.
 - The first card showing in each group carries the group's name as a tab, filtered or not. Party badges sit in the badge row of each card.
 - The address bar mirrors the view, so any view can be shared, for example `#card=Yarvin`, `#filter=foreign,gop` or `#q=greenland`.
-- Shortcuts: `/` search, `?` help and legend, `Esc` close a dropdown or a card. The Options button in the footer sets the theme (light or dark) and whether a card's details start collapsed or expanded; both are saved in the browser.
+- The Network button on the main card opens one diagram of every card and connection, with money drawn as green arrows. Shortcuts: `/` search, `?` help and legend, `o` the Network, `Esc` close. The Options button in the footer sets the theme, text size, compact cards, high contrast, reduced motion and whether details start collapsed; all are saved in the browser.
 
 ## Files
 
 - `index.html`: the interactive page, showing the Trump map. It is the master shell. `thiel.html`, `trumpjr.html`, `erictrump.html` and `kushner.html` are generated from it by `build-static.js` (same shell, each person's data file, description, title and text copy). Open either in a browser; no build or internet needed. They load the files below from the same folder, so keep them together.
 - `people.js`: the one list of people with a map (name, hub card, portrait, page, data file). The person picker reads it in the browser and `data-loader.js` reads it in Node, so adding a person starts here.
 - `data-trump.js`, `data-trumpjr.js`, `data-erictrump.js`, `data-kushner.js` and `data.js`: the map content for Trump, Trump Jr., Eric Trump, Kushner and Thiel (cards, connections, sources, Wikipedia names, summary facts). Edit content here.
-- `app.js`: behaviour. Each kind of badge, detail block and filter chip is one entry in `FACETS`; kinds of government reach are in `GOV`.
+- `app.js`: behaviour. Each kind of badge, detail block and filter chip is one entry in `facets.js`; kinds of government reach are in each data file's `govKinds`.
 - `styles.css`: look and feel. Light/dark colours are defined once each with `light-dark()`; category text colours are checked for WCAG 2.1 AA contrast.
 - `sources-log.js`, `sources-log.csv`, `source-tiers.js`: the audit trail for sources. `sources-log.csv` records every source added, removed or changed on a card, with the date, version, the claim it supports and how it was checked. `node sources-log.js sync` records changes, `check` (run by check.js) fails when the data and the log disagree or a source comes from an aggregator, and `report` rebuilds the owner's private audit. `source-tiers.js` classes every site we cite and lists the aggregators.
 - `bump-version.js`: `node bump-version.js patch` (or `minor`, `major`, or an exact `1.2.3`) sets the three-part version, which is also the `?v=` cache-busting suffix on the stylesheet and every script (do this on every release so browsers never mix new and cached old files).
@@ -31,29 +31,29 @@ Expect change. Cards are added, merged and removed, badges and groups are rename
 - `hooks-edit.js`: edit every card's text in one file. `node hooks-edit.js export` writes `hooks-edit.txt` (git-ignored). Each card has its name line, then `HOOK:` (the small card line) and `STORY:` (an optional paragraph in the details). Edit the text after each label, then `node hooks-edit.js import` puts the changes in the data files. When a card is removed from a map, `node hooks-edit.js prune` removes its block from the file and changes nothing else. A blank `story:` means no story, so write one to add it.
 - `facets.js`: the kinds of fact a card can carry (key, label, colour, icon, heading, chip name). `app.js` builds the badges, detail blocks and filter chips from it, and `data-loader.js` builds the text-copy field list from it.
 - `data-loader.js`: how the Node tools (`check.js`, `check-links.js`, `build-static.js`) read the data files.
-- `img/`: portraits of the people on the map (Wikimedia Commons, freely licensed; credits live in `data.js` under `portraits`). People without a free photo show initials.
-- `build-static.js`: `node build-static.js` writes a plain-text copy of the whole map into `index.html` (inside `<noscript>`) for search engines, social-media crawlers and visitors with JavaScript off. Rerun it after changing `data.js`; `node check.js` fails if the copy is stale.
+- `img/`: portraits of the people on the maps (Wikimedia Commons, freely licensed; credits live in each data file under `portraits`). People without a free photo show initials.
+- `build-static.js`: `node build-static.js` writes a plain-text copy of the whole map into `index.html` (inside `<noscript>`) for search engines, social-media crawlers and visitors with JavaScript off. Rerun it after changing a data file; `node check.js` fails if the copy is stale.
 - `social.png`: the preview image shown when the site is shared.
 - `robots.txt` and `sitemap.xml`: let search engines index every map. `node build-static.js` writes the sitemap from the maps and the date of each one's latest update, and `node check.js` fails if it is out of date. Every page also carries a canonical link and structured data (JSON-LD), built from its data file.
 
 ## Checks
 
-- `node check.js` validates `data.js` (every connection points at a real card, no duplicates, nothing orphaned, fields have the right shape).
-- `tests/smoke.html` loads the real page in a frame and exercises filters, search, pinning, paths and the address bar. Open it in a browser; the title becomes PASS or FAIL.
+- `node check.js` validates every data file (every connection points at a real card, no duplicates, nothing orphaned, fields have the right shape, every source is in the sources log and none is an aggregator).
+- `tests/smoke.html` loads the real page in a frame and exercises filters, search, pinning, the Network and the address bar on every map. Open it in a browser; the title becomes PASS or FAIL.
 - `node check-links.js` confirms every Wikipedia link still resolves.
 - `npm install && node tests/a11y.js` loads the real page in light and dark mode (home, a card pinned, a filter on, the help open) and fails on any script error, Content-Security-Policy violation or axe accessibility violation. `package.json` lists development tooling only; the site itself has no dependencies.
-- `node tests/lighthouse.js` audits the site with Lighthouse on a throttled mobile profile and fails if Performance falls below 90, Accessibility below 100, Best Practices below 95 or SEO below 90, or if the page grows past 110 KB over the wire. (SEO tops out near 91 because the page's strict policy blocks Lighthouse's own robots.txt fetch; the file exists and is fine.)
+- `node tests/lighthouse.js` audits the site with Lighthouse on a throttled mobile profile and fails if Performance falls below 90, Accessibility below 100, Best Practices below 95 or SEO below 90, or if the page grows past the size limit (`MAX_TRANSFER_KB` in that file). (SEO tops out near 91 because the page's strict policy blocks Lighthouse's own robots.txt fetch; the file exists and is fine.)
 - `.github/workflows/checks.yml` runs all of the above on GitHub (pull requests, and weekly with the link check).
 - `.github/workflows/pages.yml` publishes the site, but only after every check passes. In the repository settings, Pages must use the source **GitHub Actions**.
 - `.github/dependabot.yml` proposes weekly, grouped updates to the pinned GitHub Actions and the development tooling (only releases at least 14 days old). The actions in the workflows are pinned to exact commits.
 
 ## Weekly research digest
 
-`.github/workflows/weekly-ingest.yml` runs every Monday (and on demand from the Actions tab) and opens an issue titled "Weekly research digest". `ingest/ingest.js` fills it from official sources: federal contracts to Palantir (USAspending.gov), Peter Thiel's political contributions (FEC), insider and large-holder filings (SEC EDGAR), Wikipedia pages on the map that changed since last week, source links that no longer resolve, and cards with no cited source. It never edits the map: someone reads the issue and makes any change by hand, with a source, in a pull request. Run it yourself with `npm run ingest`. Optional: add a `FEC_API_KEY` repository secret (free from api.data.gov); without one the shared demo key is used. Also optional: a `SEC_CONTACT` secret holding an email address, which the SEC requires in the User-Agent of automated requests. Without it the EDGAR step is skipped.
+`.github/workflows/weekly-ingest.yml` runs every Monday (and on demand from the Actions tab) and opens an issue titled "Weekly research digest". `ingest/ingest.js` fills it from official sources for every map: federal contracts (USAspending.gov), political contributions (FEC), Senate lobbying filings, Justice Department clemency grants, insider and large-holder filings (SEC EDGAR), Wikipedia pages on the maps that changed since last week, source links that no longer resolve, and cards with no cited source. It never edits the map: someone reads the issue and makes any change by hand, with a source, in a pull request. Run it yourself with `npm run ingest`. Optional: add a `FEC_API_KEY` repository secret (free from api.data.gov); without one the shared demo key is used. Also optional: a `SEC_CONTACT` secret holding an email address, which the SEC requires in the User-Agent of automated requests. Without it the EDGAR step is skipped.
 
 ## Working on it
 
-`main` is protected: change it through a pull request, which must pass the checks (data, browser test, accessibility, Lighthouse) before it can be merged. Merging publishes the site. After editing `data.js`, run `node build-static.js` and `node check.js`.
+`main` is protected: change it through a pull request, which must pass the checks (data, browser test, accessibility, Lighthouse) before it can be merged. Merging publishes the site. After editing a data file, run `node build-static.js` and `node check.js`.
 
 ## Security
 

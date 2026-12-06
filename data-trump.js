@@ -201,7 +201,6 @@ const DATA={
   {"a":"Gowdy","b":"Leiweke","label":"a House Democrats report says Leiweke hired him to lobby for clemency","kind":"normal"},
   {"a":"Archer","b":"Galanis","label":"partners in the fraud on a tribal entity; Trump gave both clemency the same week","kind":"normal"}
  ],
- people:["Karp","Trump","Charles","Carr","Sacks","TrumpJr","Sun","Tahnoon","Kidan","Habba","Zuckerberg","Redstone","EdMartin","Tamim","ZachWitkoff","Hayes","Kelsey","Musk","EricTrump","Watson","Folkman","McDowell","Adams","Homan","Lutnick","IsabelaHerrera","Yass","Kushner","Huang","Bondi","Atkins","Adelson","Zhao","Gentile","Santos","Casada","Cuellar","Cook","Zuberi","Galanis","Schwartz","Hernandez","HerreraVelutini","Witkoff","Barrack","Walczak","Blagojevich","Jenkins","Buyer","Leiweke","Milton","Vazquez","Stone","Ellison","Patel","Herro","Gowdy","Archer","Fiore"],
  portraits:{
   "Karp":["UK Government","CC BY 2.0","https://commons.wikimedia.org/wiki/File:Alex_Karp_attends_AI_Summit_(53302457013)_4-5_ratio.jpg"],
   "TrumpJr":["Gage Skidmore","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Donald_Trump,_Jr._(55021618832)_(cropped_2).jpg"],

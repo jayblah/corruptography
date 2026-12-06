@@ -59,7 +59,6 @@ const DATA={
   {"a":"MBS","b":"Ellison","label":"the Saudi fund is one of three sovereign funds backing Paramount's bid","kind":"normal"},
   {"a":"Tamim","b":"Ellison","label":"the Qatar Investment Authority is one of three sovereign funds backing Paramount's bid","kind":"normal"},
  ],
- people:["Kushner","Kline","Harris","Corbat","Meyer","Trump","Charles","Witkoff","MBS","Tamim","Durban","Ellison","Rama"],
  portraits:{
   "Kushner":["The White House","Public domain","https://commons.wikimedia.org/wiki/File:Jared_Kushner_2025.jpg"],
   "Trump":["Daniel Torok","Public domain","https://commons.wikimedia.org/wiki/File:Official_Presidential_Portrait_of_President_Donald_J._Trump_(2025).jpg"],

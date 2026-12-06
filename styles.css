@@ -67,7 +67,7 @@
 .c-navy{--k:var(--navy);--ks:var(--navy-solid)}    .c-gold{--k:var(--gold);--ks:var(--gold-solid)}
 .c-slate{--k:var(--slate);--ks:var(--slate-solid)} .c-teal{--k:var(--teal);--ks:var(--teal-solid)}
 .c-accent{--k:var(--accent)}
-.c-mute{--k:var(--mute);--kb:var(--line)}
+.c-mute{--k:var(--mute)}
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
