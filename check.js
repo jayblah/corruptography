@@ -152,6 +152,11 @@ if (!problems.some(p => p.startsWith(page.data))) console.log(`${page.data} ok: 
 }
 
 PAGES.forEach(checkPage);
+// the source audit trail: every source on a card has a row in sources-log.csv, and none comes from an aggregator (see sources-log.js)
+const sourcesLog = require('./sources-log');
+sourcesLog.check().forEach(m => problems.push(m));
+const syndicated = sourcesLog.syndicationCount();
+if (syndicated) console.log(`note: ${syndicated} source(s) are Yahoo or AOL copies. The owner wants the original publisher cited instead.`);
 if (problems.length) {
   console.error(`${problems.length} problem${problems.length === 1 ? '' : 's'}:\n- ` + problems.join('\n- '));
   process.exit(1);
