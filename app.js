@@ -46,7 +46,7 @@
   const ENT = DATA.ent || {};
   const ENTRE = new RegExp('(?<![A-Za-z0-9])(' + Object.keys(ENT).sort((a, b) => b.length - a.length)
     .map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![A-Za-z0-9])', 'g');
-  const linkNames = s => s.replace(ENTRE, m => extLink('wk', ENT[m], m, `title="${ENT[m].startsWith(WIKI) ? 'Wikipedia' : 'Source'}: ${m}"`));
+  const linkNames = s => !Object.keys(ENT).length ? s : s.replace(ENTRE, m => extLink('wk', ENT[m], m, `title="${ENT[m].startsWith(WIKI) ? 'Wikipedia' : 'Source'}: ${m}"`));
   // Figures get a colour of their own: money in green, every other number (counts, percentages, months) in amber. Years, days after a month name and numbers inside names (H200, 10b5-1) are left alone, and so is a number joined to a name by a no-break space (Hut 8).
   const NUMBERS = new RegExp(MONEY.source + '|' + String.raw`(?<![A-Za-z0-9$#.,/ -])(?<!\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.? )(?!(?:1[5-9]|20)\d\d(?!\d))\d(?:[\d,]*\d)?(?:\.\d+)?%?(?![A-Za-z0-9-])`, 'g');
   const money = s => s.split(/(<[^>]*>)/).map((t, i) => i % 2 ? t : t.replace(NUMBERS, m => m[0] === '$' ? `<span class="money">${m}</span>` : `<span class="fig">${m}</span>`)).join('');
