@@ -241,8 +241,8 @@
       + badges
       + tail + '</div>';
   }
-  // the headline under the hub's name: one plain sentence with its figure picked out; an arrow between two says spending, then what came back
-  const headline = n => !n.totals ? '' : `<p class="totals">${n.totals.map(t => esc(t).replace(/\{([^}]*)\}/, '<b class="fig">$1</b>').replace(/\([^)]*\)|[A-Z][a-z]{2} \d{1,2}, \d{4}/g, '<span class="nw">$&</span>')).join(' <span class="arr" aria-hidden="true">&rarr;</span> ')}</p>`;
+  // the headline under the hub's name: plain sentences, each {figure} in braces picked out
+  const headline = n => !n.totals ? '' : `<p class="totals">${n.totals.map(t => esc(t).replace(/\{([^}]*)\}/g, '<b class="fig">$1</b>').replace(/\([^)]*\)|[A-Z][a-z]{2} \d{1,2}, \d{4}/g, '<span class="nw">$&</span>')).join(' ')}</p>`;
 
   function renderStage() {
     const hub = N[HUB];

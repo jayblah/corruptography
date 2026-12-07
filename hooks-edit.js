@@ -8,7 +8,7 @@
 //   HOOK:   the line on the small card, and first in the details
 //   STORY:  an optional paragraph in the details. Leave it empty for no story, or write one for any card.
 // Each map's section starts with its hub's block ("id | name | hub"), which has one line:
-//   HEADLINE:  the sentence under the hub's name. Put the figure to pick out in braces: {$2.3B}. Join two parts (spending, then what came back) with " | ". Empty for none.
+//   HEADLINE:  the sentence under the hub's name. Put each figure to pick out in braces: {$2.3B}. Two sentences can be separated by " | ". Empty for none.
 // Edit the text after each label. Leave the "id | name" lines and the labels alone. Each text stays on one line.
 // Run `node build-static.js` and `node check.js` after an import.
 const fs = require('fs');
@@ -71,8 +71,8 @@ function importFile() {
         if (id === H) { // the hub has no hook or story, only its headline
           if (!('headline' in want)) return line;
           const parts = want.headline.split('|').map(x => x.trim()).filter(Boolean);
-          const bad = parts.find(t => (t.match(/\{[^}]+\}/g) || []).length !== 1);
-          if (bad) { warn(`${data} ${id}: headline left as it was, each part needs one {figure} in braces: ${bad}`); return line; }
+          const bad = parts.find(t => !/\{[^}]+\}/.test(t));
+          if (bad) { warn(`${data} ${id}: headline left as it was, each part needs a {figure} in braces: ${bad}`); return line; }
           if (parts.join(' | ') === (old.totals || []).join(' | ')) return line;
           let put = false;
           for (const k of Object.keys(old)) {
