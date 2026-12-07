@@ -8,6 +8,7 @@
 // The page, the deploy list, the sitemap, the name menu, the checks, the smoke and accessibility tests and the weekly digest all read people.js, so nothing else needs editing.
 const fs = require('fs');
 const path = require('path');
+const { eolOf } = require('./data-loader');
 const { execFileSync } = require('child_process');
 
 process.chdir(__dirname);
@@ -66,7 +67,7 @@ fs.writeFileSync(dataFile, body);
 
 // the person list (people.js may use either kind of line ending)
 let people = fs.readFileSync('people.js', 'utf8');
-const eol = people.includes(String.fromCharCode(13, 10)) ? String.fromCharCode(13, 10) : String.fromCharCode(10);
+const eol = eolOf(people);
 const entry = ` { id: ${q(id).replace(/"/g, "'")}, name: ${q(name).replace(/"/g, "'")}, hub: ${q(hub).replace(/"/g, "'")}, pic: false, href: './${page}', data: '${dataFile}' },${eol}`;
 const closing = new RegExp(`${eol}\];${eol}`);
 if (!closing.test(people)) { fs.unlinkSync(dataFile); console.error('Could not find the end of the list in people.js; nothing was changed.'); process.exit(1); }

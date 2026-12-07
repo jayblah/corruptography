@@ -4,7 +4,7 @@
 // index.html is the master page (Donald Trump). Every other person's page is generated from it: same shell, their own data file, description and text copy.
 // Rerun this after changing a data file or index.html; `node check.js` fails if a page is out of date.
 const fs = require('fs');
-const { loadData, PAGES, TEXT_FIELDS } = require('./data-loader');
+const { loadData, PAGES, TEXT_FIELDS, eolOf } = require('./data-loader');
 const PEOPLE = require('./people');
 
 const START = '<!-- static-content:start -->';
@@ -100,12 +100,12 @@ module.exports = { render, inject, pageFor, sitemap };
 
 if (require.main === module) {
   const raw = fs.readFileSync(PAGES[0].html, 'utf8');
-  const crlf = raw.includes('\r\n');
+  const eol = eolOf(raw);
   const master = inject(raw.replace(/\r\n/g, '\n'), render(loadData(PAGES[0].data))); // the master first, so the others copy its fresh shell
   for (const page of PAGES) {
     const html = pageFor(master, page, loadData(page.data));
     fs.mkdirSync(require('path').dirname(page.html), { recursive: true });
-    fs.writeFileSync(page.html, crlf ? html.replace(/\n/g, '\r\n') : html);
+    fs.writeFileSync(page.html, eol === '\n' ? html : html.replace(/\n/g, eol));
     console.log(`wrote ${page.html} (${html.length} characters)`);
   }
   fs.writeFileSync('sitemap.xml', sitemap());
