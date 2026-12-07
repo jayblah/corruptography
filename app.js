@@ -206,7 +206,7 @@
     const lead = { given: 'was given', got: slots.length > 1 ? 'and they got' : 'is tied to cards that got' };
     const people = peopleList(), me = people.find(p => p.hub === HUB);
     const who = people.length ? `<select class="slot who" data-who aria-label="Whose map to show">${people.map(p => `<option value="${esc(p.href)}"${p === me ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select>` : `<span class="sname">${esc(N[HUB].name)}</span>`;
-    return `<p class="sentence">${who} ${slots.map(sl => `${lead[sl.id]} ${blank(sl)}`).join(' ')} <span id="count" class="count" aria-live="polite"></span></p>`;
+    return `<p class="sentence">${who} ${slots.map(sl => `${lead[sl.id]} ${blank(sl)}`).join(' ')}</p>`;
   }
   // The chosen filters: any number. Everything that sets a filter (chips, checkboxes, badges, counts) shows which ones are active.
   const sel = new Set();
@@ -249,18 +249,15 @@
       + badges
       + tail + '</div>';
   }
-  const stat = (g, count) => `<button class="stat" data-f="gov:${g.key}"><b>${count}</b> ${g.reach.toLowerCase()}</button>`;
+  // the headline figures under the hub's name: a big number, what it counts, and the fine print; an arrow between two says spending, then what came back
+  const tiles = n => !n.totals ? '' : `<div class="totals">${n.totals.map(t => `<div class="tot">${t.pre ? `<span class="pre">${esc(t.pre)}</span> ` : ''}<b class="fig">${esc(t.figure)}</b><span class="lab">${esc(t.label)}</span>${t.note ? `<span class="note">${esc(t.note)}</span>` : ''}</div>`).join('<span class="arr" aria-hidden="true">&rarr;</span>')}</div>`;
 
   function renderStage() {
-    const totals = N[HUB].totals ? `<p class="totals">${N[HUB].totals.map(([label, text]) => `<span class="rh">${esc(label)}</span> ${plain(text).replace(/\d[\d,.]*%/g, '<b>$&</b>')}`).join(' <span class="arr" aria-hidden="true">&rarr;</span> ')}</p>` : ''; // spending, then what came back
-    const reach = `<p class="reach"><span class="rh">${esc(DATA.reachLabel || 'Reach into government')}:</span> `
-      + GOV.map(g => stat(g, countWhere(FILTERS[`gov:${g.key}`].test))).join(' <span aria-hidden="true">&middot;</span> ')
-      + `</p>`;
     const hub = N[HUB];
     const groups = SECTIONS.map(([k]) => [k, Object.values(N).filter(n => n.cat === k)]).filter(([, ns]) => ns.length);
     // One grid of equal cards, no boxes around the groups (placeTabs names each group on its first card).
     const cells = groups.flatMap(([, ns]) => ns.map(n => card(n))).join('');
-    stage.insertAdjacentHTML('afterbegin', card(hub, { cls: 'hero', tail: sentence() + totals + reach }) + cells);
+    stage.insertAdjacentHTML('afterbegin', card(hub, { cls: 'hero', tail: tiles(N[HUB]) + `<div class="heroend">${sentence()}<p id="count" class="count" aria-live="polite"></p></div>` }) + cells);
     $$('.card').forEach(c => { els[c.dataset.id] = c; });
     placeTabs();
   }
@@ -374,10 +371,14 @@
   const haystack = n => HAYSTACKS[n.id] ||= [n.name, n.hook, n.story, n.sub.join(' '), rel[n.id], ...consOf(n.id).map(e => e.label),
     ...FACETS.filter(f => f.has(n)).map(f => f.text(n)), ...FACETS.flatMap(f => f.badges ? f.badges(n).map(s => s.label) : [])].filter(Boolean).join(' ').toLowerCase();
   const TOTAL = Object.keys(N).length;
-  const showCount = k => {
-    const name = sel.size ? `${[...sel].map(f => esc(FILTERS[f].name)).join(' + ')} · ` : '';
-    // the matches are shown by the cards themselves, so only "no matches" is written on screen; a screen reader hears the count
-    $('#count').innerHTML = k === null ? '' : k ? `<span class="sr">${name}${k} of ${TOTAL} shown</span>` : '<span>No matches. Choose anything in a blank, or change the search.</span>';
+  const LIST = typeof Intl !== 'undefined' && Intl.ListFormat ? new Intl.ListFormat('en', { style: 'long', type: 'conjunction' }) : { format: a => a.join(', ') };
+  const MAX_NAMES = 8; // up to this many matches are named, each a link to its card; more than that is a count
+  const showCount = (k, ids = []) => {
+    const named = ids.filter(id => id !== HUB), what = sel.size ? `${[...sel].map(f => esc(FILTERS[f].name)).join(' + ')}: ` : '';
+    $('#count').innerHTML = k === null ? ''
+      : !k ? '<span>No matches. Choose anything in a blank, or change the search.</span>'
+      : named.length && named.length <= MAX_NAMES ? `<span class="what">${what}</span>${LIST.format(named.map(id => `<button type="button" class="linkbtn" data-go="${esc(id)}">${esc(N[id].name)}</button>`))}`
+      : `<span class="what">${what}</span>${k} of ${TOTAL} cards`;
   };
   function applyFilter() {
     if (pinned) return;
@@ -385,7 +386,7 @@
     if (!sel.size && !t) { setDim(null); showCount(null); return; }
     const hits = Object.values(N).filter(n => matchesFilters(n) && (!t || haystack(n).includes(t))).map(n => n.id);
     setDim(new Set(hits), true);
-    showCount(hits.length);
+    showCount(hits.length, hits);
   }
   const reset = () => { ov.innerHTML = ''; offFor = null; showOffscreen(); applyFilter(); };
   function unpin() {
