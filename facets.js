@@ -19,6 +19,7 @@ const FACET_DEFS = [
  { key: 'pardon', color: 'orange', icon: 'pardon', label: 'Pardon', plural: 'Pardons', desc: 'Pardon or commutation', head: 'Pardon', choice: 'Pardons', textLabel: 'Pardon' },
  { key: 'foreign', color: 'purple', icon: 'abroad', label: 'Foreign Money', desc: 'Money from a foreign government or its funds', head: 'Foreign Money', choice: 'Foreign Money', textLabel: 'Foreign Money' },
  { key: 'dropped', color: 'slate', icon: 'dropped', label: 'Case Dropped', plural: 'Cases Dropped', desc: 'Prosecution dropped or investigation closed', head: 'Case Dropped', choice: 'Cases Dropped', textLabel: 'Case Dropped' },
+ { key: 'relief', color: 'teal', icon: 'relief', label: 'Regulatory Relief', desc: 'A rule eased, an approval, a license or tariff relief', head: 'Regulatory Relief', choice: 'Regulatory Relief', textLabel: 'Regulatory Relief' },
  { key: 'settle', color: 'pink', icon: 'settle', label: 'Settlement', plural: 'Settlements', desc: 'Paid Trump or his library fund to settle a suit', head: 'Settlement', textLabel: 'Settlement' },
  { key: 'probes', color: 'slate', icon: 'official', label: 'Investigations', desc: 'Calls for an investigation', head: 'Calls for Investigation', badge: false, textLabel: 'Calls for Investigation' },
 ];
