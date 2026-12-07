@@ -227,11 +227,16 @@
   const BRIEF = [/\s*\((?:[A-Z][a-z]{2}\s)?\d{4}(?:[-–]\d{2,4})?\)/g, /\s+(?:in|since)\s+(?:[A-Z][a-z]{2}\s)?\d{4}(?=[;,.)]|\s|$)/g, /\s+\d{4}[-–]\d{2,4}(?=[;,.]|$)/g];
   const brief = text => BRIEF.reduce((t, re) => t.replace(re, ''), text).replace(/\s+([;,])/g, '$1').trim();
   const subText = n => fmt(n.sub.join(' · '));
+  // the hub's companies line leaves out any company its job titles already name ("Founder, Affinity Partners" and then "Affinity Partners" again)
+  const hubCompanies = n => {
+    const titles = n.sub.join(' ').toLowerCase();
+    return (n.cos || '').split(/,\s+(?![^(]*\))/).filter(c => !titles.includes(c.replace(/\s*\(.*\)$/, '').trim().toLowerCase())).join(', ');
+  };
   function card(n, { cls = '', tail = '' } = {}) {
     const flags = cls || '';
     const hero = cls.includes('hero'); // the hub card has no row of badges: its portrait sits beside the name, its companies under it
     const pills = hero ? '' : facetHtml.pills(n), party = hero ? facetHtml.pills(n, f => f.partyBadge) : ''; // badges along the bottom, the party badge first; the hub shows only its party badge, in its corner
-    const title = `<div class="t"><button type="button" class="n">${esc(n.name)}</button>` + (n.sub.length ? `<div class="s">${plain(n.sub.join(' · '))}</div>` : '') + (hero && n.cos ? `<div class="r">${plain(n.cos)}</div>` : '') + '</div>';
+    const title = `<div class="t"><button type="button" class="n">${esc(n.name)}</button>` + (n.sub.length ? `<div class="s">${plain(n.sub.join(' · '))}</div>` : '') + (hero && hubCompanies(n) ? `<div class="r">${plain(hubCompanies(n))}</div>` : '') + '</div>';
     const badges = pills ? `<div class="pills">${pills}</div>` : '';
     return `<div class="card cat-${n.cat} ${flags}" data-id="${esc(n.id)}">`
       + (hero ? `<button type="button" id="overviewBtn" class="netbtn" title="Every card and link on this map at once (O)" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M12 7l-6 9M12 7l6 9M7 18h10"/></svg>${esc(DATA.hubShort || n.name)}'s Network</button>` : '')
