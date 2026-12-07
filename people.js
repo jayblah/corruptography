@@ -1,6 +1,6 @@
-// The people the site has a map for, in the order the picker lists them. Each entry is one page with its own data file.
-// Read by the page (the person picker) and by the Node tools (data-loader.js builds PAGES from it), so a new person is added here once.
-// id: short name used in the address; name: shown in the picker; hub: the card id of that person in their data file; pic: img/<hub>.webp exists (else initials);
+// The people the site has a map for, in the order the name menu lists them. Each entry is one page with its own data file.
+// Read by the page (the name menu) and by the Node tools (data-loader.js builds PAGES from it), so a new person is added here once.
+// id: short name used in the address; name: shown in the name menu; hub: the card id of that person in their data file; pic: img/<hub>.webp exists (else initials);
 // href: the page (the home page is './'); data: the data file that page loads.
 const DIRECTORY = [
  { id: 'trump', name: 'Donald Trump', hub: 'Trump', pic: true, href: './', data: 'data/trump.js' },

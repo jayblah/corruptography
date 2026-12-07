@@ -49,6 +49,10 @@ frame.addEventListener('load', async () => {
     // the filter is a sentence in the hub card: each blank is a menu with one choice; chip(key) toggles that choice
     const blankOf = k => $(`.sentence select.slot[data-slot=${['fund', 'foreign'].includes(k) ? 'given' : 'got'}]`);
     const chip = k => { const m = blankOf(k); return m && [...m.options].some(o => o.value === k) ? { click() { m.value = m.value === k ? '' : k; m.dispatchEvent(new win.Event('change', { bubbles: true })); }, get checked() { return m.value === k; } } : null; };
+    const wantsMoney = !!chip('fund'), wantsContracts = !!chip('gov:contractor');
+    check('the page opens with money and contracts chosen, those this map has', (!wantsMoney || chip('fund').checked) && (!wantsContracts || chip('gov:contractor').checked) && shown() === expected(n => (!wantsMoney || n.fund || n.settle) && (!wantsContracts || (n.gov && n.gov.kinds.includes('contractor')))), `${shown()} shown`);
+    $('#count [data-clear]').click();
+    check('Clear sets every blank back to anything', dimmed() === 0 && [...$$('.sentence select.slot:not(.who)')].every(m => m.value === ''));
     check('each group has one name tab, on its first card', tabsOk(), `${$$('.glabel').length} tabs`);
     chip('fund').click();
     check('a filter keeps a tab on the first card of each group still showing', tabsOk() && $$('.glabel').length > 0, `${$$('.glabel').length} tabs`);
@@ -87,7 +91,7 @@ frame.addEventListener('load', async () => {
     check('Clear resets all the chosen filters', dimmed() === 0 && (!second || !chip(second).checked) && !chip('fund').checked);
 
     // the sentence: the hub's name, then a blank for what the cards paid and one for what they received
-    const blanks = $$('.hero .sentence select.slot');
+    const blanks = $$('.hero .sentence select.slot:not(.who)'); // the name menu is the first menu; these are the blanks after it
     check('the hub card carries the sentence with a blank for each kind of choice this map has', blanks.length >= 1 && $('.hero .sentence').textContent.includes(N[DATA.hub].name) && blanks.every(m => m.options[0].value === '' && m.options.length > 1));
     check('the old filter menus are gone', !$('[data-dd=gave], [data-dd=got], #fToggle'));
     win.getSelection && win.getSelection().removeAllRanges();
@@ -104,16 +108,13 @@ frame.addEventListener('load', async () => {
       chip(k2).click();
     }
     check('choosing anything again clears the filter', dimmed() === 0 && !blanks.some(m => m.value));
-    // the person menu is the one dropdown left
-    const menu = id => $(`#dd-${id}`), opener = id => $(`[data-dd=${id}]`);
-    check('the person menu starts closed', menu('who').hidden && opener('who').getAttribute('aria-expanded') === 'false');
-    opener('who').click();
-    check('opening the person menu shows everyone with a map', !menu('who').hidden && menu('who').querySelectorAll('a').length === DIRECTORY.length);
-    doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    check('Escape closes an open dropdown', $$('.ddmenu').every(m => m.hidden));
-    opener('who').click();
-    doc.body.click();
-    check('a click elsewhere closes the menu', menu('who').hidden);
+    // the name is the first menu of the sentence: it goes to that person's map
+    const who = $('.sentence select.who');
+    check('the name is a menu of everyone with a map, set to this map\'s person', !!who && who.options.length === DIRECTORY.length && who.selectedOptions[0].textContent === N[DATA.hub].name && [...who.options].every(o => DIRECTORY.some(p => p.href === o.value)));
+    check('no name filter is left in the bar', !$('#filters .who, #filters [data-dd], #fToggle') && !$$('.ddmenu').length);
+    // the whole hero card is a click target (its name button stretches over it), so a blank must sit above that
+    const hit = el => { el.scrollIntoView(); const r = el.getBoundingClientRect(); return doc.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); };
+    check('a click on a blank lands on the blank, not on the card behind it', $$('.hero .sentence select').length > 0 && $$('.hero .sentence select').every(m => hit(m) === m));
 
     // search
     const q = $('#q');
@@ -170,6 +171,7 @@ frame.addEventListener('load', async () => {
     lastCard.dispatchEvent(new win.MouseEvent('mouseout', { bubbles: true, relatedTarget: doc.body }));
     if (hubOff) check('the strip clears when the lines do', $('#offUp').hidden && $('#offDown').hidden);
     view.scrollTop = 0;
+    if ($('#count [data-clear]')) $('#count [data-clear]').click(); // a dimmed dot has no name, so start the network from a cleared sentence
     // the overview: one dot per card, a line for every connection, and selecting a dot opens that card
     $('#overviewBtn').click();
     check('the overview opens with a dot for every card', $('#overview').open && $$('#ovMap .ovn').length === Object.keys(N).length, $$('#ovMap .ovn').length + ' dots for ' + Object.keys(N).length + ' cards');
