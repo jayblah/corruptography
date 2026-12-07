@@ -58,6 +58,7 @@ frame.addEventListener('load', async () => {
 
     check('the details and the dialogs have scroll shadows, so a touch screen shows there is more to scroll to', ['#cardBody', '#helpPanel', '#options', '#updates'].every(q => (win.getComputedStyle($(q)).backgroundImage.match(/gradient/g) || []).length === 4), ['#cardBody', '#helpPanel'].map(q => win.getComputedStyle($(q)).backgroundImage.slice(0, 40)).join(' | '));
     check('only dollar amounts and percentages are coloured, and plain counts are not', [...$$('.money')].every(m => m.textContent.startsWith('$')) && [...$$('#stage .fig')].every(f => f.closest('.totals') || f.textContent.endsWith('%')), [...$$('.money, #stage .fig')].filter(f => !f.closest('.totals') && !/^\$|%$/.test(f.textContent)).map(f => f.textContent).join(', '));
+    check('the hub companies line repeats nothing its job titles already say', (() => { const t = ($('.hero .s') || { textContent: '' }).textContent.toLowerCase(); return [...($('.hero .r') ? $('.hero .r').textContent.split(', ') : [])].every(x => !t.includes(x.replace(/\s*\(.*\)$/, '').trim().toLowerCase())); })());
     check('every icon on the page draws something', [...$$('svg.ic')].every(v => v.children.length > 0), `${[...$$('svg.ic')].filter(v => !v.children.length).length} empty`);
     // filters, badges and the result count
     if (pick('fund')) {
