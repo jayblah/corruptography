@@ -110,7 +110,7 @@ input[type=search] { box-sizing: border-box; height: 2.4rem; padding: 0 12px; bo
 
 /* the badge key */
 .bar { position: relative; z-index: 15; background: var(--panel); border-bottom: 1px solid var(--line); padding: 8px 18px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; font-size: .82rem; color: var(--mute); }
-.sentence { position: relative; z-index: 1; margin: 14px 0 0; font-size: 1rem; line-height: 2.2; color: var(--hero-ink); cursor: default; }
+.sentence { position: relative; z-index: 1; margin: 0; font-size: 1rem; line-height: 2.1; color: var(--hero-ink); cursor: default; }
 .sentence .sname { font-weight: 700; }
 .sentence select { field-sizing: content; font: inherit; font-weight: 700; color: var(--ink); background: var(--panel); border: 2px solid var(--ctl); border-radius: 99px; padding: 2px 6px 2px 12px; margin: 0 2px; max-width: 100%; cursor: pointer; } /* a blank in the sentence: a pill with a native menu */
 .sentence select.on { border-color: var(--ks, var(--accent)); background: var(--accent); color: var(--on-accent); }
@@ -220,7 +220,7 @@ button.pill:hover { filter: brightness(1.12); }
 .card.hero { text-align: center; grid-column: 1 / -1; background: var(--hero-bg); color: var(--hero-white); border-color: #000; border-radius: 16px; margin-bottom: 8px; --money: var(--money-dark); --num: var(--num-dark); } /* dark in both themes, so money uses the bright green even in light mode */
 .card.hero:hover { transform: none; }
 /* wide screens: the text sits in the vertical middle of the card, and from 1200px up it is centred on the whole card, portrait included (the right padding mirrors the portrait) */
-@media (min-width: 901px) { .card.hero { display: flex; flex-direction: column; justify-content: center; } .card.hero .heroend { padding-bottom: 0; } }
+@media (min-width: 901px) { .card.hero { display: flex; flex-direction: column; justify-content: center; } }
 @media (min-width: 1200px) { .card.hero { padding-right: calc(var(--herow) + 11px); } }
 .card.hero .n { color: var(--hero-white); font-size: 1.75rem; text-align: center; }
 .card.hero .s, .card.hero .r { color: var(--hero-ink); }
@@ -332,11 +332,11 @@ dialog h2 { margin: 0 0 8px; font-size: 1.15rem; }
 .dpic figcaption { margin-top: 5px; font-size: .68rem; line-height: 1.25; color: var(--mute); text-align: center; }
 .dpic a { color: inherit; }
 /* Reach into government: one line inside the hub card */
-.totals { text-wrap: balance; margin: 16px auto 0; padding: 0 0 14px; max-width: 44rem; border-bottom: 1px solid color-mix(in srgb, var(--hero-white) 20%, transparent); font-size: 1.05rem; line-height: 1.5; color: var(--hero-white); cursor: default; }
+.totals { text-wrap: balance; margin: 14px auto 0; max-width: 44rem; font-size: 1.05rem; line-height: 1.5; color: var(--hero-white); cursor: default; }
 .totals .nw { white-space: nowrap; }
 .totals .fig { font-size: 1.7rem; font-weight: 800; letter-spacing: -.01em; line-height: 1; color: var(--money); }
-.heroend { padding: 14px 0 34px; }
-.heroend .count { position: relative; z-index: 1; margin: 6px 0 0; min-height: 0; font-size: .9rem; line-height: 1.6; color: var(--hero-ink); }
+.heroend { width: fit-content; max-width: 100%; box-sizing: border-box; margin: 14px auto 0; padding: 6px 22px 8px; border-radius: 18px; background: color-mix(in srgb, #000 24%, transparent); border: 1px solid color-mix(in srgb, var(--hero-white) 20%, transparent); } /* the filter is a control: an inset band, apart from the headline fact above it */
+.heroend .count { position: relative; z-index: 1; margin: 0; min-height: 0; font-size: .9rem; line-height: 1.6; color: var(--hero-ink); }
 .heroend .count:empty { display: none; }
 .heroend .count .what { color: var(--hero-white); font-weight: 700; margin-right: 4px; }
 .heroend .count .linkbtn { margin: 0; padding: 0; min-height: 0; color: var(--hero-white); text-decoration: underline dotted; text-underline-offset: 3px; }
@@ -427,6 +427,7 @@ marker.line path, marker.hollow path { fill: none; stroke: var(--c); stroke-widt
   .card.hero { margin-bottom: 12px; background: #fff; color: #000; border: 2px solid #000; --money: var(--money-light); --num: var(--num-light); }
   .card.hero .n, .totals .fig { color: #000; }
   .card.hero .s, .card.hero .r, .totals, .heroend { color: #222; }
+  .heroend { background: none; border-color: #000; }
   .pill, .sw, .glabel { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
 .totals .arr { margin: 0 .25em; font-weight: 700; } /* from spending to what came back */
