@@ -16,7 +16,7 @@ Expect change. Cards are added, merged and removed, badges and groups are rename
 - The filter is a sentence in the first card: "[Person] was given [money] and they got [a government contract]". The name is a menu: it switches to another person's map. The first blank holds money and foreign money (settlements count as money). The second holds a pardon, a dropped case, regulatory relief (a rule eased, an approval, a license or tariff relief), a government post or a contract. Each blank takes one choice, and a card must fit every blank that has one. A choice appears only when the map has a matching card, and the page opens with both blanks on anything. The maps cover money, power and corruption only. Set a blank to anything to take its filter off; the search box has its own clear button.
 - The first card showing in each group carries the group's name as a tab, filtered or not. Party badges sit in the badge row of each card.
 - The address bar mirrors the view, so any view can be shared, for example `#card=Yarvin`, `#filter=fund,gov:contractor` or `#q=greenland`.
-- The Network button on the main card opens one diagram of every card and connection, with money drawn as green arrows. Shortcuts: `/` search, `?` help and legend, `o` the Network, `Esc` close. The Options button in the footer sets the theme, text size, compact cards, high contrast, reduced motion and whether details start collapsed; all are saved in the browser.
+- The Corruptograph button on the main card opens one diagram of every card and connection, with money drawn as green arrows. Shortcuts: `/` search, `?` help and legend, `o` the Corruptograph, `Esc` close. The Options button in the footer sets the theme, text size, compact cards, high contrast, reduced motion and whether details start collapsed; all are saved in the browser.
 
 ## Files
 
@@ -39,7 +39,7 @@ Expect change. Cards are added, merged and removed, badges and groups are rename
 ## Checks
 
 - `node check.js` validates every data file (every connection points at a real card, no duplicates, nothing orphaned, fields have the right shape, every source is in the sources log and none is an aggregator).
-- `tests/smoke.html` loads the real page in a frame and exercises filters, search, pinning, the Network and the address bar on every map. Open it in a browser; the title becomes PASS or FAIL.
+- `tests/smoke.html` loads the real page in a frame and exercises filters, search, pinning, the Corruptograph and the address bar on every map. Open it in a browser; the title becomes PASS or FAIL.
 - `node check-links.js` confirms every Wikipedia link still resolves.
 - `npm install && node tests/a11y.js` loads the real page in light and dark mode (home, a card pinned, a filter on, the help open) and fails on any script error, Content-Security-Policy violation or axe accessibility violation. `package.json` lists development tooling only; the site itself has no dependencies.
 - `node tests/lighthouse.js` audits the site with Lighthouse on a throttled mobile profile and fails if Performance falls below 90, Accessibility below 100, Best Practices below 95 or SEO below 90, or if the page grows past the size limit (`MAX_TRANSFER_KB` in that file). (SEO tops out near 91 because the page's strict policy blocks Lighthouse's own robots.txt fetch; the file exists and is fine.)

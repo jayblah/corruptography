@@ -1,4 +1,4 @@
-// Network map behaviour. Content lives in the map's data file (data/<id>.js), styling in styles.css.
+// Corruptograph behaviour. Content lives in the map's data file (data/<id>.js), styling in styles.css.
 // To add a badge or detail type, add one entry to facets.js. A new filter choice goes in SLOTS (the sentence in the hub card) below. The kinds of government reach (govKinds) are in each data file.
 (() => {
   'use strict';
@@ -50,8 +50,8 @@
   // Only dollar amounts and percentages get a colour: money in green, percentages in amber. Counts, years and months are plain text.
   const NUMBERS = new RegExp(MONEY.source + '|' + String.raw`(?<![A-Za-z0-9$#.,/-])\d(?:[\d,]*\d)?(?:\.\d+)?%(?![A-Za-z0-9-])`, 'g');
   const money = s => s.split(/(<[^>]*>)/).map((t, i) => i % 2 ? t : t.replace(NUMBERS, m => m[0] === '$' ? `<span class="money">${m}</span>` : `<span class="fig">${m}</span>`)).join('');
-  // A block of prose as bullets: one per sentence and per semicolon clause (a sentence ends after a lowercase letter, digit or closing mark, so "U.S. Army" stays whole, but never after a title or other abbreviation, so "Sen. Jon Tester" does too); `commas` splits a list of names instead.
-  const SENTENCE_END = /(?<=[a-z0-9)"'%][.!?])(?<!\b(?:Sens?|Reps?|Gov|Gen|Fr|Dr|Mr|Mrs|Ms|Jr|Sr|St|Inc|Bros|incl|vs)\.)\s+/;
+  // A block of prose as bullets: one per sentence and per semicolon clause (a sentence ends after a lowercase letter, digit or closing mark, so "U.S. Army" stays whole, but never after a title or other abbreviation ("Sen. Jon Tester", "Acme Corp."), and never before a Roman numeral ("Corp. II")); `commas` splits a list of names instead.
+  const SENTENCE_END = /(?<=[a-z0-9)"'%][.!?])(?<!\b(?:Sens?|Reps?|Gov|Gen|Fr|Dr|Mr|Mrs|Ms|Jr|Sr|St|Mt|Ft|Inc|Corp|Co|Cos|Ltd|Dept|Assn|Univ|Bros|incl|vs)\.)\s+(?!(?:II|III|IV|VI|VII|VIII)\b)/;
   const bulletList = (text, commas, render) => {
     const parts = commas ? String(text).split(/,\s+(?![^(]*\))/) : String(text).split(SENTENCE_END).flatMap(t => t.split(/;\s+/));
     return `<ul class="blist">${parts.map(p => `<li>${render(p)}</li>`).join('')}</ul>`;
@@ -239,7 +239,7 @@
     const title = `<div class="t"><button type="button" class="n">${esc(n.name)}</button>` + (n.sub.length ? `<div class="s">${plain(n.sub.join(' · '))}</div>` : '') + (hero && hubCompanies(n) ? `<div class="r">${plain(hubCompanies(n))}</div>` : '') + '</div>';
     const badges = pills ? `<div class="pills">${pills}</div>` : '';
     return `<div class="card cat-${n.cat} ${flags}" data-id="${esc(n.id)}">`
-      + (hero ? `<button type="button" id="overviewBtn" class="netbtn" title="Every card and link on this map at once (O)" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M12 7l-6 9M12 7l6 9M7 18h10"/></svg>${esc(DATA.hubShort || n.name)}'s Network</button>` : '')
+      + (hero ? `<button type="button" id="overviewBtn" class="netbtn" title="Every card and link on this map at once (O)" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M12 7l-6 9M12 7l6 9M7 18h10"/></svg>${esc(DATA.hubShort || n.name)}'s Corruptograph</button>` : '')
       + (hero && PICS[n.id] ? `<img class="herobg" src="img/${n.id}-lg.webp" alt="" width="240" height="240" fetchpriority="high" decoding="async">` : '')
       + `<div class="hd">${portrait(n)}${title}${party ? `<span class="party">${party}</span>` : ''}</div>`
       + (n.hook || rel[n.id] ? `<div class="r">${plain(n.hook || brief(rel[n.id]))}</div>` : '') // the card's one-line hook; a card without one shows its tie to the hub
@@ -400,7 +400,7 @@
     els[id].querySelector('.n').setAttribute('aria-pressed', 'true');
     paintSelection();
     showDetails(id);
-    if (overview.open) openModal(cardDlg); else openPanel(cardDlg); // from the network the card opens over it, so closing the card returns to the network
+    if (overview.open) openModal(cardDlg); else openPanel(cardDlg); // from the Corruptograph the card opens over it, so closing the card returns to it
     syncUrl();
   }
   // Spotlight what is selected: one card's connections.
@@ -545,7 +545,7 @@
   $('#updatesBody').innerHTML = `<h2 id="updatesTitle">Updates</h2><p class="hint">Version ${esc(VERSION)}. Last updated ${esc(longDate(DATA.updates[0].date))}.</p>` + DATA.updates.map(u => `<h3>${esc(longDate(u.date))}</h3><ul>${u.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>`).join('');
   $('#ver').addEventListener('click', () => openModal($('#updates')));
 
-  $('#overviewTitle').textContent = `${N[HUB].name}’s Network`; // whose network it is
+  $('#overviewTitle').textContent = `${N[HUB].name}’s Corruptograph`; // whose Corruptograph it is
   renderLegend();
   renderKey();
   renderStage();
@@ -590,7 +590,7 @@
       const A = pos[into === 'a' ? e.b : e.a], B = pos[into === 'a' ? e.a : e.b]; // a money line is drawn from the payer to the central figure
       const d = hub ? `M${f1(A.x)},${f1(A.y)} L${f1(B.x)},${f1(B.y)}`
         : `M${f1(A.x)},${f1(A.y)} Q${f1(OV.cx + (A.x + B.x - 2 * OV.cx) * .22)},${f1(OV.cy + (A.y + B.y - 2 * OV.cy) * .22)} ${f1(B.x)},${f1(B.y)}`; // a link bends toward the middle so it does not cross the dots
-      const arrow = into ? `<path class="ovarr" data-a="${esc(e.a)}" data-b="${esc(e.b)}" data-x="${f1(A.x + (B.x - A.x) * .68)}" data-y="${f1(A.y + (B.y - A.y) * .68)}" data-t="${Math.atan2(B.y - A.y, B.x - A.x).toFixed(3)}"/><text class="ovusd" data-a="${esc(e.a)}" data-b="${esc(e.b)}" x="${f1(A.x + (B.x - A.x) * .42)}" y="${f1(A.y + (B.y - A.y) * .42)}" text-anchor="middle" dominant-baseline="central">$</text>` : ''; // a line arrow toward the central figure, and a dollar sign on the line
+      const arrow = into ? `<path class="ovarr" data-a="${esc(e.a)}" data-b="${esc(e.b)}" data-x="${f1(A.x + (B.x - A.x) * .68)}" data-y="${f1(A.y + (B.y - A.y) * .68)}" data-t="${Math.atan2(B.y - A.y, B.x - A.x).toFixed(3)}"/>` : ''; // a line arrow toward the central figure, and a dollar sign on the line
       return `<path class="ovedge ${e.kind}${hub ? ' hub' : ''}${into ? ` flow ${e.flow}` : ''}" data-a="${esc(e.a)}" data-b="${esc(e.b)}" d="${d}"/>${arrow}`;
     }).join('');
     // the names show a few at a time, the best connected first; zooming in shows more (ovApply)
@@ -605,8 +605,8 @@
     ovView = { z: 1, x: OV_BASE.x + OV_BASE.w / 2, y: OV_BASE.y + OV_BASE.h / 2 };
     ovApply();
     $('#ovKey').innerHTML = [...cats, 'center'].filter(c => CAT[c]).map(c => `<span class="cat-${c}"><i></i>${esc(CAT[c])}</span>`).join('')
-      + (E.some(e => e.flow === 'in') ? '<span class="flowkey"><svg viewBox="0 0 26 10" aria-hidden="true"><path d="M1,5 H22"/><path d="M17,1.5 L22.5,5 L17,8.5"/><text x="9" y="8.3" text-anchor="middle">$</text></svg>Money paid to the central figure or their children</span>' : '')
-      + (E.some(e => e.flow === 'via') ? '<span class="flowkey"><svg viewBox="0 0 26 10" aria-hidden="true"><path class="dash" d="M1,5 H22"/><path d="M17,1.5 L22.5,5 L17,8.5"/><text x="9" y="8.3" text-anchor="middle">$</text></svg>Money that reached them through a third party</span>' : '');
+      + (E.some(e => e.flow === 'in') ? '<span class="flowkey"><svg viewBox="0 0 26 10" aria-hidden="true"><path d="M1,5 H22"/><path d="M17,1.5 L22.5,5 L17,8.5"/></svg>Money paid to the central figure or their children</span>' : '')
+      + (E.some(e => e.flow === 'via') ? '<span class="flowkey"><svg viewBox="0 0 26 10" aria-hidden="true"><path class="dash" d="M1,5 H22"/><path d="M17,1.5 L22.5,5 L17,8.5"/></svg>Money that reached them through a third party</span>' : '');
     ovMap.classList.remove('focus'); ovCap.textContent = OV_IDLE;
   }
   // Zoom and pan: the view is a window on the drawing (its centre and a zoom from 1 to 8). Dots, names and lines keep a steady size on the screen,
@@ -648,7 +648,6 @@
       const x = +a.dataset.x, y = +a.dataset.y, t = +a.dataset.t, s = 6 / k, c = Math.cos(t), n = Math.sin(t), P = (u, w) => `${f1(x + (u * c - w * n) * s)},${f1(y + (u * n + w * c) * s)}`;
       a.setAttribute('d', `M${P(-1, 1.1)} L${P(1, 0)} L${P(-1, -1.1)}`);
     });
-    svg.querySelectorAll('.ovusd').forEach(t => { t.setAttribute('font-size', f1(15 / k)); t.setAttribute('stroke-width', f1(3 / k)); });
     ovZoomEl.value = v.z; ovZoomEl.setAttribute('aria-valuetext', `${Math.round(v.z * 100)} percent`);
   }
   const ovLater = () => { cancelAnimationFrame(ovFrame); ovFrame = requestAnimationFrame(ovApply); };
@@ -678,7 +677,7 @@
   new ResizeObserver(ovLater).observe(ovMap);
   function ovFocus(id) {
     const near = new Set([id]);
-    ovMap.querySelectorAll('.ovedge, .ovarr, .ovusd').forEach(p => { const on = p.dataset.a === id || p.dataset.b === id; p.classList.toggle('hot', on); if (on) { near.add(p.dataset.a); near.add(p.dataset.b); } });
+    ovMap.querySelectorAll('.ovedge, .ovarr').forEach(p => { const on = p.dataset.a === id || p.dataset.b === id; p.classList.toggle('hot', on); if (on) { near.add(p.dataset.a); near.add(p.dataset.b); } });
     ovMap.querySelectorAll('.ovn').forEach(g => { g.classList.toggle('hot', g.dataset.id === id); g.classList.toggle('nb', g.dataset.id !== id && near.has(g.dataset.id)); });
     ovMap.classList.toggle('focus', !!id);
     const n = id && N[id], k = id ? mapConsOf(id).length : 0;
@@ -687,7 +686,7 @@
   const ovNode = el => el && el.closest ? el.closest('.ovn') : null;
   ['mouseover', 'focusin'].forEach(t => ovMap.addEventListener(t, e => { const g = ovNode(e.target); if (g) ovFocus(g.dataset.id); }));
   ['mouseout', 'focusout'].forEach(t => ovMap.addEventListener(t, e => { if (ovNode(e.target) && !ovNode(e.relatedTarget)) ovFocus(null); }));
-  // A card chosen on the network opens over it (as a modal, so it sits above the network); closing the card leaves the network open.
+  // A card chosen on the Corruptograph opens over it (as a modal, so it sits above it); closing the card leaves it open.
   const ovOpen = g => {
     const id = g.dataset.id;
     if (cardDlg.open && !cardDlg.matches(':modal')) { cardDlg.addEventListener('close', () => pin(id), { once: true }); cardDlg.close(); } // a card open beside the map is closed first, to reopen as a modal
@@ -732,7 +731,7 @@
   });
 
   document.addEventListener('click', e => {
-    if (e.target.closest('#overviewBtn')) return; // the network button opens the overview and nothing else, though it sits on the hub card
+    if (e.target.closest('#overviewBtn')) return; // the Corruptograph button opens the overview and nothing else, though it sits on the hub card
     if (e.target.closest('.sentence')) return; // choosing in a blank does not open the card
     if (e.target.closest('[data-toggleall]')) { const open = !sections().some(d => d.open); sections().forEach(d => { d.open = open; }); syncToggleAll(); return; }
     const go = e.target.closest('[data-go]');

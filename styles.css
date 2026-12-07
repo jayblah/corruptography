@@ -10,7 +10,7 @@
   --panel: light-dark(#ffffff, #181d2b);
   --ink: light-dark(#1c2230, #e8ebf3);
   --mute: light-dark(#4b5565, #9aa4bb);      /* >= 4.5:1 on every card tint */
-  --flow: light-dark(#13803f, #3ddc84);        /* money to the central figure on the Network: green on both themes */
+  --flow: light-dark(#13803f, #3ddc84);        /* money to the central figure on the Corruptograph: green on both themes */
   --ctl: light-dark(#767f91, #7d889f);       /* borders of buttons and inputs: >= 3:1 (WCAG 1.4.11) */
   --line: light-dark(#d9dde6, #2b3350);
   --accent: light-dark(#4338ca, #9995ff);
@@ -240,7 +240,7 @@ button.pill:hover { filter: brightness(1.12); }
 
 /* dialogs: help and legend, and a card's details */
 #helpBtn { width: 2.4rem; height: 2.4rem; min-height: 0; padding: 0; font-weight: 700; display: inline-grid; place-items: center; }
-/* the network button sits in the hub card's upper right corner and names the person, so it reads as that person's network */
+/* the Corruptograph button sits in the hub card's upper right corner and names the person, so it reads as that person's Corruptograph */
 .netbtn { position: absolute; z-index: 3; right: 11px; top: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px 6px 10px; border: 0; border-radius: 99px; background: var(--accent); color: var(--on-accent); font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
 .netbtn .ic { width: 1.1rem; height: 1.1rem; stroke-width: 2.2; }
 .netbtn:hover { filter: brightness(1.1); }
@@ -277,9 +277,7 @@ dialog h2 { margin: 0 0 8px; font-size: 1.15rem; }
 .ovedge.flow.via { stroke-dasharray: 6 4; } /* money that reached the payee through a third party: the same green, dashed */
 .flowkey path.dash { stroke-dasharray: 3 2; }
 .ovarr { fill: none; stroke: var(--flow); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
-.ovusd { fill: var(--flow); font-weight: 700; paint-order: stroke; stroke: var(--panel); stroke-linejoin: round; pointer-events: none; } /* a dollar sign on each money line, with a halo so it reads over the lines */
 .flowkey svg { width: 26px; height: 10px; margin-right: 6px; vertical-align: -1px; }
-.flowkey text { fill: var(--flow); font-size: 9px; font-weight: 700; stroke: var(--panel); stroke-width: 2px; paint-order: stroke; }
 .flowkey path { fill: none; stroke: var(--flow); stroke-width: 1.6; }
 .ovedge.strong { stroke-width: 1.8; }
 .ovn { cursor: pointer; }
@@ -291,10 +289,10 @@ dialog h2 { margin: 0 0 8px; font-size: 1.15rem; }
 .ovlbl { display: none; font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: var(--panel); stroke-linejoin: round; cursor: pointer; } /* the name is part of its dot: it takes the click and the pointer cursor; size and halo are set from script, so a name stays the same size as the view zooms */
 #ovMap.focus .ovn { opacity: .25; }
 #ovMap.focus .ovn.nb, #ovMap.focus .ovn.hot { opacity: 1; }
-#ovMap.focus .ovedge, #ovMap.focus .ovarr, #ovMap.focus .ovusd { opacity: .06; }
+#ovMap.focus .ovedge, #ovMap.focus .ovarr { opacity: .06; }
 #ovMap.focus .ovedge.hot { opacity: .95; stroke: var(--ink); stroke-width: 2; }
 #ovMap.focus .ovedge.flow.hot { stroke: var(--flow); }
-#ovMap.focus .ovarr.hot, #ovMap.focus .ovusd.hot { opacity: 1; }
+#ovMap.focus .ovarr.hot { opacity: 1; }
 .ovn.hot .ovlbl, .ovn.nb .ovlbl, .ovn.lbl .ovlbl { display: block; }
 .ovn.off .ovlbl, #ovMap.focus .ovn:not(.hot):not(.nb) .ovlbl { display: none; } /* a dimmed dot keeps no name: it would be too faint to read */
 .ovn.nb .ovlbl { font-weight: 400; }
