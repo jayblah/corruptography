@@ -56,6 +56,7 @@ frame.addEventListener('load', async () => {
     check('a filter keeps a tab on the first card of each group still showing', tabsOk() && $$('.glabel').length > 0, `${$$('.glabel').length} tabs`);
     clearAll();
 
+    check('the details and the dialogs have scroll shadows, so a touch screen shows there is more to scroll to', ['#cardBody', '#helpPanel', '#options', '#updates'].every(q => (win.getComputedStyle($(q)).backgroundImage.match(/gradient/g) || []).length === 4), ['#cardBody', '#helpPanel'].map(q => win.getComputedStyle($(q)).backgroundImage.slice(0, 40)).join(' | '));
     check('every icon on the page draws something', [...$$('svg.ic')].every(v => v.children.length > 0), `${[...$$('svg.ic')].filter(v => !v.children.length).length} empty`);
     // filters, badges and the result count
     if (pick('fund')) {

@@ -317,6 +317,18 @@ dialog h2 { margin: 0 0 8px; font-size: 1.15rem; }
 #card { width: min(760px, calc(100vw - 24px)); height: min(900px, calc(100dvh - 24px)); max-height: none; padding: 0; overflow: hidden; }
 #card[open] { display: flex; }
 #cardBody { flex: 1; overflow: auto; padding: 20px 24px 24px; }
+/* Scroll shadows: a soft edge on each side that has more to scroll to, so a touch screen with no scrollbar still shows there is more. No script: the covers scroll with the content and hide a shadow at its end. */
+#cardBody, dialog:not(#card, #overview) { --cover: var(--panel); }
+.ovlegend { --cover: var(--bg); }
+:is(#cardBody, dialog:not(#card, #overview), .ovlegend) {
+  --edge: color-mix(in srgb, var(--ink) 45%, transparent);
+  background:
+    linear-gradient(var(--cover) 30%, transparent) 0 0 / 100% 40px no-repeat local,
+    linear-gradient(transparent, var(--cover) 70%) 0 100% / 100% 40px no-repeat local,
+    radial-gradient(farthest-side at 50% 0, var(--edge), transparent) 0 0 / 100% 18px no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%, var(--edge), transparent) 0 100% / 100% 18px no-repeat scroll,
+    var(--cover);
+}
 .dtitle { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 44px 4px 0; }
 #card h2 { margin: 0; font-size: 1.4rem; }
 .wp.inline { position: static; flex: none; width: 26px; height: 26px; font-size: 13px; line-height: 23px; border: 1.5px solid light-dark(#1d2433, #fff); }
