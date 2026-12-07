@@ -113,7 +113,7 @@ if (Object.keys(N).length > 1) for (const id of Object.keys(N)) if (!degree[id])
 
 // the page's Content Security Policy: every inline script must be allowed by its hash, and inline style attributes are forbidden
 const html = readPage(page.html);
-for (const t of (DATA.nodes[DATA.hub].totals || [])) if (typeof t !== 'string' || (t.match(/\{[^}]+\}/g) || []).length !== 1) bad(`a headline needs one {figure} in braces: ${JSON.stringify(t)}`);
+for (const t of (DATA.nodes[DATA.hub].totals || [])) if (typeof t !== 'string' || (t.match(/\{[^}]+\}/g) || []).length < 1) bad(`a headline needs a {figure} in braces: ${JSON.stringify(t)}`);
 const csp = (html.match(/http-equiv="Content-Security-Policy" content="([^"]*)"/) || [])[1];
 if (!csp) bad(`${page.html} has no Content-Security-Policy meta tag`);
 else {

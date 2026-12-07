@@ -425,7 +425,6 @@ marker.line path, marker.hollow path { fill: none; stroke: var(--c); stroke-widt
   .heroend { background: none; border-color: #000; }
   .pill, .glabel { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
-.totals .arr { margin: 0 .25em; font-weight: 700; } /* from spending to what came back */
 
 /* options dialog */
 #options fieldset { margin: 14px 0 0; padding: 0; border: 0; }
