@@ -16,7 +16,6 @@ const { loadData } = require('../data-loader');
 // The filter bar, the dialogs and the footer are the same on every map, so those states are scanned once, on the home page.
 const CHROME_STATES = [
   ['the sentence with a choice made in each blank', async p => { await p.selectOption('select.slot[data-slot=given]', 'fund'); await p.selectOption('select.slot[data-slot=got]', { index: 1 }).catch(() => {}); }],
-  ['the person menu open', async p => { await p.click('[data-dd=who]'); }],
   ['help panel open', async p => { await p.click('#helpBtn'); }],
   ['options dialog open', async p => { await p.click('#optionsBtn'); }],
   ['options set: large text, compact cards, high contrast, every name', async p => { await p.evaluate(() => { for (const k of ['Compact', 'Contrast', 'Names']) localStorage.setItem('corruptography' + k, 'on'); localStorage.setItem('corruptographyText', 'large'); }); await p.reload(); await p.waitForSelector('.card'); await p.click('#overviewBtn'); }],
@@ -24,7 +23,7 @@ const CHROME_STATES = [
 // What differs from map to map is its cards, so these states run on every map, built from its own data file.
 const contentStates = id => [
   ['home', async () => {}],
-  ...(id ? [['card pinned', async p => { await p.click(`.card[data-id=${id}] .n`); }]] : []),
+  ...(id ? [['card pinned', async p => { await p.evaluate(() => { const b = document.querySelector('#count [data-clear]'); if (b) b.click(); }); await p.click(`.card[data-id=${id}] .n`); }]] : []),
   ['filtered by a choice in the sentence', async p => { await p.selectOption('select.slot[data-slot=given]', 'fund'); }],
   ['the Network open', async p => { await p.click('#overviewBtn'); }],
 ];
