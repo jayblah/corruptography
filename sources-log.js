@@ -1,4 +1,5 @@
-// The audit trail for sources: sources-log.csv records every source added to, removed from or changed on a card, with the date, the version, what claim it supports and how it was checked.
+// The audit trail for sources: sources-log/<map>.csv, one file per map, records every source added to, removed from or changed on a card, with the date, the version, what claim it supports and how it was checked.
+// One file per map keeps a branch that changes one map's sources from conflicting with a branch that changes another's, and keeps each map's history short enough to read.
 //
 //   node sources-log.js sync --claim "what the new source supports" --verified "how it was checked"
 //        compares the data files with the log and appends a row for each source added, removed or changed since the last row.
@@ -8,7 +9,7 @@
 //   node sources-log.js check      fails if the data files and the log disagree, if an added row has no claim or no verification, or if a source is from an aggregator.
 //   node sources-log.js diff       prints what changed since the last log row, as JSON (to build a --notes file).
 //   node sources-log.js report     rebuilds SOURCES-AUDIT.md and sources-audit.csv (the owner's readable audit) from the data files.
-//   node sources-log.js baseline   writes the first log from the data files (only when sources-log.csv does not exist).
+//   node sources-log.js baseline   writes the first log from the data files (only when the sources-log folder does not exist).
 //
 // check.js runs `check`, so a pull request that changes a card's sources without a log row fails the Data check.
 // The log is append-only: never edit or delete a row. To fix a mistake, add a row.
@@ -18,7 +19,7 @@ const { loadData, PAGES } = require('./data-loader');
 const { T, tierOf, OK_TIERS } = require('./source-tiers');
 
 const ROOT = __dirname;
-const LOG = path.join(ROOT, 'sources-log.csv');
+const LOG_DIR = path.join(ROOT, 'sources-log');
 const COLS = ['date', 'version', 'action', 'map', 'card_id', 'card_name', 'site', 'outlet', 'tier', 'flag', 'label', 'url', 'claim', 'verified'];
 
 // ---------- csv ----------
@@ -56,13 +57,30 @@ function dataRows() {
 }
 const key = r => `${r.map}|${r.card_id}|${r.url}`;
 
+// each map's log file, named by its data file (data/thiel.js -> sources-log/thiel.csv)
+let mapFiles;
+const MAPS = () => mapFiles ||= PAGES.map(page => { const D = loadData(path.join(ROOT, page.data)); return { name: D.nodes[D.hub].name, file: path.join(LOG_DIR, path.basename(page.data, '.js') + '.csv') }; });
+// the whole log: every map's file, in file-name order (a source's state is its last row, and its rows all live in one file)
+const readLog = () => (fs.existsSync(LOG_DIR) ? fs.readdirSync(LOG_DIR).filter(f => f.endsWith('.csv')).sort().flatMap(f => parseCsv(fs.readFileSync(path.join(LOG_DIR, f), 'utf8'))) : []);
+// adds rows to the end of their map's file, leaving the rows already there as they are
+function appendRows(rows) {
+  fs.mkdirSync(LOG_DIR, { recursive: true });
+  const byFile = new Map();
+  for (const r of rows) {
+    const m = MAPS().find(x => x.name === r.map);
+    if (!m) throw new Error(`no map is named "${r.map}", so its log file is unknown`);
+    if (!byFile.has(m.file)) byFile.set(m.file, []);
+    byFile.get(m.file).push(r);
+  }
+  for (const [file, add] of byFile) fs.writeFileSync(file, toCsv((fs.existsSync(file) ? parseCsv(fs.readFileSync(file, 'utf8')) : []).concat(add)));
+}
+
 // the state the log describes now: the last row for each (map, card, url), unless that row removed it
 function logState(log) {
   const st = new Map();
   for (const r of log) { if (r.action === 'removed') st.delete(key(r)); else st.set(key(r), r); }
   return st;
 }
-const readLog = () => (fs.existsSync(LOG) ? parseCsv(fs.readFileSync(LOG, 'utf8')) : []);
 
 function diff() {
   const log = readLog(), st = logState(log), now = new Map(dataRows().map(r => [key(r), r]));
@@ -97,19 +115,19 @@ function sync() {
   d.added.forEach(r => out.push({ ...base(r), action: 'added', claim: claimOf(r), verified: verifiedOf(r) }));
   d.removed.forEach(r => out.push({ ...base(r), action: 'removed', claim: notes.removed[r.url] || (o.reason !== true && o.reason) || '', verified: '' }));
   d.changed.forEach(({ r, o: old }) => out.push({ ...base(r), action: 'updated', claim: [old.flag !== r.flag ? `flag ${old.flag} to ${r.flag}` : '', old.label !== r.label ? 'label changed' : ''].filter(Boolean).join('; '), verified: (o.verified !== true && o.verified) || '' }));
-  fs.writeFileSync(LOG, toCsv(d.log.concat(out)));
+  appendRows(out);
   console.log(`Logged ${d.added.length} added, ${d.removed.length} removed, ${d.changed.length} updated at v${v}.`);
 }
 function baseline() {
-  if (fs.existsSync(LOG)) { console.error('sources-log.csv already exists.'); process.exit(1); }
+  if (fs.existsSync(LOG_DIR)) { console.error('The sources-log folder already exists.'); process.exit(1); }
   const date = new Date().toISOString().slice(0, 10), v = version();
-  fs.writeFileSync(LOG, toCsv(dataRows().map(r => ({ ...r, date, version: v, action: 'baseline', claim: '', verified: 'Existed before the log was started' }))));
+  appendRows(dataRows().map(r => ({ ...r, date, version: v, action: 'baseline', claim: '', verified: 'Existed before the log was started' })));
   console.log('Wrote the baseline log.');
 }
 // returns a list of problems (check.js prints them)
 function check() {
   const bad = [], d = diff();
-  if (!d.log.length) return ['sources-log.csv is missing. Run: node sources-log.js baseline'];
+  if (!d.log.length) return ['The sources-log folder is missing. Run: node sources-log.js baseline'];
   d.added.forEach(r => bad.push(`sources-log: ${r.map} / ${r.card_name}: source not in the log (${r.url}). Run: node sources-log.js sync --claim "..." --verified "..."`));
   d.removed.forEach(r => bad.push(`sources-log: ${r.map} / ${r.card_name}: source removed but not logged (${r.url}). Run: node sources-log.js sync --reason "..."`));
   d.changed.forEach(({ r }) => bad.push(`sources-log: ${r.map} / ${r.card_name}: flag or label changed but not logged (${r.url}). Run: node sources-log.js sync`));
@@ -129,7 +147,7 @@ function report() {
   const weak = Object.values(byCard).filter(l => !l.some(r => OK_TIERS.has(r.tier) && r.flag === 'ok'));
   const domains = {}; rows.forEach(r => { const d = (domains[r.site] ||= { n: 0, blocked: 0, tier: r.tier, outlet: r.outlet }); d.n++; if (r.flag === 'blocked') d.blocked++; });
   const esc = s => String(s).replace(/\|/g, '\\|');
-  let md = `# Source audit\n\nBuilt ${new Date().toISOString().slice(0, 10)} at v${version()} from the data files. ${rows.length} source entries, ${Object.keys(domains).length} sites, ${Object.keys(byCard).length} cards. Every change since is in sources-log.csv.\n\n`;
+  let md = `# Source audit\n\nBuilt ${new Date().toISOString().slice(0, 10)} at v${version()} from the data files. ${rows.length} source entries, ${Object.keys(domains).length} sites, ${Object.keys(byCard).length} cards. Every change since is in sources-log/.\n\n`;
   md += '## Tiers\n\n| Tier | Entries | Sites |\n|---|---|---|\n';
   tiers.forEach(t => { const rs = rows.filter(r => r.tier === t); md += `| ${t} | ${rs.length} | ${new Set(rs.map(r => r.site)).size} |\n`; });
   md += '\n## Cards with no readable source from tiers 1 to 3\n\n' + (weak.length ? weak.map(l => `- ${l[0].map} map, ${l[0].card_name}: ${l.map(r => `${r.outlet} [${r.flag}]`).join('; ')}`).join('\n') : 'None.') + '\n';
@@ -153,6 +171,6 @@ if (require.main === module) {
   else if (cmd === 'baseline') baseline();
   else if (cmd === 'report') report();
   else if (cmd === 'diff') { const d = diff(); console.log(JSON.stringify({ added: d.added.map(r => ({ url: r.url, map: r.map, card: r.card_name, flag: r.flag })), removed: d.removed.map(r => ({ url: r.url, map: r.map, card: r.card_name })), changed: d.changed.map(c => ({ url: c.r.url })) }, null, 1)); }
-  else if (cmd === 'check') { const b = check(); b.forEach(m => console.error(m)); if (b.length) process.exit(1); console.log('sources-log.csv matches the data files.'); }
+  else if (cmd === 'check') { const b = check(); b.forEach(m => console.error(m)); if (b.length) process.exit(1); console.log('sources-log/ matches the data files.'); }
   else console.error('Usage: node sources-log.js sync|check|report|baseline');
 }
