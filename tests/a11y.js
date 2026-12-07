@@ -13,7 +13,7 @@ const pageUrl = file => 'file://' + path.resolve(__dirname, '..', file).replace(
 const DIRECTORY = require('../people');
 const { loadData } = require('../data-loader');
 
-// The filter bar, the dialogs and the footer are the same on every map, so those states are scanned once, on the home page.
+// The dialogs and the footer are the same on every map, so those states are scanned once, on the home page.
 const CHROME_STATES = [
   ['the sentence with a choice made in each blank', async p => { await p.selectOption('select.slot[data-slot=given]', 'fund'); await p.selectOption('select.slot[data-slot=got]', { index: 1 }).catch(() => {}); }],
   ['help panel open', async p => { await p.click('#helpBtn'); }],
