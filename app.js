@@ -17,7 +17,7 @@
 
   // GOV (the kinds of government reach, in display order) comes from the data file; colour names map to .c-<colour> classes in styles.css.
   const GOV_BY_KEY = Object.fromEntries(GOV.map(g => [g.key, g]));
-  const govSpec = g => ({ label: g.pill, color: g.color, icon: g.icon, f: `gov:${g.key}`, title: g.title });
+  const govSpec = g => ({ label: g.pill, color: g.color, icon: g.icon, title: g.title });
 
   // ---------- small helpers ----------
   const storage = {
@@ -60,7 +60,7 @@
   const plain = s => money(esc(s));             // no links (source titles, facts, text inside buttons)
 
   // ---------- icons, badges and detail blocks ----------
-  // Line icons (24x24 grid, drawn with currentColor) shared by badges, dialog headings and chips.
+  // Line icons (24x24 grid, drawn with currentColor) shared by badges and dialog headings.
   const ICON_PATHS = {
     fund: '<path d="M12 2.5v19M19 7c0-1.8-3-3-7-3s-7 1.2-7 3.2 3 2.8 7 3.3 7 1.3 7 3.3-3 3.2-7 3.2-7-1.2-7-3"/>',
     cos: '<path d="M5 21V4h9v17M14 9h5v12M3 21h18M8 8h2M8 12h2M8 16h2"/>',
@@ -78,13 +78,12 @@
   const icon = name => `<svg class="ic${name === 'gop' || name === 'dem' ? ' party' : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
   const iconed = (name, html) => (name ? icon(name) : '') + html;
 
-  // A badge. With `f` a click filters the map. `compact` is the card form: icon only, with the words in the tooltip and
-  // screen-reader label; it is for display only (the filter chips are the route to the same filters).
-  function pill(label, color, { icon: ic, f = '', title = '', compact = false } = {}) {
+  // A badge, for display only. `compact` is the card form: icon only, with the words in the tooltip and screen-reader label.
+  function pill(label, color, { icon: ic, title = '', compact = false } = {}) {
     const cls = `pill c-${color}${compact ? ' only' : ''}`;
     if (compact) return `<span class="${cls}" role="img" aria-label="${esc(label)}" title="${esc(title || label)}">${iconed(ic, '')}</span>`;
     const tip = title ? ` title="${esc(title)}"` : '';
-    return f ? `<button type="button" class="${cls}" data-f="${f}"${tip}>${iconed(ic, esc(label))}</button>` : `<span class="${cls}"${tip}>${iconed(ic, esc(label))}</span>`;
+    return `<span class="${cls}"${tip}>${iconed(ic, esc(label))}</span>`;
   }
   // Do the sections of a card's details start open? Closed unless the reader chose otherwise in Options.
   const detailsOpen = () => storage.get(STORE.details) === 'open';
@@ -92,14 +91,14 @@
   // Colour stays on the icon (it matches the badge and the filter) and nowhere else, so the headings and bars are one neutral.
   const block = (color, head, body, ic, extra = '', open = false) => `<details class="dsec c-${color}"${open || detailsOpen() ? ' open' : ''}><summary class="h">${iconed(ic, head)}${extra}</summary>${body}</details>`;
 
-  // Facets: one entry per kind of badge / detail block / filter chip. Most are plain data in facets.js (key, label, colour, icon, heading, chip name);
+  // Facets: one entry per kind of badge / detail block / filter choice. Most are plain data in facets.js (key, label, colour, icon, heading, choice name);
   // the few that need code (their own test or text) have it in FACET_LOGIC below. Fields of a facet:
   //   key + color + icon       identity (key is also the filter id and, by default, the node field it reads)
   //   label, desc              badge text and its legend description
   //   has(n), text(n)          whether a node gets the badge/block, and the text shown (default: n[key])
   //   head                     card dialog heading (string or fn); no head: no panel block
   //   lead                     show the badges inside the block heading too (government)
-  //   chip                     the filter's name; chipId/chipTest make it a filter of its own
+  //   choice                   the name of its choice in the sentence's blanks; choiceId/choiceTest make it a choice of its own
   //   filter(n)                what the filter matches (default: has)
   const facet = def => {
     const f = { has: n => n[def.key], text: n => n[def.key], ...def };
@@ -117,13 +116,13 @@
   // The order of the badges and of the blocks of a card's details: money first, then power, then politics, then the rest alphabetically (the order of facets.js).
   const FACETS = FACET_DEFS.map(d => facet({ ...d, ...FACET_LOGIC[d.key] }));
 
-  // Filters: one per facet that has a chip and one per kind of government reach.
+  // Filter choices: one per facet that has a `choice` and one per kind of government reach. Each has a name and a test; SLOTS (below) puts them in the sentence.
   const FILTERS = {};
-  FACETS.filter(f => f.chip).forEach(f => {
-    FILTERS[f.chipId || f.key] = { test: f.chipTest || f.filter || f.has, name: f.chip || f.label, color: f.color, icon: f.icon };
+  FACETS.filter(f => f.choice).forEach(f => {
+    FILTERS[f.choiceId || f.key] = { test: f.choiceTest || f.filter || f.has, name: f.choice || f.label };
   });
   FILTERS.fund.test = n => FACETS.find(f => f.key === 'fund').has(n) || FACETS.find(f => f.key === 'settle').has(n); // a settlement is money paid, so the Money filter takes it
-  GOV.forEach(g => { FILTERS[`gov:${g.key}`] = { test: n => n.gov && n.gov.kinds.includes(g.key), name: g.menu || g.reach, color: g.color, icon: g.icon }; });
+  GOV.forEach(g => { FILTERS[`gov:${g.key}`] = { test: n => n.gov && n.gov.kinds.includes(g.key), name: g.menu || g.reach }; });
   // The filter is a sentence in the hub card: "<Person> was given [money] and they got [a pardon]". Each blank is one choice (or anything), and the two combine:
   // a card must fit every blank that has a choice. A choice only appears when this person's map has at least one card that fits it, and a blank with no choices is left out.
   const SLOTS = [
@@ -133,10 +132,9 @@
   const PHRASE = { fund: 'money', foreign: 'foreign money', pardon: 'a pardon', dropped: 'a dropped case', 'gov:official': 'a government post', 'gov:contractor': 'a government contract' };
   const phrase = k => PHRASE[k] || FILTERS[k].name.toLowerCase();
   const DEFAULTS = () => ['fund', 'gov:contractor'].filter(k => FILTERS[k] && countWhere(FILTERS[k].test));
-  const slotOf = k => SLOTS.find(sl => sl.keys.includes(k));
 
   const facetHtml = {
-    pills: (n, only = () => true) => [...FACETS.filter(only)].sort((a, b) => !!b.partyBadge - !!a.partyBadge).flatMap(f => f.badges ? f.badges(n) : []).map(s => pill(s.label, s.color, { icon: s.icon, f: s.f, title: s.title, compact: true })).join(''),
+    pills: (n, only = () => true) => [...FACETS.filter(only)].sort((a, b) => !!b.partyBadge - !!a.partyBadge).flatMap(f => f.badges ? f.badges(n) : []).map(s => pill(s.label, s.color, { icon: s.icon, title: s.title, compact: true })).join(''),
     panel: n => FACETS.filter(f => f.head && f.has(n) && (!f.inPanel || f.inPanel(n))).map(f => { // a card marked for both parties shows one Party block
       const lead = f.lead ? f.badges(n).map(s => pill(s.label, s.color, { icon: s.icon, title: s.title })).join(' ') : '';
       return block(f.color, typeof f.head === 'function' ? f.head(n) : f.head, `<div class="body">${bulletList(f.text(n), f.commas, fmt)}</div>`, f.icon, lead);
@@ -161,7 +159,7 @@
   const helpPanel = $('#helpPanel');
   const toggleHelp = () => { if (helpPanel.open) helpPanel.close(); else openPanel(helpPanel); };
 
-  // ---------- legend and filter chips ----------
+  // ---------- legend ----------
   // Arrowhead for each kind of connection: a filled triangle, an outlined triangle, an open line arrow, or none (plain = mutual).
   const HEAD = { strong: 'solid', normal: 'hollow', weak: 'line', plain: null };
   const arrowPath = { solid: 'M0,0 L10,5 L0,10 z', line: 'M1.5,1 L8.5,5 L1.5,9', hollow: 'M1.5,1 L8.5,5 L1.5,9 z' };
@@ -208,16 +206,11 @@
     const who = people.length ? `<select class="slot who" data-who aria-label="Whose map to show">${people.map(p => `<option value="${esc(p.href)}"${p === me ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select>` : `<span class="sname">${esc(N[HUB].name)}</span>`;
     return `<p class="sentence">${who} ${slots.map(sl => `${lead[sl.id]} ${blank(sl)}`).join(' ')}</p>`;
   }
-  // The chosen filters: any number. Everything that sets a filter (chips, checkboxes, badges, counts) shows which ones are active.
+  // The chosen filters: at most one per blank of the sentence.
   const sel = new Set();
   const matchesSet = (n, set) => SLOTS.every(sl => { const on = sl.keys.filter(k => set.has(k)); return !on.length || on.some(k => FILTERS[k].test(n)); });
   const matchesFilters = n => matchesSet(n, sel);
   const syncButtons = () => {
-    $$('[data-f]').forEach(b => {
-      const on = sel.has(b.dataset.f);
-      b.classList.toggle('on', on);
-      if (b.classList.contains('chip')) b.setAttribute('aria-pressed', on);
-    });
     $$('select.slot:not([data-who])').forEach(m => { const sl = SLOTS.find(x => x.id === m.dataset.slot); m.value = sl.keys.find(k => sel.has(k)) || ''; m.classList.toggle('on', !!m.value); });
   };
   // ---------- cards and sections ----------
@@ -352,7 +345,7 @@
   viewEl.addEventListener('scroll', () => { if (offFor && !offQueued) { offQueued = true; requestAnimationFrame(() => { offQueued = false; refreshLines(); }); } }, { passive: true });
 
   // ---------- dimming, filtering, pinning ----------
-  // The hub never dims: the government counts inside its card are controls and must stay readable.
+  // The hub never dims: the sentence inside its card is the control and must stay readable.
   // `hide` removes the others from the layout (filters and search, so the matches close up at the top); otherwise they are only greyed.
   const setDim = (show, hide = false) => {
     Object.entries(els).forEach(([id, el]) => {
@@ -395,7 +388,6 @@
     $$('.card.sel').forEach(c => { c.classList.remove('sel'); c.querySelector('.n').removeAttribute('aria-pressed'); });
   }
   function clearSelection() { unpin(); if (cardDlg.open) cardDlg.close(); reset(); syncUrl(); }
-  const setFilter = k => { if (!sel.delete(k)) { (slotOf(k) || { keys: [] }).keys.forEach(x => sel.delete(x)); sel.add(k); } syncButtons(); clearSelection(); }; // a filter is switched on or off; it takes the place of any other choice in its blank
   function setTerm(value) { term = value; searchBox.value = value; searchClear.hidden = !value; } // the search text and its box, kept in step
   function pin(id) {
     unpin();
@@ -705,7 +697,7 @@
 
   [cardDlg, $('#updates'), $('#options'), helpPanel, overview].forEach(d => {
     d.addEventListener('keydown', e => trapTab(e, d));
-    d.addEventListener('close', () => { // focus returns to where it was, unless the reader has moved it elsewhere (a filter chip, say)
+    d.addEventListener('close', () => { // focus returns to where it was, unless the reader has moved it elsewhere (a blank in the sentence, say)
       const o = openers.get(d), at = document.activeElement;
       openers.delete(d);
       if (o && o.isConnected && (at === document.body || d.contains(at))) o.focus({ preventScroll: true });
@@ -738,8 +730,6 @@
 
   document.addEventListener('click', e => {
     if (e.target.closest('#overviewBtn')) return; // the network button opens the overview and nothing else, though it sits on the hub card
-    const f = e.target.closest('[data-f]');
-    if (f) { setFilter(f.dataset.f); return; }
     if (e.target.closest('.sentence')) return; // choosing in a blank does not open the card
     if (e.target.closest('[data-toggleall]')) { const open = !sections().some(d => d.open); sections().forEach(d => { d.open = open; }); syncToggleAll(); return; }
     const go = e.target.closest('[data-go]');
