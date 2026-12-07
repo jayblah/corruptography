@@ -25,6 +25,7 @@ add(T.GOV, [
   ['warren.senate.gov', 'Sen. Warren (official site)', 'A senator\'s own letters and releases. Official, but one member\'s position.'],
   ['merkley.senate.gov', 'Sen. Merkley (official site)', 'A senator\'s own letters and releases.'], ['blumenthal.senate.gov', 'Sen. Blumenthal (official site)', 'A senator\'s own letters and releases.'],
   ['warner.senate.gov', 'Sen. Warner (official site)', 'A senator\'s own letters and releases.'],
+  ['chinaselectcommittee.house.gov', 'House Select Committee on the CCP', 'The committee\'s own releases (majority staff). Official, attributed on the cards.'],
   ['democrats-judiciary.house.gov', 'House Judiciary Committee Democrats', 'Minority-party committee staff. A real record of the letters, but partisan. Attributed on the cards.'],
   ['oversightdemocrats.house.gov', 'House Oversight Committee Democrats', 'Minority-party committee staff. A real record of the letters, but partisan.'],
   ['democrats-foreignaffairs.house.gov', 'House Foreign Affairs Committee Democrats', 'Minority-party committee staff.'],
@@ -120,13 +121,14 @@ D['prasad.dyson.cornell.edu'] = [T.ORG, 'Cornell University (faculty page)', 'An
 D['documentcloud.org'] = [T.ORG, 'DocumentCloud (document host)', 'Hosts a primary document (a brochure). Check who uploaded it.'];
 D['newstracs.com'] = [T.REVIEW, 'NewsTRACS', 'Publisher unclear to me; it is a research roundup, not a newsroom. Please check.'];
 
-// Sites the owner has ruled aggregators (2026-12-06). Add a site here and move its entry out of the tiers above.
+// Sites the owner has ruled aggregators (2026-12-06 and later). Add a site here and move its entry out of the tiers above.
 const AGGREGATORS = [
   ['ibtimes.co.uk', 'International Business Times UK', 'Aggregator. Cite the outlet or record it rewrites.'], ['econotimes.com', 'EconoTimes', 'Aggregator. Cite the outlet it rewrites.'],
   ['news.bitcoin.com', 'Bitcoin.com News', 'Aggregator.'], ['cryptobriefing.com', 'Crypto Briefing', 'Aggregator.'], ['beincrypto.com', 'BeInCrypto', 'Aggregator.'], ['bitcoinist.com', 'Bitcoinist', 'Aggregator.'],
   ['cryptotimes.io', 'The Crypto Times', 'Aggregator.'], ['crypto.news', 'Crypto.news', 'Aggregator.'], ['coininsider.org', 'CoinInsider', 'Aggregator.'], ['benzinga.com', 'Benzinga', 'Aggregator of market news.'],
   ['stocktitan.net', 'Stock Titan', 'Aggregator of filings and press releases. Cite the filing or the company\'s own release.'], ['unusualwhales.com', 'Unusual Whales', 'Aggregator. Cite the outlet it relays.'],
   ['fintechweekly.com', 'FinTech Weekly', 'Aggregator.'], ['commondreams.org', 'Common Dreams', 'Republisher. Cite the outlet or group it republishes.'],
+  ['heathercoxrichardson.substack.com', 'Heather Cox Richardson (Letters from an American)', 'Aggregator (ruled 2026-12-07): a commentary newsletter that gathers other outlets\' reporting. A good place to find stories, but cite the outlet or record she links, never the newsletter.'],
 ];
 AGGREGATORS.forEach(([dom, name, note]) => { D[dom] = [T.AGG, name, note]; });
 
