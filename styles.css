@@ -332,7 +332,7 @@ dialog h2 { margin: 0 0 8px; font-size: 1.15rem; }
 /* Reach into government: one line inside the hub card */
 .totals { text-wrap: balance; margin: 14px auto 0; max-width: 56rem; font-size: 1rem; line-height: 1.5; color: var(--hero-white); cursor: default; }
 .totals .nw { white-space: nowrap; }
-.totals .fig { font-size: 1.4rem; font-weight: 800; letter-spacing: -.01em; line-height: 1; color: var(--money); }
+.totals .fig { font-weight: 700; color: var(--money); } /* the colour sets a figure apart; it stays the size of the sentence */
 .heroend { width: fit-content; max-width: 100%; box-sizing: border-box; margin: 14px auto 0; padding: 6px 22px 8px; border-radius: 18px; background: color-mix(in srgb, #000 24%, transparent); border: 1px solid color-mix(in srgb, var(--hero-white) 20%, transparent); } /* the filter is a control: an inset band, apart from the headline fact above it */
 .heroend .count { position: relative; z-index: 1; margin: 0; min-height: 0; font-size: .9rem; line-height: 1.6; color: var(--hero-ink); }
 .heroend .count:empty { display: none; }
@@ -433,4 +433,5 @@ marker.line path, marker.hollow path { fill: none; stroke: var(--c); stroke-widt
 #options input { accent-color: var(--accent); margin-right: 6px; }
 footer .opts { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 2px 10px; font-size: .78rem; }
 footer .opts .ic { width: 1.15em; height: 1.15em; }
+@media (max-width: 27.5em) { footer .opts .lbl { display: none; } } /* too narrow for the word beside the icon (in em, so a larger text size switches sooner); the button keeps its name from aria-label */
 @media (max-width: 480px) { .dhead.haspic { grid-template-columns: 1fr; justify-items: center; } .dhead.haspic .dtext { justify-self: stretch; margin-top: 8px; } } /* on a phone the portrait sits above the name instead of squeezing the text */
