@@ -15,8 +15,7 @@ const { loadData } = require('../data-loader');
 
 // The filter bar, the dialogs and the footer are the same on every map, so those states are scanned once, on the home page.
 const CHROME_STATES = [
-  ['filtered by a Gave choice', async p => { await p.click('[data-dd=gave]'); await p.click('input[data-f=fund]'); }],
-  ['Got open with a choice made', async p => { await p.click('[data-dd=got]'); await p.click('input[data-f="gov:official"]'); }],
+  ['the sentence with a choice made in each blank', async p => { await p.selectOption('select.slot[data-slot=given]', 'fund'); await p.selectOption('select.slot[data-slot=got]', { index: 1 }).catch(() => {}); }],
   ['the person menu open', async p => { await p.click('[data-dd=who]'); }],
   ['help panel open', async p => { await p.click('#helpBtn'); }],
   ['options dialog open', async p => { await p.click('#optionsBtn'); }],
@@ -26,7 +25,7 @@ const CHROME_STATES = [
 const contentStates = id => [
   ['home', async () => {}],
   ...(id ? [['card pinned', async p => { await p.click(`.card[data-id=${id}] .n`); }]] : []),
-  ['filtered by a Gave choice', async p => { await p.click('[data-dd=gave]'); await p.click('input[data-f=fund]'); }],
+  ['filtered by a choice in the sentence', async p => { await p.selectOption('select.slot[data-slot=given]', 'fund'); }],
   ['the Network open', async p => { await p.click('#overviewBtn'); }],
 ];
 // Every map in people.js: its page, and the states worth scanning on it.

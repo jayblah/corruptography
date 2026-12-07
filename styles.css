@@ -110,26 +110,20 @@ input[type=search] { box-sizing: border-box; height: 2.4rem; padding: 0 12px; bo
 
 /* filter bar and legend */
 .bar { position: relative; z-index: 15; background: var(--panel); border-bottom: 1px solid var(--line); padding: 8px 18px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; font-size: .82rem; color: var(--mute); }
-/* chips with a colour wear their association's colour: outlined when off, filled when on */
-.chip.tinted { border: 2px solid var(--k); color: var(--k); padding: 3px 12px; display: inline-flex; align-items: center; gap: 5px; }
-.chip.tinted.on { background: var(--ks); border-color: var(--ks); color: var(--on-ks, #fff); }
 .chip .ic { width: 1.1em; height: 1.1em; }
-.chip.tinted.none { border-style: dashed; border-color: var(--ctl); color: var(--mute); } /* a filter that would leave no cards: still usable, drawn quietly (a muted colour that keeps its contrast) */
-.opt.none { color: var(--mute); }
-.opt.none .ic { color: var(--mute); }
 .chip.parent::after { content: ""; width: .45em; height: .45em; margin: -.2em 0 0 3px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s; } /* a chevron: this filter has sub-filters */
 .chip.parent[aria-expanded="true"]::after { margin-top: .2em; transform: rotate(-135deg); }
 .chip[aria-pressed="true"]::before { content: "\2713"; font-weight: 700; } /* a tick: the chips are checkboxes, several can be on */
+.sentence { margin: 14px 0 0; font-size: 1rem; line-height: 2.2; color: var(--hero-ink); cursor: default; }
+.sentence .sname { font-weight: 700; }
+.sentence select { font: inherit; font-weight: 700; color: var(--ink); background: var(--panel); border: 2px solid var(--ctl); border-radius: 99px; padding: 2px 10px; margin: 0 2px; max-width: 100%; cursor: pointer; } /* a blank in the sentence: a pill with a native menu */
+.sentence select.on { border-color: var(--ks, var(--accent)); background: var(--accent); color: var(--on-accent); }
 .count { color: var(--mute); font-size: .82rem; margin-left: 4px; }
 .dd { position: relative; display: inline-block; }
-.dd-n { font-weight: 700; }
 /* a dropdown of checkboxes under its button; it opens over the cards */
 .ddmenu { position: absolute; top: calc(100% + 4px); left: 0; z-index: 15; display: flex; flex-direction: column; min-width: 15rem; padding: 6px; background: var(--panel); border: 2px solid var(--k); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
 .opt { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; color: var(--ink); font-size: .9rem; cursor: pointer; }
 .opt:hover { background: var(--line); }
-.opt input { width: 1.1em; height: 1.1em; margin: 0; accent-color: var(--ks); cursor: pointer; }
-.opt .ic { color: var(--k); }
-.opt .num { margin-left: auto; padding-left: 12px; color: var(--mute); font-variant-numeric: tabular-nums; }
 .linkbtn { margin-left: 6px; color: var(--accent); font-size: inherit; text-decoration: underline; }
 .ln { width: 48px; height: 20px; flex: none; overflow: visible; }
 .who-btn { display: inline-flex; align-items: center; gap: 6px; padding: 2.2px 12px; border-width: 2px; font-weight: 700; } /* the same height and border as the filter chips; it is a choice of person, not a filter, so it has no colour of its own */
@@ -137,7 +131,6 @@ input[type=search] { box-sizing: border-box; height: 2.4rem; padding: 0 12px; bo
 .opt .pic { width: 24px; height: 24px; border-width: 1px; }
 .opt { text-decoration: none; }
 .opt[aria-current=page] { font-weight: 700; }
-.sep { align-self: center; width: 1px; height: 22px; margin: 0 4px; background: var(--line); } /* between the picker, the fixed filters and this person's filters */
 .key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: .72rem; color: var(--mute); }
 .key .kt { margin-right: 2px; }
 .key .pill { font-size: .7rem; padding: 1px 7px; cursor: default; }
@@ -181,7 +174,6 @@ svg#ov { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; 
   main { flex-direction: column; }
 }
 /* phones: keep the chrome small so the cards get the screen. The header is one row (title, search, filter funnel, help) and the filter chips open below it from the funnel. */
-.ftoggle { display: none; }
 @media (max-width: 700px) {
   header { padding: 6px 12px; gap: 6px 8px; flex-wrap: wrap; align-items: center; }
   h1 { font-size: 1.3rem; }
@@ -189,23 +181,12 @@ svg#ov { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; 
   /* two rows: the title and the buttons, then the search box across the full width (squeezed beside four buttons it showed only "Sea") */
   .tools { display: contents; }
   .brand { order: 1; flex: 1; min-width: 0; }
-  header .ftoggle, #helpBtn { order: 2; }
+  #helpBtn { order: 2; }
   .search { order: 3; flex: 1 0 100%; min-width: 0; }
   input[type=search] { width: 100%; box-sizing: border-box; height: 36px; padding-top: 0; padding-bottom: 0; }
   header #helpBtn { width: 36px; height: 36px; min-height: 0; } /* the same height as the search box (a touch screen would otherwise make the button 40px) */
   .bar { padding: 4px 12px; gap: 6px; }
-  header .ftoggle { position: relative; display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; min-height: 0; padding: 0; }
-  .ftoggle .ic { width: 1.15rem; height: 1.15rem; }
-  .ftoggle[aria-expanded="true"] { background: var(--line); }
-  .ftoggle .dd-n { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 99px; background: var(--accent); color: var(--on-accent); font-size: .7rem; line-height: 16px; text-align: center; }
-  .ftoggle .dd-n:empty { display: none; }
-  .sep { flex-basis: 100%; width: auto; height: 0; margin: 0; background: none; } /* a break: each group gets its own row */
-  .bar:not(.open) .filters > :is(.chip, .dd:not(.who), .sep) { display: none; } /* collapsed: only the person picker, the match count and Clear show */
-  .bar:not(.open) .key { display: none; } /* the key opens with the filters on a phone */
-  .dd { position: static; } /* the menu opens across the whole bar, not under a button near the edge */
-  .ddmenu { left: 12px; right: 12px; min-width: 0; }
-  .dd.who { position: relative; } /* the person menu hangs from its own button; the filter menus span the bar */
-  .who .ddmenu { left: 0; right: auto; min-width: 14rem; }
+  .key { display: none; } /* the key of badges takes room a phone does not have; the help panel explains the marks */
 }
 
 /* badges */

@@ -46,14 +46,16 @@ frame.addEventListener('load', async () => {
       const cats = [...new Set($$('.card:not(.gone)').map(c => c.className.match(/cat-(\w+)/)[1]))].filter(k => k !== N[DATA.hub].cat);
       return $$('.glabel').length === cats.length && cats.every(k => $$('.glabel').some(l => l.dataset.cat === k && l.parentElement === $$(`.card.cat-${k}:not(.gone)`)[0]));
     };
+    // the filter is a sentence in the hub card: each blank is a menu with one choice; chip(key) toggles that choice
+    const blankOf = k => $(`.sentence select.slot[data-slot=${['fund', 'foreign'].includes(k) ? 'given' : 'got'}]`);
+    const chip = k => { const m = blankOf(k); return m && [...m.options].some(o => o.value === k) ? { click() { m.value = m.value === k ? '' : k; m.dispatchEvent(new win.Event('change', { bubbles: true })); }, get checked() { return m.value === k; } } : null; };
     check('each group has one name tab, on its first card', tabsOk(), `${$$('.glabel').length} tabs`);
-    $('input[data-f=fund]').click();
+    chip('fund').click();
     check('a filter keeps a tab on the first card of each group still showing', tabsOk() && $$('.glabel').length > 0, `${$$('.glabel').length} tabs`);
     $('#count [data-clear]').click();
 
     check('every icon on the page draws something', [...$$('svg.ic')].every(v => v.children.length > 0), `${[...$$('svg.ic')].filter(v => !v.children.length).length} empty`);
     // filters, badges and the result count
-    const chip = id => $(`.chip[data-f="${id}"], input[data-f="${id}"]`); // a chip, or a checkbox in a dropdown
     if (chip('fund')) {
       chip('fund').click();
       const moneyExpected = expected(n => n.fund || n.settle);
@@ -84,35 +86,34 @@ frame.addEventListener('load', async () => {
     $('#count [data-clear]').click();
     check('Clear resets all the chosen filters', dimmed() === 0 && (!second || !chip(second).checked) && !chip('fund').checked);
 
-    // dropdowns: a group of checkboxes; any chosen option matches
-    const menu = id => $(`#dd-${id}`), opener = id => $(`[data-dd=${id}]`);
-    check('the dropdown menus start closed', $$('.ddmenu').every(m => m.hidden) && opener('gave').getAttribute('aria-expanded') === 'false');
-    const hasGot = !!opener('got'); // a map with no pardons, dropped cases, posts or contracts has no Got menu
-    opener('gave').click();
-    check('opening Gave shows its options', !menu('gave').hidden && menu('gave').querySelectorAll('input').length > 0 && opener('gave').getAttribute('aria-expanded') === 'true');
-    if (hasGot) {
-      opener('got').click();
-      check('opening another dropdown closes the first', menu('gave').hidden && !menu('got').hidden);
+    // the sentence: the hub's name, then a blank for what the cards paid and one for what they received
+    const blanks = $$('.hero .sentence select.slot');
+    check('the hub card carries the sentence with a blank for each kind of choice this map has', blanks.length >= 1 && $('.hero .sentence').textContent.includes(N[DATA.hub].name) && blanks.every(m => m.options[0].value === '' && m.options.length > 1));
+    check('the old filter menus are gone', !$('[data-dd=gave], [data-dd=got], #fToggle'));
+    win.getSelection && win.getSelection().removeAllRanges();
+    blanks[0].dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+    check('clicking a blank does not open the card', !$('.card.sel') && !$('#card').open);
+    // choosing a second option in the same blank replaces the first
+    const given = $('.sentence select.slot[data-slot=given]');
+    if (given && given.options.length > 2) {
+      const [k1, k2] = [given.options[1].value, given.options[2].value], has = k => n => k === 'fund' ? n.fund || n.settle : n[k];
+      chip(k1).click();
+      const first = shown();
+      chip(k2).click();
+      check('a second choice in a blank replaces the first', given.value === k2 && first === expected(has(k1)) && shown() === expected(has(k2)), `${first} then ${shown()}`);
+      chip(k2).click();
     }
+    check('choosing anything again clears the filter', dimmed() === 0 && !blanks.some(m => m.value));
+    // the person menu is the one dropdown left
+    const menu = id => $(`#dd-${id}`), opener = id => $(`[data-dd=${id}]`);
+    check('the person menu starts closed', menu('who').hidden && opener('who').getAttribute('aria-expanded') === 'false');
+    opener('who').click();
+    check('opening the person menu shows everyone with a map', !menu('who').hidden && menu('who').querySelectorAll('a').length === DIRECTORY.length);
     doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     check('Escape closes an open dropdown', $$('.ddmenu').every(m => m.hidden));
-    opener('gave').click();
+    opener('who').click();
     doc.body.click();
-    check('a click elsewhere closes the menu', menu('gave').hidden);
-    // two options in one menu: any chosen option matches, and the button counts them
-    const gaveKeys = ['fund', 'foreign'].filter(k => chip(k));
-    if (gaveKeys.length >= 2) {
-      const [a, b] = gaveKeys, has = k => n => k === 'fund' ? n.fund || n.settle : n[k]; // the Money filter also takes settlements
-      chip(a).click();
-      const only = shown();
-      chip(b).click();
-      const either = expected(n => has(a)(n) || has(b)(n));
-      check('a chosen option narrows Gave, and two options show either', only === expected(has(a)) && shown() === either, `${only} then ${shown()}, expected ${either}`);
-      check('the dropdown button shows how many options are on', opener('gave').textContent.includes('(2)') && opener('gave').classList.contains('on'));
-      chip(a).click();
-      chip(b).click();
-    }
-    check('unchecking every option clears the filter', dimmed() === 0 && !opener('gave').classList.contains('on'));
+    check('a click elsewhere closes the menu', menu('who').hidden);
 
     // search
     const q = $('#q');
@@ -133,7 +134,7 @@ frame.addEventListener('load', async () => {
 
     win.location.hash = `#card=${pinId}&filter=fund`;
     await wait(100);
-    check('the address restores a card and a filter', $('#cardBody h2').textContent === N[pinId].name && $('input[data-f=fund]').checked);
+    check('the address restores a card and a filter', $('#cardBody h2').textContent === N[pinId].name && chip('fund').checked);
     doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     check('Escape clears the selection and the address', !$('.card.sel') && !win.location.hash.includes('card='));
     check('unpinning leaves no stale pressed state on card names', !$$('.card .n[aria-pressed]').length);
