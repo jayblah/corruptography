@@ -63,6 +63,7 @@ function pageFor(master, page, data) {
   };
   const siteUrl = master.match(/<meta property="og:url" content="([^"]*)"/)[1];
   let html = master.split(PAGES[0].data + '?v=').join(page.data + '?v=');
+  if (page.html.includes('/')) html = html.replace('<meta charset="utf-8">', () => '<meta charset="utf-8">\n<base href="' + '../'.repeat(page.html.split('/').length - 1) + '">'); // a page in a folder finds styles.css, the scripts, data/ and img/ at the site's root
   const brand = ' | Corruptography™', title = data.pageTitle.length + brand.length <= 72 ? data.pageTitle + brand : data.pageTitle; // the keywords first, the brand after them when it fits
   const url = page.html === PAGES[0].html ? siteUrl : siteUrl + page.html; // the home page (the master) is the site's own address
   html = html.replace(/<title>[^<]*<\/title>/, () => '<title>' + title.replace(/&/g, '&amp;') + '</title>');
@@ -103,6 +104,7 @@ if (require.main === module) {
   const master = inject(raw.replace(/\r\n/g, '\n'), render(loadData(PAGES[0].data))); // the master first, so the others copy its fresh shell
   for (const page of PAGES) {
     const html = pageFor(master, page, loadData(page.data));
+    fs.mkdirSync(require('path').dirname(page.html), { recursive: true });
     fs.writeFileSync(page.html, crlf ? html.replace(/\n/g, '\r\n') : html);
     console.log(`wrote ${page.html} (${html.length} characters)`);
   }

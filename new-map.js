@@ -17,7 +17,7 @@ if (!/^[a-z][a-z0-9]*$/.test(id)) { console.error('The id is lowercase letters a
 if (!/^[A-Za-z][A-Za-z0-9]*$/.test(hub)) { console.error('The hub card id is letters and digits, such as Lutnick.'); process.exit(1); }
 if (!/^https:\/\/en\.wikipedia\.org\/wiki\//.test(wiki)) { console.error('Give the English Wikipedia address of the person.'); process.exit(1); }
 
-const dataFile = `data/${id}.js`, page = `${id}.html`;
+const dataFile = `data/${id}.js`, page = `maps/${id}.html`;
 if (fs.existsSync(dataFile) || fs.existsSync(page)) { console.error(`${dataFile} or ${page} already exists.`); process.exit(1); }
 const DIRECTORY = require('./people');
 if (DIRECTORY.some(p => p.id === id || p.hub === hub && p.data === dataFile)) { console.error(`people.js already lists ${id}.`); process.exit(1); }
