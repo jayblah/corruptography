@@ -114,8 +114,8 @@ frame.addEventListener('load', async () => {
     check('the name is a menu of everyone with a map, set to this map\'s person', !!who && who.options.length === DIRECTORY.length && who.selectedOptions[0].textContent === N[DATA.hub].name && [...who.options].every(o => DIRECTORY.some(p => p.href === o.value)));
     check('no name filter is left in the bar', !$('#filters .who, #filters [data-dd], #fToggle') && !$$('.ddmenu').length);
     // the headline figures under the name: one tile each, a figure then what it counts
-    const wantTiles = N[DATA.hub].totals || [];
-    check('each headline figure is a tile with its figure and what it counts', $$('.hero .totals .tot').length === wantTiles.length && wantTiles.every((t, i) => { const el = $$('.hero .totals .tot')[i]; return el.querySelector('.fig').textContent === t.figure && el.querySelector('.lab').textContent === t.label; }));
+    const wantLines = N[DATA.hub].totals || [];
+    check('the headline is one plain sentence per figure, with its figure picked out', $$('.hero .totals').length === (wantLines.length ? 1 : 0) && (!wantLines.length || ($('.hero .totals').textContent.replace(/\s*\u2192\s*/g, ' ').replace(/\s+/g, ' ').trim() === wantLines.map(t => t.replace(/[{}]/g, '')).join(' ') && $$('.hero .totals .fig').length === wantLines.length)), $('.hero .totals') && $('.hero .totals').textContent);
     check('the counts of government ties are gone from the hero card', !$('.hero .reach, .hero .stat'));
     // the result line: a few matches are named, each a link to its card
     const toggleSlot = (slot, v) => { const m = $(`.sentence select.slot[data-slot=${slot}]`); if (m) { m.value = v; m.dispatchEvent(new win.Event('change', { bubbles: true })); } };
