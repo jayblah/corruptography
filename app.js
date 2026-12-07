@@ -372,7 +372,7 @@
     $('#count').innerHTML = k === null ? ''
       : !k ? '<span>No matches. Choose anything in a blank, or change the search.</span>'
       : named.length && named.length <= MAX_NAMES ? `<span class="what">${what}</span>${LIST.format(named.map(id => `<button type="button" class="linkbtn" data-go="${esc(id)}">${esc(N[id].name)}</button>`))}`
-      : `<span class="what">${what}</span>${k} of ${TOTAL} cards`;
+      : `${k} of ${TOTAL} cards match`;
   };
   const filterActive = () => sel.size > 0 || !!term.trim();
   function applyFilter() {
