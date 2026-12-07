@@ -223,7 +223,7 @@ button.pill:hover { filter: brightness(1.12); }
 @media (min-width: 901px) { .card.hero { display: flex; flex-direction: column; justify-content: center; } }
 @media (min-width: 1200px) { .card.hero { padding-right: calc(var(--herow) + 11px); } }
 .card.hero .n { color: var(--hero-white); font-size: 1.75rem; text-align: center; }
-.card.hero .s, .card.hero .r { color: var(--hero-ink); }
+.card.hero .s, .card.hero .r { color: var(--hero-ink); font-size: .95rem; } /* the hub's lines under the name read at one size with the headline below them */
 /* Spotlight: cards outside the highlighted set turn flat grey but stay fully legible (no opacity fade) */
 .card.gone { display: none; } /* filtered out: removed from the layout so the remaining cards close up */
 .card.dim { background: var(--panel); border: 2px solid var(--line); box-shadow: none; } /* everything outside the spotlight loses its colour... */
@@ -332,9 +332,9 @@ dialog h2 { margin: 0 0 8px; font-size: 1.15rem; }
 .dpic figcaption { margin-top: 5px; font-size: .68rem; line-height: 1.25; color: var(--mute); text-align: center; }
 .dpic a { color: inherit; }
 /* Reach into government: one line inside the hub card */
-.totals { text-wrap: balance; margin: 14px auto 0; max-width: 44rem; font-size: 1.05rem; line-height: 1.5; color: var(--hero-white); cursor: default; }
+.totals { text-wrap: balance; margin: 14px auto 0; max-width: 44rem; font-size: 1rem; line-height: 1.5; color: var(--hero-white); cursor: default; }
 .totals .nw { white-space: nowrap; }
-.totals .fig { font-size: 1.7rem; font-weight: 800; letter-spacing: -.01em; line-height: 1; color: var(--money); }
+.totals .fig { font-size: 1.4rem; font-weight: 800; letter-spacing: -.01em; line-height: 1; color: var(--money); }
 .heroend { width: fit-content; max-width: 100%; box-sizing: border-box; margin: 14px auto 0; padding: 6px 22px 8px; border-radius: 18px; background: color-mix(in srgb, #000 24%, transparent); border: 1px solid color-mix(in srgb, var(--hero-white) 20%, transparent); } /* the filter is a control: an inset band, apart from the headline fact above it */
 .heroend .count { position: relative; z-index: 1; margin: 0; min-height: 0; font-size: .9rem; line-height: 1.6; color: var(--hero-ink); }
 .heroend .count:empty { display: none; }
