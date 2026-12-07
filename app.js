@@ -377,7 +377,7 @@
   const showCount = k => {
     const name = sel.size ? `${[...sel].map(f => esc(FILTERS[f].name)).join(' + ')} · ` : '';
     // the matches are shown by the cards themselves, so only "no matches" is written on screen; a screen reader hears the count
-    $('#count').innerHTML = k === null ? '' : `<span class="${k ? 'sr' : ''}">${name}${k ? `${k} of ${TOTAL} shown` : 'No matches'}</span> <button type="button" class="linkbtn" data-clear>Clear</button>`;
+    $('#count').innerHTML = k === null ? '' : k ? `<span class="sr">${name}${k} of ${TOTAL} shown</span>` : '<span>No matches. Choose anything in a blank, or change the search.</span>';
   };
   function applyFilter() {
     if (pinned) return;
@@ -394,7 +394,6 @@
   }
   function clearSelection() { unpin(); if (cardDlg.open) cardDlg.close(); reset(); syncUrl(); }
   const setFilter = k => { if (!sel.delete(k)) { (slotOf(k) || { keys: [] }).keys.forEach(x => sel.delete(x)); sel.add(k); } syncButtons(); clearSelection(); }; // a filter is switched on or off; it takes the place of any other choice in its blank
-  function resetAll() { sel.clear(); setTerm(''); syncButtons(); clearSelection(); } // Clear: no filters, no search
   function setTerm(value) { term = value; searchBox.value = value; searchClear.hidden = !value; } // the search text and its box, kept in step
   function pin(id) {
     unpin();
@@ -737,7 +736,6 @@
 
   document.addEventListener('click', e => {
     if (e.target.closest('#overviewBtn')) return; // the network button opens the overview and nothing else, though it sits on the hub card
-    if (e.target.closest('[data-clear]')) { resetAll(); return; }
     const f = e.target.closest('[data-f]');
     if (f) { setFilter(f.dataset.f); return; }
     if (e.target.closest('.sentence')) return; // choosing in a blank does not open the card
