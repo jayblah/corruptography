@@ -32,7 +32,7 @@ function render(data) {
 
   const out = [
     '<div class="nojs">',
-    `<h2>${esc(N[HUB].name)}'s Network</h2>`,
+    `<h2>${esc(N[HUB].name)}'s Corruptograph</h2>`,
     '<p>This map is interactive and needs JavaScript. Without it, this page lists everything on the map as text.</p>',
     `<h3>${esc(N[HUB].name)}</h3>`,
     `<ul>${person(N[HUB])}</ul>`,
@@ -41,7 +41,7 @@ function render(data) {
     const ids = Object.keys(N).filter(id => N[id].cat === cat);
     if (ids.length) out.push(`<h3>${esc(CAT[cat])}</h3>`, `<ul>${ids.map(id => person(N[id])).join('\n')}</ul>`);
   }
-  out.push('<h3>Other maps</h3>', `<ul>${PEOPLE.filter(p => p.hub !== HUB).map(p => `<li><a href="${esc(p.href)}">${esc(p.name)}'s Network</a></li>`).join('')}</ul>`); // so a crawler reaches every map from every page
+  out.push('<h3>Other maps</h3>', `<ul>${PEOPLE.filter(p => p.hub !== HUB).map(p => `<li><a href="${esc(p.href)}">${esc(p.name)}'s Corruptograph</a></li>`).join('')}</ul>`); // so a crawler reaches every map from every page
   out.push('</div>');
   return out.join('\n');
 }
