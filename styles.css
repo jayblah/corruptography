@@ -17,7 +17,7 @@
   --on-accent: light-dark(#ffffff, #0f121a); /* text on an accent background */
   --money-light: #006b24; --money-dark: #39ff7a; /* >= 4.5:1 on every card tint in the matching theme */
   --money: light-dark(var(--money-light), var(--money-dark));
-  --num-light: #8a3b00; --num-dark: #ffc15e; /* other figures (counts, percentages, months): >= 4.5:1 on every card tint */
+  --num-light: #8a3b00; --num-dark: #ffc15e; /* percentages: >= 4.5:1 on every card tint */
   --num: light-dark(var(--num-light), var(--num-dark));
 
   /* the hub card is dark in both themes */
