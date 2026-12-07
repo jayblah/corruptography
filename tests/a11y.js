@@ -23,7 +23,7 @@ const CHROME_STATES = [
 // What differs from map to map is its cards, so these states run on every map, built from its own data file.
 const contentStates = id => [
   ['home', async () => {}],
-  ...(id ? [['card pinned', async p => { await p.evaluate(() => document.querySelectorAll('.sentence select.slot:not(.who)').forEach(m => { m.value = ''; m.dispatchEvent(new Event('change', { bubbles: true })); })); await p.click(`.card[data-id=${id}] .n`); }]] : []),
+  ...(id ? [['card pinned', async p => { await p.click(`.card[data-id=${id}] .n`); }]] : []),
   ['filtered by a choice in the sentence', async p => { await p.selectOption('select.slot[data-slot=given]', 'fund'); }],
   ['the Network open', async p => { await p.click('#overviewBtn'); }],
 ];
