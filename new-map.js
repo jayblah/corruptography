@@ -32,7 +32,6 @@ const DATA={
  repo:"https://github.com/jayblah/corruptography",
  hubShort:${q(shortName)},
  pageTitle:${q(`${name} Corruption Map`)}, // edit: the page title and the title shown when the page is shared; put the keywords first
- reachLabel:"Government ties on this map",
  hub:${q(hub)},
  ingest:{ // whom the weekly digest looks up (ingest/ingest.js); add each person you add to the map
   donors:[{name:${q(`${last}, ${first}`)}}],
