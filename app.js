@@ -1,5 +1,5 @@
 // Network map behaviour. Content lives in the map's data file (data/<id>.js), styling in styles.css.
-// To add a badge/detail type or a filter chip, add one entry to facets.js (and, for a chip, to BAR below). The kinds of government reach (govKinds) are in each data file.
+// To add a badge or detail type, add one entry to facets.js. A new filter choice goes in SLOTS (the sentence in the hub card) below. The kinds of government reach (govKinds) are in each data file.
 (() => {
   'use strict';
   const { nodes: N, edges: E, cats: CAT, sections: SECTIONS, govKinds: GOV, portraits: PICS } = DATA;
@@ -124,12 +124,15 @@
   });
   FILTERS.fund.test = n => FACETS.find(f => f.key === 'fund').has(n) || FACETS.find(f => f.key === 'settle').has(n); // a settlement is money paid, so the Money filter takes it
   GOV.forEach(g => { FILTERS[`gov:${g.key}`] = { test: n => n.gov && n.gov.kinds.includes(g.key), name: g.menu || g.reach, color: g.color, icon: g.icon }; });
-  // The filter bar, left to right: two dropdowns of checkboxes that ask what a card gave and what it got. Within a menu any chosen option matches; a card must match every menu that has a choice.
-  // An option only appears when this person's map has at least one card that matches it, and a menu with no options is left out.
-  const BAR = [
-    { id: 'gave', name: 'Payments', title: 'What a card paid or gave', color: 'green', icon: 'fund', keys: ['fund', 'foreign'] },
-    { id: 'got', name: 'Outcomes', title: 'What a card received', color: 'navy', icon: 'official', keys: ['pardon', 'dropped', ...GOV.map(g => `gov:${g.key}`)] },
+  // The filter is a sentence in the hub card: "<Person> was given [money] and they got [a pardon]". Each blank is one choice (or anything), and the two combine:
+  // a card must fit every blank that has a choice. A choice only appears when this person's map has at least one card that fits it, and a blank with no choices is left out.
+  const SLOTS = [
+    { id: 'given', keys: ['fund', 'foreign'], label: 'What the cards paid' },
+    { id: 'got', keys: ['pardon', 'dropped', ...GOV.map(g => `gov:${g.key}`)], label: 'What the cards received' },
   ];
+  const PHRASE = { fund: 'money', foreign: 'foreign money', pardon: 'a pardon', dropped: 'a dropped case', 'gov:official': 'a government post', 'gov:contractor': 'a government contract' };
+  const phrase = k => PHRASE[k] || FILTERS[k].name.toLowerCase();
+  const slotOf = k => SLOTS.find(sl => sl.keys.includes(k));
 
   const facetHtml = {
     pills: (n, only = () => true) => [...FACETS.filter(only)].sort((a, b) => !!b.partyBadge - !!a.partyBadge).flatMap(f => f.badges ? f.badges(n) : []).map(s => pill(s.label, s.color, { icon: s.icon, f: s.f, title: s.title, compact: true })).join(''),
@@ -199,41 +202,27 @@
     $('#key').innerHTML = '<span class="kt">Badges on cards:</span> ' + specs.map(sp => pill(sp.plural || sp.label, sp.color, { icon: sp.icon, title: sp.title })).join(' ');
   }
   function renderChips() {
-    const option = k => `<label class="opt c-${FILTERS[k].color}"><input type="checkbox" data-f="${k}">${iconed(FILTERS[k].icon, `<span>${esc(FILTERS[k].name)}</span>`)}<span class="fig">${countWhere(FILTERS[k].test)}</span></label>`;
-    const dropdown = g => `<div class="dd c-${g.color}"><button type="button" class="btn chip tinted parent" data-dd="${g.id}" aria-expanded="false" aria-controls="dd-${g.id}" title="${esc(g.title)}">${iconed(g.icon, esc(g.name))}<span class="dd-n"></span></button>`
-      + `<div class="ddmenu" id="dd-${g.id}" role="group" aria-label="${esc(g.name)}: ${esc(g.title.toLowerCase())}" hidden>${g.options.map(option).join('')}</div></div>`;
-    // the funnel button in the header is only shown on a phone, where it opens and closes the chips (see styles.css)
-    $('#helpBtn').insertAdjacentHTML('beforebegin', `<button type="button" class="btn ftoggle" id="fToggle" aria-expanded="false" aria-controls="filters" aria-label="Filters" title="Filters">${icon('filter')}<span class="dd-n" aria-hidden="true"></span></button>`);
-    // the person picker comes first, then the menus; a thin rule (a line break on a phone) separates them
-    const sep = '<span class="sep" aria-hidden="true"></span>';
-    const menus = BAR.map(g => ({ ...g, options: g.keys.filter(k => countWhere(FILTERS[k].test)) })).filter(g => g.options.length);
-    $('#filters').insertAdjacentHTML('beforeend', picker() + sep + menus.map(dropdown).join('') + '<span id="count" class="count" aria-live="polite"></span>');
+    $('#filters').insertAdjacentHTML('beforeend', picker() + '<span id="count" class="count" aria-live="polite"></span>');
+  }
+  // the sentence in the hub card; its blanks are native menus, so a keyboard and a screen reader work without extra code
+  function sentence() {
+    const slots = SLOTS.map(sl => ({ ...sl, options: sl.keys.filter(k => countWhere(FILTERS[k].test)) })).filter(sl => sl.options.length);
+    if (!slots.length) return '';
+    const blank = sl => `<select class="slot" data-slot="${sl.id}" aria-label="${esc(sl.label)}"><option value="">anything</option>${sl.options.map(k => `<option value="${k}">${esc(phrase(k))}</option>`).join('')}</select>`;
+    const lead = { given: 'was given', got: slots.length > 1 ? 'and they got' : 'is tied to cards that got' };
+    return `<p class="sentence"><span class="sname">${esc(N[HUB].name)}</span> ${slots.map(sl => `${lead[sl.id]} ${blank(sl)}`).join(' ')}</p>`;
   }
   // The chosen filters: any number. Everything that sets a filter (chips, checkboxes, badges, counts) shows which ones are active.
   const sel = new Set();
-  const matchesSet = (n, set) => BAR.every(g => { const on = g.keys.filter(k => set.has(k)); return !on.length || on.some(k => FILTERS[k].test(n)); });
+  const matchesSet = (n, set) => SLOTS.every(sl => { const on = sl.keys.filter(k => set.has(k)); return !on.length || on.some(k => FILTERS[k].test(n)); });
   const matchesFilters = n => matchesSet(n, sel);
-  // a filter that would leave no cards, given the others already chosen, is greyed (it can still be chosen)
-  const leavesNone = k => !Object.values(N).some(n => matchesSet(n, new Set([...sel, k])));
   const syncButtons = () => {
     $$('[data-f]').forEach(b => {
       const on = sel.has(b.dataset.f);
       b.classList.toggle('on', on);
-      if (b.type === 'checkbox') b.checked = on;
-      else if (b.classList.contains('chip')) b.setAttribute('aria-pressed', on);
-      const none = !on && sel.size > 0 && leavesNone(b.dataset.f);
-      (b.closest('.opt') || b).classList.toggle('none', none);
-      (b.closest('.opt') || b).title = none ? 'No cards match with the filters already chosen' : '';
+      if (b.classList.contains('chip')) b.setAttribute('aria-pressed', on);
     });
-    $('#fToggle .dd-n').textContent = sel.size || '';
-    $('#fToggle').setAttribute('aria-label', sel.size ? `Filters (${sel.size} on)` : 'Filters');
-    BAR.filter(g => g.id).forEach(g => { // a dropdown's button shows how many of its options are on
-      const n = g.keys.filter(k => sel.has(k)).length, btn = $(`[data-dd="${g.id}"]`);
-      if (!btn) return;
-      btn.classList.toggle('on', n > 0);
-      btn.classList.toggle('none', !n && sel.size > 0 && g.keys.every(k => leavesNone(k)));
-      btn.querySelector('.dd-n').textContent = n ? `(${n})` : '';
-    });
+    $$('select.slot').forEach(m => { const sl = SLOTS.find(x => x.id === m.dataset.slot); m.value = sl.keys.find(k => sel.has(k)) || ''; m.classList.toggle('on', !!m.value); });
   };
   // open the named dropdown, or close it if it is open; no name closes them all
   const menuOpen = () => $('.ddmenu:not([hidden])');
@@ -285,7 +274,7 @@
     const groups = SECTIONS.map(([k]) => [k, Object.values(N).filter(n => n.cat === k)]).filter(([, ns]) => ns.length);
     // One grid of equal cards, no boxes around the groups (placeTabs names each group on its first card).
     const cells = groups.flatMap(([, ns]) => ns.map(n => card(n))).join('');
-    stage.insertAdjacentHTML('afterbegin', card(hub, { cls: 'hero', tail: totals + reach }) + cells);
+    stage.insertAdjacentHTML('afterbegin', card(hub, { cls: 'hero', tail: sentence() + totals + reach }) + cells);
     $$('.card').forEach(c => { els[c.dataset.id] = c; });
     placeTabs();
   }
@@ -418,7 +407,7 @@
     $$('.card.sel').forEach(c => { c.classList.remove('sel'); c.querySelector('.n').removeAttribute('aria-pressed'); });
   }
   function clearSelection() { unpin(); if (cardDlg.open) cardDlg.close(); reset(); syncUrl(); }
-  const setFilter = k => { if (!sel.delete(k)) sel.add(k); syncButtons(); clearSelection(); }; // a filter is switched on or off and the rest stay as they were
+  const setFilter = k => { if (!sel.delete(k)) { (slotOf(k) || { keys: [] }).keys.forEach(x => sel.delete(x)); sel.add(k); } syncButtons(); clearSelection(); }; // a filter is switched on or off; it takes the place of any other choice in its blank
   function resetAll() { sel.clear(); setTerm(''); syncButtons(); clearSelection(); } // Clear: no filters, no search
   function setTerm(value) { term = value; searchBox.value = value; searchClear.hidden = !value; } // the search text and its box, kept in step
   function pin(id) {
@@ -762,14 +751,13 @@
 
   document.addEventListener('click', e => {
     if (e.target.closest('#overviewBtn')) return; // the network button opens the overview and nothing else, though it sits on the hub card
-    const ft = e.target.closest('#fToggle');
-    if (ft) { toggleMenu(null); ft.setAttribute('aria-expanded', $('#bar').classList.toggle('open')); return; }
     const dd = e.target.closest('[data-dd]');
     if (dd) { toggleMenu(dd.dataset.dd); return; }
     if (!e.target.closest('.ddmenu')) toggleMenu(null); // a click anywhere else closes an open dropdown
     if (e.target.closest('[data-clear]')) { resetAll(); return; }
     const f = e.target.closest('[data-f]');
     if (f) { setFilter(f.dataset.f); return; }
+    if (e.target.closest('.sentence')) return; // choosing in a blank does not open the card
     if (e.target.closest('[data-toggleall]')) { const open = !sections().some(d => d.open); sections().forEach(d => { d.open = open; }); syncToggleAll(); return; }
     const go = e.target.closest('[data-go]');
     if (go && TOUCH.matches && go.matches('.gnode') && armed !== go.dataset.go) { armed = go.dataset.go; capOf(go); cardBody.querySelectorAll('.gnode.armed').forEach(g => g.classList.remove('armed')); go.classList.add('armed'); return; } // touch: the first tap reads
@@ -777,6 +765,13 @@
     if (e.target.closest('a')) return; // external links
     const c = cardOf(e.target);
     if (c) pin(c.dataset.id);
+  });
+  document.addEventListener('change', e => {
+    const m = e.target.closest ? e.target.closest('select.slot') : null;
+    if (!m) return;
+    SLOTS.find(x => x.id === m.dataset.slot).keys.forEach(k => sel.delete(k));
+    if (m.value) sel.add(m.value);
+    syncButtons(); clearSelection();
   });
   // the connection graph: its caption follows the bubble under the pointer or focus; Enter or Space opens the card
   const capOf = el => { const g = el && el.closest ? el.closest('.gnode[data-cap]') : null, cap = cardBody.querySelector('.gcap'); if (cap) cap.innerHTML = g ? g.dataset.cap : cap.dataset.idle; };
