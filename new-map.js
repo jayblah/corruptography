@@ -5,7 +5,7 @@
 // rebuilds the generated pages and the sitemap, and records the hub's Wikipedia source in sources-log.csv.
 // Then run `node hooks-edit.js add` so the new cards appear in the owner's hooks file.
 // What is left to do: write the cards and connections, the description and page title, the groups, the ingest block, and a portrait if a free photo exists.
-// The page, the deploy list, the sitemap, the person picker, the checks, the smoke and accessibility tests and the weekly digest all read people.js, so nothing else needs editing.
+// The page, the deploy list, the sitemap, the name menu, the checks, the smoke and accessibility tests and the weekly digest all read people.js, so nothing else needs editing.
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
