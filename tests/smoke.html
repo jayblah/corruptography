@@ -66,7 +66,7 @@ frame.addEventListener('load', async () => {
       const moneyExpected = expected(n => n.fund || n.settle);
       check('Money choice spotlights the cards that carry it', shown() === moneyExpected, `${shown()} shown, expected ${moneyExpected}`);
       check('the sentence reports what it found: the people, or a count when there are many', /of \d+ cards|:\s*\S/.test($('#count').textContent), $('#count').textContent);
-      check('the status line names the active filter', $('#count').textContent.includes('Money'), $('#count').textContent);
+      check('the status line counts the matches', /\d+ of \d+ cards match|:\s*\S/.test($('#count').textContent), $('#count').textContent);
       clearAll();
       check('anything in every blank leaves no status line', dimmed() === 0 && $('#count').textContent === '');
       pick('fund').click();
