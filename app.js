@@ -199,18 +199,14 @@
     FACETS.forEach(f => Object.values(N).forEach(n => (f.badges ? f.badges(n) : []).forEach(sp => { if (!seen.has(sp.label)) { seen.add(sp.label); specs.push(sp); } })));
     $('#key').innerHTML = '<span class="kt">Badges on cards:</span> ' + specs.map(sp => pill(sp.plural || sp.label, sp.color, { icon: sp.icon, title: sp.title })).join(' ');
   }
-  function renderChips() {
-    $('#filters').insertAdjacentHTML('beforeend', '<span id="count" class="count" aria-live="polite"></span>');
-  }
   // the sentence in the hub card; its blanks are native menus, so a keyboard and a screen reader work without extra code
   function sentence() {
     const slots = SLOTS.map(sl => ({ ...sl, options: sl.keys.filter(k => countWhere(FILTERS[k].test)) })).filter(sl => sl.options.length);
-    if (!slots.length) return '';
     const blank = sl => `<select class="slot" data-slot="${sl.id}" aria-label="${esc(sl.label)}"><option value="">anything</option>${sl.options.map(k => `<option value="${k}">${esc(phrase(k))}</option>`).join('')}</select>`;
     const lead = { given: 'was given', got: slots.length > 1 ? 'and they got' : 'is tied to cards that got' };
     const people = peopleList(), me = people.find(p => p.hub === HUB);
     const who = people.length ? `<select class="slot who" data-who aria-label="Whose map to show">${people.map(p => `<option value="${esc(p.href)}"${p === me ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select>` : `<span class="sname">${esc(N[HUB].name)}</span>`;
-    return `<p class="sentence">${who} ${slots.map(sl => `${lead[sl.id]} ${blank(sl)}`).join(' ')}</p>`;
+    return `<p class="sentence">${who} ${slots.map(sl => `${lead[sl.id]} ${blank(sl)}`).join(' ')} <span id="count" class="count" aria-live="polite"></span></p>`;
   }
   // The chosen filters: any number. Everything that sets a filter (chips, checkboxes, badges, counts) shows which ones are active.
   const sel = new Set();
@@ -555,7 +551,6 @@
 
   $('#overviewTitle').textContent = `${N[HUB].name}’s Network`; // whose network it is
   renderLegend();
-  renderChips();
   renderKey();
   renderStage();
   syncButtons();

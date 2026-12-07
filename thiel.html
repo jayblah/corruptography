@@ -24,7 +24,7 @@
      so the main area can stay hidden until it is built (no layout shift). Keep the storage key in step with STORE.theme in app.js. -->
 <script>try { var t = localStorage.getItem('corruptographyTheme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) { /* storage blocked */ } document.documentElement.classList.add('js');</script>
 <!-- The ?v= on these three files is the page version (shown in the header). Change it with: node bump-version.js <version> -->
-<link rel="stylesheet" href="styles.css?v=4.01.000">
+<link rel="stylesheet" href="styles.css?v=4.01.001">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://jayblah.github.io/corruptography/#site","url":"https://jayblah.github.io/corruptography/","name":"Corruptography"},{"@type":"WebPage","@id":"https://jayblah.github.io/corruptography/thiel.html#page","url":"https://jayblah.github.io/corruptography/thiel.html","name":"Peter Thiel's Network: Palantir, DOGE and the Trump Administration","description":"Sourced map of Peter Thiel's network in the Trump administration: Palantir, DOGE, Anduril, Vance and the donors and investors around them.","inLanguage":"en","isPartOf":{"@id":"https://jayblah.github.io/corruptography/#site"},"dateModified":"2026-12-06","about":{"@type":"Person","name":"Peter Thiel","sameAs":"https://en.wikipedia.org/wiki/Peter_Thiel"}}]}</script>
 </head><body>
 <header>
@@ -40,10 +40,9 @@
   <button id="helpBtn" class="btn" title="How to read this map and legend (?)" aria-label="How to read this map, and legend" aria-haspopup="dialog">?</button>
  </div>
 </header>
-<nav class="bar" id="bar" aria-label="Filters">
- <div class="filters" id="filters"></div>
+<div class="bar" id="bar">
  <div class="key" id="key"></div>
-</nav>
+</div>
 <main>
  <div id="offUp" class="off up" aria-hidden="true" hidden></div>
  <div id="offDown" class="off down" aria-hidden="true" hidden></div>
@@ -174,8 +173,8 @@
  <div id="cardBody"></div>
 </dialog>
 
-<script src="people.js?v=4.01.000"></script>
-<script src="facets.js?v=4.01.000"></script>
-<script src="data/thiel.js?v=4.01.000"></script>
-<script src="app.js?v=4.01.000"></script>
+<script src="people.js?v=4.01.001"></script>
+<script src="facets.js?v=4.01.001"></script>
+<script src="data/thiel.js?v=4.01.001"></script>
+<script src="app.js?v=4.01.001"></script>
 </body></html>
