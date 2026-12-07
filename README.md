@@ -33,7 +33,7 @@ Expect change. Cards are added, merged and removed, badges and groups are rename
 - `data-loader.js`: how the Node tools (`check.js`, `check-links.js`, `build-static.js`) read the data files.
 - `img/`: portraits of the people on the maps (Wikimedia Commons, freely licensed; credits live in each data file under `portraits`). People without a free photo show initials.
 - `build-static.js`: `node build-static.js` writes a plain-text copy of the whole map into `index.html` (inside `<noscript>`) for search engines, social-media crawlers and visitors with JavaScript off. Rerun it after changing a data file; `node check.js` fails if the copy is stale.
-- `social.png`: the preview image shown when the site is shared.
+- `social.png`: the preview image shown when the site is shared. `node make-social.js` rewrites it from the home page.
 - `robots.txt` and `sitemap.xml`: let search engines index every map. `node build-static.js` writes the sitemap from the maps and the date of each one's latest update, and `node check.js` fails if it is out of date. Every page also carries a canonical link and structured data (JSON-LD), built from its data file.
 
 ## Checks
