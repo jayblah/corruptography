@@ -132,6 +132,7 @@
   ];
   const PHRASE = { fund: 'money', foreign: 'foreign money', pardon: 'a pardon', dropped: 'a dropped case', 'gov:official': 'a government post', 'gov:contractor': 'a government contract' };
   const phrase = k => PHRASE[k] || FILTERS[k].name.toLowerCase();
+  const DEFAULTS = () => ['fund', 'gov:contractor'].filter(k => FILTERS[k] && countWhere(FILTERS[k].test));
   const slotOf = k => SLOTS.find(sl => sl.keys.includes(k));
 
   const facetHtml = {
@@ -186,14 +187,11 @@
         lg(sampleLine('plain'), 'Mutual or peer tie (no arrow)'),
       ]);
   }
-  // the person picker: the current person's portrait and name, and a menu of everyone with a map (each is a page of its own)
-  const picker = () => {
-    // listed by last name (a "Jr." does not count), then by full name, so the Trump family sit together; people.js keeps its own order because the first entry is the home page
+  // everyone with a map, for the name menu in the sentence: listed by last name (a "Jr." does not count), then by full name, so the Trump family sit together;
+  // people.js keeps its own order because the first entry is the home page
+  const peopleList = () => {
     const last = p => p.name.replace(/\s+(Jr|Sr)\.?$/, '').split(' ').pop();
-    const who = (typeof DIRECTORY === 'undefined' ? [] : [...DIRECTORY]).sort((a, b) => last(a).localeCompare(last(b)) || a.name.localeCompare(b.name)), me = who.find(p => p.hub === HUB) || { name: N[HUB].name };
-    const item = p => `<a class="opt" href="${esc(p.href)}"${p === me ? ' aria-current="page"' : ''}>${p.pic ? `<img class="pic" src="img/${esc(p.hub)}.webp" alt="" width="24" height="24" loading="lazy">` : `<span class="pic mono" aria-hidden="true">${esc(initials(p.name))}</span>`}<span>${esc(p.name)}</span></a>`;
-    return `<div class="dd who"><button type="button" class="btn chip parent who-btn" data-dd="who" aria-expanded="false" aria-controls="dd-who" title="Choose whose network to show"><span>${esc(me.name)}</span></button>`
-      + `<div class="ddmenu" id="dd-who" role="group" aria-label="Person" hidden>${who.map(item).join('')}</div></div>`;
+    return (typeof DIRECTORY === 'undefined' ? [] : [...DIRECTORY]).sort((a, b) => last(a).localeCompare(last(b)) || a.name.localeCompare(b.name));
   };
   // A key to the badges on the cards: the same coloured badges, with their words, for the ones this map uses (in the order a card shows them).
   function renderKey() {
@@ -202,7 +200,7 @@
     $('#key').innerHTML = '<span class="kt">Badges on cards:</span> ' + specs.map(sp => pill(sp.plural || sp.label, sp.color, { icon: sp.icon, title: sp.title })).join(' ');
   }
   function renderChips() {
-    $('#filters').insertAdjacentHTML('beforeend', picker() + '<span id="count" class="count" aria-live="polite"></span>');
+    $('#filters').insertAdjacentHTML('beforeend', '<span id="count" class="count" aria-live="polite"></span>');
   }
   // the sentence in the hub card; its blanks are native menus, so a keyboard and a screen reader work without extra code
   function sentence() {
@@ -210,7 +208,9 @@
     if (!slots.length) return '';
     const blank = sl => `<select class="slot" data-slot="${sl.id}" aria-label="${esc(sl.label)}"><option value="">anything</option>${sl.options.map(k => `<option value="${k}">${esc(phrase(k))}</option>`).join('')}</select>`;
     const lead = { given: 'was given', got: slots.length > 1 ? 'and they got' : 'is tied to cards that got' };
-    return `<p class="sentence"><span class="sname">${esc(N[HUB].name)}</span> ${slots.map(sl => `${lead[sl.id]} ${blank(sl)}`).join(' ')}</p>`;
+    const people = peopleList(), me = people.find(p => p.hub === HUB);
+    const who = people.length ? `<select class="slot who" data-who aria-label="Whose map to show">${people.map(p => `<option value="${esc(p.href)}"${p === me ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select>` : `<span class="sname">${esc(N[HUB].name)}</span>`;
+    return `<p class="sentence">${who} ${slots.map(sl => `${lead[sl.id]} ${blank(sl)}`).join(' ')}</p>`;
   }
   // The chosen filters: any number. Everything that sets a filter (chips, checkboxes, badges, counts) shows which ones are active.
   const sel = new Set();
@@ -222,18 +222,8 @@
       b.classList.toggle('on', on);
       if (b.classList.contains('chip')) b.setAttribute('aria-pressed', on);
     });
-    $$('select.slot').forEach(m => { const sl = SLOTS.find(x => x.id === m.dataset.slot); m.value = sl.keys.find(k => sel.has(k)) || ''; m.classList.toggle('on', !!m.value); });
+    $$('select.slot:not([data-who])').forEach(m => { const sl = SLOTS.find(x => x.id === m.dataset.slot); m.value = sl.keys.find(k => sel.has(k)) || ''; m.classList.toggle('on', !!m.value); });
   };
-  // open the named dropdown, or close it if it is open; no name closes them all
-  const menuOpen = () => $('.ddmenu:not([hidden])');
-  function toggleMenu(id) {
-    $$('.ddmenu').forEach(m => {
-      const open = m.hidden && m.id === `dd-${id}`;
-      m.hidden = !open;
-      $(`[data-dd="${m.id.slice(3)}"]`).setAttribute('aria-expanded', open);
-    });
-  }
-
   // ---------- cards and sections ----------
   // A person's portrait: a round photo when a freely licensed one exists, otherwise their initials in the card's colour.
   const initials = name => name.replace(/^(Lord|Fr\.|Dr\.)\s+/, '').split(/\s+/).filter(w => /^\p{L}/u.test(w)).map((w, i, a) => i === 0 || i === a.length - 1 ? w[0] : '').join('');
@@ -434,7 +424,7 @@
   function syncUrl() {
     const p = new URLSearchParams();
     if (pinned) p.set('card', pinned);
-    if (sel.size) p.set('filter', [...sel].join(','));
+    if (sel.size || DEFAULTS().length) p.set('filter', [...sel].join(',')); // an empty "filter=" keeps a cleared sentence cleared on reload
     if (term.trim()) p.set('q', term.trim());
     const h = p.toString();
     history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : ''));
@@ -442,7 +432,8 @@
   function applyHash() {
     const p = new URLSearchParams(location.hash.slice(1)), card = p.get('card');
     sel.clear();
-    (p.get('filter') || '').split(',').filter(k => FILTERS[k]).forEach(k => sel.add(k));
+    // a bare address opens with the defaults; "filter=" in the address means none
+    (p.has('filter') ? p.get('filter').split(',').filter(k => FILTERS[k]) : p.toString() ? [] : DEFAULTS()).forEach(k => sel.add(k));
     setTerm(p.get('q') || '');
     syncButtons();
     clearSelection();
@@ -732,7 +723,7 @@
   $('#helpBtn').addEventListener('click', toggleHelp);
 
   // keyboard shortcuts (ignored while typing)
-  const keyActions = { '?': toggleHelp, o: toggleOverview, '/': () => { searchBox.focus(); searchBox.select(); }, escape: () => { const m = menuOpen(); if (m) { toggleMenu(null); $(`[data-dd="${m.id.slice(3)}"]`).focus(); } else if (pinned) clearSelection(); else if (helpPanel.open) helpPanel.close(); } }; // Esc closes the card on top first (clearSelection closes its dialog)
+  const keyActions = { '?': toggleHelp, o: toggleOverview, '/': () => { searchBox.focus(); searchBox.select(); }, escape: () => { if (pinned) clearSelection(); else if (helpPanel.open) helpPanel.close(); } }; // Esc closes the card on top first (clearSelection closes its dialog)
   addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || document.activeElement.matches('textarea, input:not([type=checkbox])')) return;
     const act = keyActions[e.key.toLowerCase()];
@@ -751,9 +742,6 @@
 
   document.addEventListener('click', e => {
     if (e.target.closest('#overviewBtn')) return; // the network button opens the overview and nothing else, though it sits on the hub card
-    const dd = e.target.closest('[data-dd]');
-    if (dd) { toggleMenu(dd.dataset.dd); return; }
-    if (!e.target.closest('.ddmenu')) toggleMenu(null); // a click anywhere else closes an open dropdown
     if (e.target.closest('[data-clear]')) { resetAll(); return; }
     const f = e.target.closest('[data-f]');
     if (f) { setFilter(f.dataset.f); return; }
@@ -769,6 +757,7 @@
   document.addEventListener('change', e => {
     const m = e.target.closest ? e.target.closest('select.slot') : null;
     if (!m) return;
+    if (m.dataset.who !== undefined) { location.href = m.value; return; } // the name: another person's map
     SLOTS.find(x => x.id === m.dataset.slot).keys.forEach(k => sel.delete(k));
     if (m.value) sel.add(m.value);
     syncButtons(); clearSelection();

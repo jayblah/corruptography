@@ -13,7 +13,7 @@ Expect change. Cards are added, merged and removed, badges and groups are rename
 ## Using it
 
 - Hover a card to trace its connections; click it to pin it and read the details. Choosing a filter or clicking a government count on the main card spotlights the matching cards.
-- The filter is a sentence in the first card: "<Person> was given [money] and they got [a pardon]". The first blank holds money and foreign money (settlements count as money), the second a pardon, a dropped case, a government post or a contract. Each blank takes one choice, and a card must fit every blank that has one. A choice appears only when the map has a matching card. The maps cover money, power and corruption only. **Clear** resets the sentence and the search.
+- The filter is a sentence in the first card: "[Person] was given [money] and they got [a government contract]". The name is a menu too: it switches to another person's map. The page opens with money and contracts chosen (those the map has). The first blank holds money and foreign money (settlements count as money), the second a pardon, a dropped case, a government post or a contract. Each blank takes one choice, and a card must fit every blank that has one. A choice appears only when the map has a matching card. The maps cover money, power and corruption only. **Clear** sets every blank to anything and clears the search.
 - The first card showing in each group carries the group's name as a tab, filtered or not. Party badges sit in the badge row of each card.
 - The address bar mirrors the view, so any view can be shared, for example `#card=Yarvin`, `#filter=foreign,gop` or `#q=greenland`.
 - The Network button on the main card opens one diagram of every card and connection, with money drawn as green arrows. Shortcuts: `/` search, `?` help and legend, `o` the Network, `Esc` close. The Options button in the footer sets the theme, text size, compact cards, high contrast, reduced motion and whether details start collapsed; all are saved in the browser.
@@ -21,7 +21,7 @@ Expect change. Cards are added, merged and removed, badges and groups are rename
 ## Files
 
 - `index.html`: the interactive page, showing the Trump map. It is the master shell. every other map's page is generated from it by `build-static.js` (same shell, each person's data file, description, title and text copy). Open either in a browser; no build or internet needed. They load the files below from the same folder, so keep them together.
-- `people.js`: the one list of people with a map (name, hub card, portrait, page, data file). The person picker reads it in the browser and `data-loader.js` reads it in Node, so adding a person starts here.
+- `people.js`: the one list of people with a map (name, hub card, portrait, page, data file). The name menu in the sentence reads it in the browser and `data-loader.js` reads it in Node, so adding a person starts here.
 - `data/<id>.js`: the map content for each person (cards, connections, sources, Wikipedia names, summary facts). Edit content here.
 - `app.js`: behaviour. Each kind of badge, detail block and filter chip is one entry in `facets.js`; kinds of government reach are in each data file's `govKinds`.
 - `styles.css`: look and feel. Light/dark colours are defined once each with `light-dark()`; category text colours are checked for WCAG 2.1 AA contrast.
