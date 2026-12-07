@@ -127,8 +127,10 @@ frame.addEventListener('load', async () => {
       const names = $$('#count [data-go]');
       const want = Object.values(N).filter(n => n.id !== DATA.hub && (few.startsWith('gov:') ? n.gov && n.gov.kinds.includes(few.slice(4)) : n[few])).map(n => n.name);
       check('a few matches are named as links', names.length === want.length && names.every(b => want.includes(b.textContent)), `${names.map(b => b.textContent)} vs ${want}`);
+      const before = shown(), choice = chip(few).checked;
       names[0].click();
       check('a name in the result opens that card', $('#card').open && $('#cardTitle').textContent === names[0].textContent);
+      check('while that card is open the sentence keeps its view and its result', shown() === before && chip(few).checked === choice && choice && $$('#count [data-go]').length === names.length, `${before} shown before, ${shown()} with the card open`);
       doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       await wait(50); // the dialog's close event runs after the keypress
       clearAll();
