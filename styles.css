@@ -332,7 +332,7 @@ dialog h2 { margin: 0 0 8px; font-size: 1.15rem; }
 .dpic figcaption { margin-top: 5px; font-size: .68rem; line-height: 1.25; color: var(--mute); text-align: center; }
 .dpic a { color: inherit; }
 /* Reach into government: one line inside the hub card */
-.totals { text-wrap: balance; margin: 14px auto 0; max-width: 44rem; font-size: 1rem; line-height: 1.5; color: var(--hero-white); cursor: default; }
+.totals { text-wrap: balance; margin: 14px auto 0; max-width: 56rem; font-size: 1rem; line-height: 1.5; color: var(--hero-white); cursor: default; }
 .totals .nw { white-space: nowrap; }
 .totals .fig { font-size: 1.4rem; font-weight: 800; letter-spacing: -.01em; line-height: 1; color: var(--money); }
 .heroend { width: fit-content; max-width: 100%; box-sizing: border-box; margin: 14px auto 0; padding: 6px 22px 8px; border-radius: 18px; background: color-mix(in srgb, #000 24%, transparent); border: 1px solid color-mix(in srgb, var(--hero-white) 20%, transparent); } /* the filter is a control: an inset band, apart from the headline fact above it */
