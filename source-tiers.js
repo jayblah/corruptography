@@ -132,6 +132,7 @@ const AGGREGATORS = [
 ];
 AGGREGATORS.forEach(([dom, name, note]) => { D[dom] = [T.AGG, name, note]; });
 
+D['sanjuandailystar.com'] = [T.SYN, 'San Juan Daily Star (carrying the New York Times)', 'A syndicated copy of a New York Times story, with its byline. Prefer nytimes.com when it opens.'];
 D['whbl.com'] = [T.SYN, 'WHBL (radio site carrying the Reuters wire)', 'A copy of a Reuters story. Prefer reuters.com when it opens.'];
 D['investing.com'] = [T.SYN, 'Investing.com (carrying the Reuters wire)', 'A copy of a wire story.'];
 D['globenewswire.com'] = [T.ORG, 'GlobeNewswire (company press release)', "A company's own release."];
