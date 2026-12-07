@@ -12,10 +12,26 @@
 // Edit the text after each label. Leave the "id | name" lines and the labels alone. Each text stays on one line.
 // Run `node build-static.js` and `node check.js` after an import.
 const fs = require('fs');
-const { loadData, PAGES } = require('./data-loader');
+const { loadData, PAGES, eolOf } = require('./data-loader');
 
 const FILE = 'hooks-edit.txt';
 const DIVIDER = '-'.repeat(60); // a line between cards; the import ignores it
+const HEADING = /^## .*\((data[\w/-]*\.js)\)\s*$/; // the line that opens a map's section
+
+function requireFile() { if (!fs.existsSync(FILE)) { console.error(`no ${FILE}; run: node hooks-edit.js export`); process.exit(1); } }
+
+// What the file says: data file -> { card id -> { hook, story } }, and { headline } in a hub's block. Comments and dividers are skipped.
+function parseTexts(lines) {
+  const texts = {}; let file = null, id = null;
+  for (const raw of lines) {
+    const line = raw.trim(); let m;
+    if (/^#(?!#)/.test(line)) continue;
+    if ((m = line.match(HEADING))) { file = m[1]; id = null; }
+    else if ((m = line.match(/^(\w+) \| /))) { id = m[1]; (texts[file] ||= {})[id] = {}; }
+    else if (id && (m = line.match(/^(hook|story|headline):\s?(.*)$/i))) texts[file][id][m[1].toLowerCase()] = m[2].trim(); // the labels are HOOK:, STORY: and HEADLINE:, read in any case
+  }
+  return texts;
+}
 
 const headlineOf = n => (n.totals || []).join(' | ');
 // The hub's block, laid out as export writes it.
@@ -42,18 +58,8 @@ function exportFile() {
 }
 
 function importFile() {
-  if (!fs.existsSync(FILE)) { console.error(`no ${FILE}; run: node hooks-edit.js export`); process.exit(1); }
-  const lines = fs.readFileSync(FILE, 'utf8').split(/\r?\n/);
-  const edits = {}; // data file -> { id: { hook, story } } (the hub's block holds { headline })
-  let file = null, id = null;
-  for (const raw of lines) {
-    const line = raw.trim();
-    let m;
-    if (/^#(?!#)/.test(line)) continue;
-    if ((m = line.match(/^## .*\((data[\w/-]*\.js)\)$/))) { file = m[1]; id = null; }
-    else if ((m = line.match(/^(\w+) \| /))) { id = m[1]; (edits[file] ||= {})[id] = {}; }
-    else if (id && (m = line.match(/^(hook|story|headline):\s?(.*)$/i))) edits[file][id][m[1].toLowerCase()] = m[2].trim(); // the file labels are HOOK:, STORY: and HEADLINE:, read in any case
-  }
+  requireFile();
+  const edits = parseTexts(fs.readFileSync(FILE, 'utf8').split(/\r?\n/)); // data file -> { id: { hook, story } } (the hub's block holds { headline })
   let hooks = 0, stories = 0, removed = 0, warned = 0, headlines = 0;
   const warn = msg => { console.warn(msg); warned++; };
   for (const [data, byId] of Object.entries(edits)) {
@@ -106,15 +112,15 @@ function importFile() {
 
 // Removes the block of every card that is no longer in its data file, so a removed card never leaves text behind. It touches nothing else in the file.
 function pruneFile() {
-  if (!fs.existsSync(FILE)) { console.error(`no ${FILE}; run: node hooks-edit.js export`); process.exit(1); }
+  requireFile();
   const raw = fs.readFileSync(FILE, 'utf8');
-  const eol = raw.includes('\r\n') ? '\r\n' : '\n';
+  const eol = eolOf(raw);
   const pieces = []; // { head: true, lines } for the lines before the first block of a section, { id, file, lines } for a block
   let file = null, cur = null;
   const start = piece => { cur = piece; pieces.push(piece); };
   for (const line of raw.split(/\r?\n/)) {
     let m;
-    if ((m = line.match(/^## .*\((data[\w/-]*\.js)\)\s*$/))) { file = m[1]; start({ head: true, file, lines: [line] }); continue; }
+    if ((m = line.match(HEADING))) { file = m[1]; start({ head: true, file, lines: [line] }); continue; }
     if (file && /^-{20,}$/.test(line.trim())) { start({ id: null, file, lines: [line] }); continue; }
     if (file && (m = line.match(/^(\w+) \| /))) { if (!cur || cur.head || cur.id) start({ id: null, file, lines: [] }); cur.id = m[1]; }
     if (!cur) start({ head: true, file: null, lines: [] });
@@ -141,7 +147,7 @@ function sections(lines) {
   const out = [];
   lines.forEach((line, i) => {
     let m;
-    if ((m = line.match(/^## .*\((data[\w/-]*\.js)\)\s*$/))) { if (out.length) out[out.length - 1].end = i; out.push({ file: m[1], start: i, end: lines.length, ids: [] }); }
+    if ((m = line.match(HEADING))) { if (out.length) out[out.length - 1].end = i; out.push({ file: m[1], start: i, end: lines.length, ids: [] }); }
     else if (out.length && (m = line.match(/^(\w+) \| /))) out[out.length - 1].ids.push(m[1]);
   });
   return out;
@@ -149,8 +155,8 @@ function sections(lines) {
 
 // Adds what the file lacks and nothing else: the text already in it is never touched, so edits not yet imported are safe.
 function addMissing() {
-  if (!fs.existsSync(FILE)) { console.error(`no ${FILE}; run: node hooks-edit.js export`); process.exit(1); }
-  const raw = fs.readFileSync(FILE, 'utf8'), eol = raw.includes('\r\n') ? '\r\n' : '\n';
+  requireFile();
+  const raw = fs.readFileSync(FILE, 'utf8'), eol = eolOf(raw);
   let lines = raw.split(/\r?\n/);
   const stale = sections(lines).filter(sec => !PAGES.some(p => p.data === sec.file));
   if (stale.length) { console.error(`${FILE} has sections for data files that no longer exist: ${stale.map(x => x.file).join(', ')}. Fix the heading by hand (a renamed file) or remove the section, then run add again.`); process.exit(1); }
@@ -185,15 +191,8 @@ function addMissing() {
 
 // Reports without changing anything: edits not yet imported, cards the file lacks, blocks whose card is gone.
 function status() {
-  if (!fs.existsSync(FILE)) { console.error(`no ${FILE}; run: node hooks-edit.js export`); process.exit(1); }
-  const lines = fs.readFileSync(FILE, 'utf8').split(/\r?\n/);
-  const texts = {}; let file = null, id = null;
-  for (const raw of lines) {
-    let m; const line = raw.trim();
-    if ((m = line.match(/^## .*\((data[\w/-]*\.js)\)$/))) { file = m[1]; id = null; }
-    else if ((m = line.match(/^(\w+) \| /))) { id = m[1]; (texts[file] ||= {})[id] = {}; }
-    else if (id && (m = line.match(/^(hook|story|headline):\s?(.*)$/i))) texts[file][id][m[1].toLowerCase()] = m[2].trim();
-  }
+  requireFile();
+  const lines = fs.readFileSync(FILE, 'utf8').split(/\r?\n/), texts = parseTexts(lines);
   const unimported = [], missing = [], orphan = [];
   for (const page of PAGES) {
     const D = loadData(page.data), byId = texts[page.data] || {};

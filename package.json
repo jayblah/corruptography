@@ -7,6 +7,7 @@
     "build": "node build-static.js",
     "links": "node check-links.js",
     "a11y": "node tests/a11y.js",
+    "social": "node make-social.js",
     "lighthouse": "node tests/lighthouse.js",
     "ingest": "node ingest/ingest.js"
   },
