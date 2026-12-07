@@ -46,50 +46,50 @@ frame.addEventListener('load', async () => {
       const cats = [...new Set($$('.card:not(.gone)').map(c => c.className.match(/cat-(\w+)/)[1]))].filter(k => k !== N[DATA.hub].cat);
       return $$('.glabel').length === cats.length && cats.every(k => $$('.glabel').some(l => l.dataset.cat === k && l.parentElement === $$(`.card.cat-${k}:not(.gone)`)[0]));
     };
-    // the filter is a sentence in the hub card: each blank is a menu with one choice; chip(key) toggles that choice
+    // the filter is a sentence in the hub card: each blank is a menu with one choice; pick(key) toggles that choice
     const blankOf = k => $(`.sentence select.slot[data-slot=${['fund', 'foreign'].includes(k) ? 'given' : 'got'}]`);
     const clearAll = () => $$('.sentence select.slot:not(.who)').forEach(m => { m.value = ''; m.dispatchEvent(new win.Event('change', { bubbles: true })); }); // every blank back to anything
-    const chip = k => { const m = blankOf(k); return m && [...m.options].some(o => o.value === k) ? { click() { m.value = m.value === k ? '' : k; m.dispatchEvent(new win.Event('change', { bubbles: true })); }, get checked() { return m.value === k; } } : null; };
-    const wantsMoney = !!chip('fund'), wantsContracts = !!chip('gov:contractor');
-    check('the page opens with money and contracts chosen, those this map has', (!wantsMoney || chip('fund').checked) && (!wantsContracts || chip('gov:contractor').checked) && shown() === expected(n => (!wantsMoney || n.fund || n.settle) && (!wantsContracts || (n.gov && n.gov.kinds.includes('contractor')))), `${shown()} shown`);
+    const pick = k => { const m = blankOf(k); return m && [...m.options].some(o => o.value === k) ? { click() { m.value = m.value === k ? '' : k; m.dispatchEvent(new win.Event('change', { bubbles: true })); }, get checked() { return m.value === k; } } : null; };
+    const wantsMoney = !!pick('fund'), wantsContracts = !!pick('gov:contractor');
+    check('the page opens with money and contracts chosen, those this map has', (!wantsMoney || pick('fund').checked) && (!wantsContracts || pick('gov:contractor').checked) && shown() === expected(n => (!wantsMoney || n.fund || n.settle) && (!wantsContracts || (n.gov && n.gov.kinds.includes('contractor')))), `${shown()} shown`);
     clearAll();
     check('setting every blank to anything shows every card', dimmed() === 0 && [...$$('.sentence select.slot:not(.who)')].every(m => m.value === ''));
     check('each group has one name tab, on its first card', tabsOk(), `${$$('.glabel').length} tabs`);
-    chip('fund').click();
+    pick('fund').click();
     check('a filter keeps a tab on the first card of each group still showing', tabsOk() && $$('.glabel').length > 0, `${$$('.glabel').length} tabs`);
     clearAll();
 
     check('every icon on the page draws something', [...$$('svg.ic')].every(v => v.children.length > 0), `${[...$$('svg.ic')].filter(v => !v.children.length).length} empty`);
     // filters, badges and the result count
-    if (chip('fund')) {
-      chip('fund').click();
+    if (pick('fund')) {
+      pick('fund').click();
       const moneyExpected = expected(n => n.fund || n.settle);
-      check('Money chip spotlights the cards that carry it', shown() === moneyExpected, `${shown()} shown, expected ${moneyExpected}`);
+      check('Money choice spotlights the cards that carry it', shown() === moneyExpected, `${shown()} shown, expected ${moneyExpected}`);
       check('the sentence reports what it found: the people, or a count when there are many', /of \d+ cards|:\s*\S/.test($('#count').textContent), $('#count').textContent);
       check('the status line names the active filter', $('#count').textContent.includes('Money'), $('#count').textContent);
       clearAll();
       check('anything in every blank leaves no status line', dimmed() === 0 && $('#count').textContent === '');
-      chip('fund').click();
-      chip('fund').click();
-      check('clicking the chip again clears the filter', dimmed() === 0 && $('#count').textContent === '');
+      pick('fund').click();
+      pick('fund').click();
+      check('choosing it again clears the filter', dimmed() === 0 && $('#count').textContent === '');
     }
     // each filter that suits this map: it finds exactly the cards that carry the field
-    for (const k of ['pardon', 'dropped', 'foreign'].filter(k => chip(k))) {
-      chip(k).click();
+    for (const k of ['pardon', 'dropped', 'foreign'].filter(k => pick(k))) {
+      pick(k).click();
       const want = expected(n => n[k]);
-      check('the ' + k + ' chip finds the cards that carry it', shown() === want, shown() + ' shown, expected ' + want);
-      chip(k).click();
+      check('the ' + k + ' choice finds the cards that carry it', shown() === want, shown() + ' shown, expected ' + want);
+      pick(k).click();
     }
     check('cards leave the dates to the details view', ![...$$('.card .r')].some(r => /\((?:[A-Z][a-z]{2} )?\d{4}/.test(r.textContent)));
     const badge = $('.card .pill.only');
     check('a card badge is display only: it carries no filter', !badge.hasAttribute('data-f'));
     check('card badges are labelled images, not tab stops', badge.getAttribute('role') === 'img' && !!badge.getAttribute('aria-label'));
-    chip('fund').click();
-    const second = ['pardon', 'dropped', 'gov:official', 'gov:contractor'].find(k => chip(k)); // Gave Money combined with the first Got option this map has (a map with none skips the check)
-    if (second) chip(second).click();
-    if (second) check('chips combine: a card must match every chosen filter', shown() === expected(n => (n.fund || n.settle) && (second.startsWith('gov:') ? n.gov && n.gov.kinds.includes(second.slice(4)) : n[second])) && chip('fund').checked && $('#count').textContent !== '', `${shown()} shown; ${$('#count').textContent}`);
+    pick('fund').click();
+    const second = ['pardon', 'dropped', 'gov:official', 'gov:contractor'].find(k => pick(k)); // Money combined with the first outcome this map has (a map with none skips the check)
+    if (second) pick(second).click();
+    if (second) check('choices combine: a card must match every chosen filter', shown() === expected(n => (n.fund || n.settle) && (second.startsWith('gov:') ? n.gov && n.gov.kinds.includes(second.slice(4)) : n[second])) && pick('fund').checked && $('#count').textContent !== '', `${shown()} shown; ${$('#count').textContent}`);
     clearAll();
-    check('anything in every blank resets the chosen filters', dimmed() === 0 && (!second || !chip(second).checked) && !chip('fund').checked);
+    check('anything in every blank resets the chosen filters', dimmed() === 0 && (!second || !pick(second).checked) && !pick('fund').checked);
 
     // the sentence: the hub's name, then a blank for what the cards paid and one for what they received
     const blanks = $$('.hero .sentence select.slot:not(.who)'); // the name menu is the first menu; these are the blanks after it
@@ -102,11 +102,11 @@ frame.addEventListener('load', async () => {
     const given = $('.sentence select.slot[data-slot=given]');
     if (given && given.options.length > 2) {
       const [k1, k2] = [given.options[1].value, given.options[2].value], has = k => n => k === 'fund' ? n.fund || n.settle : n[k];
-      chip(k1).click();
+      pick(k1).click();
       const first = shown();
-      chip(k2).click();
+      pick(k2).click();
       check('a second choice in a blank replaces the first', given.value === k2 && first === expected(has(k1)) && shown() === expected(has(k2)), `${first} then ${shown()}`);
-      chip(k2).click();
+      pick(k2).click();
     }
     check('choosing anything again clears the filter', dimmed() === 0 && !blanks.some(m => m.value));
     // the name is the first menu of the sentence: it goes to that person's map
@@ -121,16 +121,16 @@ frame.addEventListener('load', async () => {
     const toggleSlot = (slot, v) => { const m = $(`.sentence select.slot[data-slot=${slot}]`); if (m) { m.value = v; m.dispatchEvent(new win.Event('change', { bubbles: true })); } };
     clearAll();
     check('with nothing chosen there is no result line', $('#count').textContent === '');
-    const few = ['pardon', 'dropped', 'foreign', 'gov:official', 'gov:contractor'].find(k => chip(k) && expected(n => n.id !== DATA.hub && (k.startsWith('gov:') ? n.gov && n.gov.kinds.includes(k.slice(4)) : n[k])) - 1 <= 8 && expected(n => (k.startsWith('gov:') ? n.gov && n.gov.kinds.includes(k.slice(4)) : n[k])) > 1);
+    const few = ['pardon', 'dropped', 'foreign', 'gov:official', 'gov:contractor'].find(k => pick(k) && expected(n => n.id !== DATA.hub && (k.startsWith('gov:') ? n.gov && n.gov.kinds.includes(k.slice(4)) : n[k])) - 1 <= 8 && expected(n => (k.startsWith('gov:') ? n.gov && n.gov.kinds.includes(k.slice(4)) : n[k])) > 1);
     if (few) {
-      chip(few).click();
+      pick(few).click();
       const names = $$('#count [data-go]');
       const want = Object.values(N).filter(n => n.id !== DATA.hub && (few.startsWith('gov:') ? n.gov && n.gov.kinds.includes(few.slice(4)) : n[few])).map(n => n.name);
       check('a few matches are named as links', names.length === want.length && names.every(b => want.includes(b.textContent)), `${names.map(b => b.textContent)} vs ${want}`);
-      const before = shown(), choice = chip(few).checked;
+      const before = shown(), choice = pick(few).checked;
       names[0].click();
       check('a name in the result opens that card', $('#card').open && $('#cardTitle').textContent === names[0].textContent);
-      check('while that card is open the sentence keeps its view and its result', shown() === before && chip(few).checked === choice && choice && $$('#count [data-go]').length === names.length, `${before} shown before, ${shown()} with the card open`);
+      check('while that card is open the sentence keeps its view and its result', shown() === before && pick(few).checked === choice && choice && $$('#count [data-go]').length === names.length, `${before} shown before, ${shown()} with the card open`);
       doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       await wait(50); // the dialog's close event runs after the keypress
       clearAll();
@@ -158,7 +158,7 @@ frame.addEventListener('load', async () => {
 
     win.location.hash = `#card=${pinId}&filter=fund`;
     await wait(100);
-    check('the address restores a card and a filter', $('#cardBody h2').textContent === N[pinId].name && chip('fund').checked, `${$('#cardBody h2').textContent} (want ${N[pinId].name}); money on: ${chip('fund').checked}; ${win.location.hash}`);
+    check('the address restores a card and a filter', $('#cardBody h2').textContent === N[pinId].name && pick('fund').checked, `${$('#cardBody h2').textContent} (want ${N[pinId].name}); money on: ${pick('fund').checked}; ${win.location.hash}`);
     doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     check('Escape clears the selection and the address', !$('.card.sel') && !win.location.hash.includes('card='));
     check('unpinning leaves no stale pressed state on card names', !$$('.card .n[aria-pressed]').length);
