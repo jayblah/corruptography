@@ -157,7 +157,7 @@ for (const f of fs.readdirSync('.')) {
   if (/\.html$/.test(f) && !/^(index|trump|google.*)\.html$/.test(f)) problems.push(`${f} should live in maps/ (the root keeps only the home page and its stubs)`);
 }
 for (const f of fs.readdirSync('maps')) if (!DIRECTORY.some(p => p.href === `./maps/${f}`)) problems.push(`maps/${f} is not a page listed in people.js (a removed map's page, or one added by hand)`);
-// the source audit trail: every source on a card has a row in sources-log.csv, and none comes from an aggregator (see sources-log.js)
+// the source audit trail: every source on a card has a row in sources-log/, and none comes from an aggregator (see sources-log.js)
 const sourcesLog = require('./sources-log');
 sourcesLog.check().forEach(m => problems.push(m));
 const syndicated = sourcesLog.syndicationCount();
