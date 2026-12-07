@@ -243,15 +243,15 @@
       + badges
       + tail + '</div>';
   }
-  // the headline figures under the hub's name: a big number, what it counts, and the fine print; an arrow between two says spending, then what came back
-  const tiles = n => !n.totals ? '' : `<div class="totals">${n.totals.map(t => `<div class="tot"><span class="lab">${esc(t.label)}</span><span class="val">${t.pre ? `<span class="pre">${esc(t.pre)}</span> ` : ''}<b class="fig">${esc(t.figure)}</b></span>${t.note ? `<span class="note">${esc(t.note)}</span>` : ''}</div>`).join('<span class="arr" aria-hidden="true">&rarr;</span>')}</div>`;
+  // the headline under the hub's name: one plain sentence with its figure picked out; an arrow between two says spending, then what came back
+  const headline = n => !n.totals ? '' : `<p class="totals">${n.totals.map(t => esc(t).replace(/\{([^}]*)\}/, '<b class="fig">$1</b>').replace(/\([^)]*\)/, '<span class="nw">$&</span>')).join(' <span class="arr" aria-hidden="true">&rarr;</span> ')}</p>`;
 
   function renderStage() {
     const hub = N[HUB];
     const groups = SECTIONS.map(([k]) => [k, Object.values(N).filter(n => n.cat === k)]).filter(([, ns]) => ns.length);
     // One grid of equal cards, no boxes around the groups (placeTabs names each group on its first card).
     const cells = groups.flatMap(([, ns]) => ns.map(n => card(n))).join('');
-    stage.insertAdjacentHTML('afterbegin', card(hub, { cls: 'hero', tail: tiles(N[HUB]) + `<div class="heroend">${sentence()}<p id="count" class="count" aria-live="polite"></p></div>` }) + cells);
+    stage.insertAdjacentHTML('afterbegin', card(hub, { cls: 'hero', tail: headline(N[HUB]) + `<div class="heroend">${sentence()}<p id="count" class="count" aria-live="polite"></p></div>` }) + cells);
     $$('.card').forEach(c => { els[c.dataset.id] = c; });
     placeTabs();
   }
