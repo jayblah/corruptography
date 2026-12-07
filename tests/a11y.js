@@ -25,7 +25,7 @@ const contentStates = id => [
   ['home', async () => {}],
   ...(id ? [['card pinned', async p => { await p.click(`.card[data-id=${id}] .n`); }]] : []),
   ['filtered by a choice in the sentence', async p => { await p.selectOption('select.slot[data-slot=given]', 'fund'); }],
-  ['the Network open', async p => { await p.click('#overviewBtn'); }],
+  ['the Corruptograph open', async p => { await p.click('#overviewBtn'); }],
 ];
 // Every map in people.js: its page, and the states worth scanning on it.
 const PAGES = DIRECTORY.map((person, i) => {
