@@ -73,6 +73,7 @@
     dropped: '<path d="M3 6h7l2 2h9v11H3z"/><path d="M9.5 11.5l5 4M14.5 11.5l-5 4"/>', // a closed case file
     pardon: '<path d="M6 3h9l3 3v15H6z"/><path d="M15 3v3h3M9 14l2 2 4-4"/>', // a signed document
     abroad: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.5 3.2 3.5 14.8 0 18M12 3c-3.5 3.2-3.5 14.8 0 18"/>',
+    relief: '<path d="M7 3h8l4 4v14H7zM15 3v4h4M10 14l2 2 3-4"/>', // a document with a tick
     settle: '<path d="M12 4v16M7 20h10M5 8h14M5 8l-2.5 6a2.8 2.8 0 0 0 5 0zM19 8l-2.5 6a2.8 2.8 0 0 0 5 0z"/>', // scales
   };
   const icon = name => `<svg class="ic${name === 'gop' || name === 'dem' ? ' party' : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
@@ -127,9 +128,9 @@
   // a card must fit every blank that has a choice. A choice only appears when this person's map has at least one card that fits it, and a blank with no choices is left out.
   const SLOTS = [
     { id: 'given', keys: ['fund', 'foreign'], label: 'What the cards paid' },
-    { id: 'got', keys: ['pardon', 'dropped', ...GOV.map(g => `gov:${g.key}`)], label: 'What the cards received' },
+    { id: 'got', keys: ['pardon', 'dropped', 'relief', ...GOV.map(g => `gov:${g.key}`)], label: 'What the cards received' },
   ];
-  const PHRASE = { fund: 'money', foreign: 'foreign money', pardon: 'a pardon', dropped: 'a dropped case', 'gov:official': 'a government post', 'gov:contractor': 'a government contract' };
+  const PHRASE = { fund: 'money', foreign: 'foreign money', pardon: 'a pardon', dropped: 'a dropped case', relief: 'regulatory relief', 'gov:official': 'a government post', 'gov:contractor': 'a government contract' };
   const phrase = k => PHRASE[k] || FILTERS[k].name.toLowerCase();
   const DEFAULTS = () => ['fund', 'gov:contractor'].filter(k => FILTERS[k] && countWhere(FILTERS[k].test));
 
