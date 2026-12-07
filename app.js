@@ -250,7 +250,7 @@
       + tail + '</div>';
   }
   // the headline figures under the hub's name: a big number, what it counts, and the fine print; an arrow between two says spending, then what came back
-  const tiles = n => !n.totals ? '' : `<div class="totals">${n.totals.map(t => `<div class="tot">${t.pre ? `<span class="pre">${esc(t.pre)}</span> ` : ''}<b class="fig">${esc(t.figure)}</b><span class="lab">${esc(t.label)}</span>${t.note ? `<span class="note">${esc(t.note)}</span>` : ''}</div>`).join('<span class="arr" aria-hidden="true">&rarr;</span>')}</div>`;
+  const tiles = n => !n.totals ? '' : `<div class="totals">${n.totals.map(t => `<div class="tot"><span class="lab">${esc(t.label)}</span><span class="val">${t.pre ? `<span class="pre">${esc(t.pre)}</span> ` : ''}<b class="fig">${esc(t.figure)}</b></span>${t.note ? `<span class="note">${esc(t.note)}</span>` : ''}</div>`).join('<span class="arr" aria-hidden="true">&rarr;</span>')}</div>`;
 
   function renderStage() {
     const hub = N[HUB];
@@ -380,12 +380,13 @@
       : named.length && named.length <= MAX_NAMES ? `<span class="what">${what}</span>${LIST.format(named.map(id => `<button type="button" class="linkbtn" data-go="${esc(id)}">${esc(N[id].name)}</button>`))}`
       : `<span class="what">${what}</span>${k} of ${TOTAL} cards`;
   };
+  const filterActive = () => sel.size > 0 || !!term.trim();
   function applyFilter() {
-    if (pinned) return;
+    if (pinned && !filterActive()) return; // a card's connections are spotlit instead
     const t = term.trim().toLowerCase();
     if (!sel.size && !t) { setDim(null); showCount(null); return; }
     const hits = Object.values(N).filter(n => matchesFilters(n) && (!t || haystack(n).includes(t))).map(n => n.id);
-    setDim(new Set(hits), true);
+    setDim(new Set(pinned ? [...hits, pinned] : hits), true); // the open card stays on the page even when it is not one of the matches
     showCount(hits.length, hits);
   }
   const reset = () => { ov.innerHTML = ''; offFor = null; showOffscreen(); applyFilter(); };
@@ -401,7 +402,6 @@
     pinned = id;
     els[id].classList.add('sel');
     els[id].querySelector('.n').setAttribute('aria-pressed', 'true');
-    showCount(null);
     paintSelection();
     showDetails(id);
     if (overview.open) openModal(cardDlg); else openPanel(cardDlg); // from the network the card opens over it, so closing the card returns to the network
@@ -410,7 +410,8 @@
   // Spotlight what is selected: one card's connections.
   function paintSelection() {
     if (!pinned) return;
-    setDim(neighbours(pinned));
+    if (filterActive()) applyFilter(); // what the sentence found stays on the page; only the open card is marked
+    else setDim(neighbours(pinned));
     draw(pinned);
   }
   // hover or keyboard focus on a card: spotlight it and draw its connections (unless something is pinned)

@@ -336,13 +336,14 @@ dialog h2 { margin: 0 0 8px; font-size: 1.15rem; }
 .dpic figcaption { margin-top: 5px; font-size: .68rem; line-height: 1.25; color: var(--mute); text-align: center; }
 .dpic a { color: inherit; }
 /* Reach into government: one line inside the hub card */
-.totals { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 22px; margin: 16px 0 0; color: var(--hero-ink); cursor: default; }
-.tot { display: flex; flex-direction: column; align-items: center; line-height: 1.25; }
-.tot .fig { order: 1; font-size: 2.3rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; color: var(--money); }
-.tot .pre { order: 0; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; }
-.tot .lab { order: 2; font-size: .92rem; font-weight: 700; color: var(--hero-white); }
-.tot .note { order: 3; font-size: .78rem; max-width: 36ch; }
-.heroend { padding: 0 0 34px; }
+.totals { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 10px 30px; margin: 16px auto 0; padding: 0 0 16px; max-width: 46rem; border-bottom: 1px solid color-mix(in srgb, var(--hero-white) 20%, transparent); color: var(--hero-ink); cursor: default; }
+.tot { display: flex; flex-direction: column; align-items: center; gap: 3px; max-width: 24rem; line-height: 1.25; }
+.tot .lab { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .09em; color: var(--hero-white); }
+.tot .val { display: flex; align-items: baseline; gap: 7px; }
+.tot .fig { font-size: 2.2rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; color: var(--money); }
+.tot .pre { font-size: .85rem; font-style: italic; }
+.tot .note { font-size: .8rem; }
+.heroend { padding: 14px 0 34px; }
 .heroend .count { position: relative; z-index: 1; margin: 6px 0 0; min-height: 0; font-size: .9rem; line-height: 1.6; color: var(--hero-ink); }
 .heroend .count:empty { display: none; }
 .heroend .count .what { color: var(--hero-white); font-weight: 700; margin-right: 4px; }
@@ -436,7 +437,7 @@ marker.line path, marker.hollow path { fill: none; stroke: var(--c); stroke-widt
   .card.hero .s, .card.hero .r, .totals, .heroend { color: #222; }
   .pill, .sw, .glabel { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
-.totals .arr { font-size: 1.35em; line-height: 1; vertical-align: -.1em; margin: 0 .15em; font-weight: 700; } /* the arrow from spending to return */
+.totals .arr { margin-top: 1.55rem; font-size: 1.5rem; line-height: 1; font-weight: 700; } /* the arrow from spending to return */
 
 /* options dialog */
 #options fieldset { margin: 14px 0 0; padding: 0; border: 0; }
