@@ -6,7 +6,7 @@ Live site: https://jayblah.github.io/corruptography/
 
 ## Status
 
-This is a work in progress. It began as a map of Peter Thiel's network, now at `thiel.html`. The home page shows the Donald Trump map (`data/trump.js`), and Donald Trump Jr., Eric Trump and Jared Kushner have maps too. Cards, figures and connections come from public records (FEC filings, USAspending, court and agency documents) and press reporting. Each person has their own map.
+This is a work in progress. It began as a map of Peter Thiel's network, now at `maps/thiel.html`. The home page shows the Donald Trump map (`data/trump.js`), and Donald Trump Jr., Eric Trump and Jared Kushner have maps too. Cards, figures and connections come from public records (FEC filings, USAspending, court and agency documents) and press reporting. Each person has their own map.
 
 Expect change. Cards are added, merged and removed, badges and groups are renamed, and figures are corrected as better sources turn up. Each card lists its sources, and every dollar figure should cite one. The version in the footer opens a dated log of the content and sources that changed. Report an error from the link on any card.
 

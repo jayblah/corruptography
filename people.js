@@ -4,10 +4,10 @@
 // href: the page (the home page is './'); data: the data file that page loads.
 const DIRECTORY = [
  { id: 'trump', name: 'Donald Trump', hub: 'Trump', pic: true, href: './', data: 'data/trump.js' },
- { id: 'trumpjr', name: 'Donald Trump Jr.', hub: 'TrumpJr', pic: true, href: './trumpjr.html', data: 'data/trumpjr.js' },
- { id: 'erictrump', name: 'Eric Trump', hub: 'EricTrump', pic: true, href: './erictrump.html', data: 'data/erictrump.js' },
- { id: 'thiel', name: 'Peter Thiel', hub: 'T', pic: true, href: './thiel.html', data: 'data/thiel.js' },
- { id: 'kushner', name: 'Jared Kushner', hub: 'Kushner', pic: true, href: './kushner.html', data: 'data/kushner.js' },
- { id: 'lutnick', name: 'Howard Lutnick', hub: 'Lutnick', pic: true, href: './lutnick.html', data: 'data/lutnick.js' },
+ { id: 'trumpjr', name: 'Donald Trump Jr.', hub: 'TrumpJr', pic: true, href: './maps/trumpjr.html', data: 'data/trumpjr.js' },
+ { id: 'erictrump', name: 'Eric Trump', hub: 'EricTrump', pic: true, href: './maps/erictrump.html', data: 'data/erictrump.js' },
+ { id: 'thiel', name: 'Peter Thiel', hub: 'T', pic: true, href: './maps/thiel.html', data: 'data/thiel.js' },
+ { id: 'kushner', name: 'Jared Kushner', hub: 'Kushner', pic: true, href: './maps/kushner.html', data: 'data/kushner.js' },
+ { id: 'lutnick', name: 'Howard Lutnick', hub: 'Lutnick', pic: true, href: './maps/lutnick.html', data: 'data/lutnick.js' },
 ];
 if (typeof module !== 'undefined') module.exports = DIRECTORY;
