@@ -50,10 +50,7 @@ frame.addEventListener('load', async () => {
     const blankOf = k => $(`.sentence select.slot[data-slot=${['fund', 'foreign'].includes(k) ? 'given' : 'got'}]`);
     const clearAll = () => $$('.sentence select.slot:not(.who)').forEach(m => { m.value = ''; m.dispatchEvent(new win.Event('change', { bubbles: true })); }); // every blank back to anything
     const pick = k => { const m = blankOf(k); return m && [...m.options].some(o => o.value === k) ? { click() { m.value = m.value === k ? '' : k; m.dispatchEvent(new win.Event('change', { bubbles: true })); }, get checked() { return m.value === k; } } : null; };
-    const wantsMoney = !!pick('fund'), wantsContracts = !!pick('gov:contractor');
-    check('the page opens with money and contracts chosen, those this map has', (!wantsMoney || pick('fund').checked) && (!wantsContracts || pick('gov:contractor').checked) && shown() === expected(n => (!wantsMoney || n.fund || n.settle) && (!wantsContracts || (n.gov && n.gov.kinds.includes('contractor')))), `${shown()} shown`);
-    clearAll();
-    check('setting every blank to anything shows every card', dimmed() === 0 && [...$$('.sentence select.slot:not(.who)')].every(m => m.value === ''));
+    check('the page opens with every blank on anything and every card showing', dimmed() === 0 && [...$$('.sentence select.slot:not(.who)')].every(m => m.value === '') && $('#count').textContent === '', `${shown()} shown`);
     check('each group has one name tab, on its first card', tabsOk(), `${$$('.glabel').length} tabs`);
     pick('fund').click();
     check('a filter keeps a tab on the first card of each group still showing', tabsOk() && $$('.glabel').length > 0, `${$$('.glabel').length} tabs`);

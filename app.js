@@ -132,7 +132,6 @@
   ];
   const PHRASE = { fund: 'money', foreign: 'foreign money', pardon: 'a pardon', dropped: 'a dropped case', relief: 'regulatory relief', 'gov:official': 'a government post', 'gov:contractor': 'a government contract' };
   const phrase = k => PHRASE[k] || FILTERS[k].name.toLowerCase();
-  const DEFAULTS = () => ['fund', 'gov:contractor'].filter(k => FILTERS[k] && countWhere(FILTERS[k].test));
 
   const facetHtml = {
     pills: (n, only = () => true) => [...FACETS.filter(only)].sort((a, b) => !!b.partyBadge - !!a.partyBadge).flatMap(f => f.badges ? f.badges(n) : []).map(s => pill(s.label, s.color, { icon: s.icon, title: s.title, compact: true })).join(''),
@@ -414,7 +413,7 @@
   function syncUrl() {
     const p = new URLSearchParams();
     if (pinned) p.set('card', pinned);
-    if (sel.size || DEFAULTS().length) p.set('filter', [...sel].join(',')); // an empty "filter=" keeps a cleared sentence cleared on reload
+    if (sel.size) p.set('filter', [...sel].join(','));
     if (term.trim()) p.set('q', term.trim());
     const h = p.toString();
     history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : ''));
@@ -422,8 +421,7 @@
   function applyHash() {
     const p = new URLSearchParams(location.hash.slice(1)), card = p.get('card');
     sel.clear();
-    // a bare address opens with the defaults; "filter=" in the address means none
-    (p.has('filter') ? p.get('filter').split(',').filter(k => FILTERS[k]) : p.toString() ? [] : DEFAULTS()).forEach(k => sel.add(k));
+    (p.get('filter') || '').split(',').filter(k => FILTERS[k]).forEach(k => sel.add(k));
     setTerm(p.get('q') || '');
     syncButtons();
     clearSelection();
