@@ -19,6 +19,14 @@ FACET_DEFS.forEach((f, i) => {
   for (const k of ['has', 'text', 'filter', 'badges', 'specs', 'choiceTest', 'inPanel']) if (k in f) problems.push(`facets.js: ${f.key} sets ${k}, which is code and belongs in FACET_LOGIC in app.js`);
 });
 
+// Groups and colours (CLAUDE.md section 1). The shared groups mean the same on every map and keep a fixed name; `other` and `invest` are free to name.
+// Adding a group or a colour needs the owner's approval: it is added here and in styles.css (`.cat-<key>` for a group, `.c-<colour>` for a badge) only once approved.
+const GROUPS = { fam: 'Family', gov: 'Government', money: 'Money', foreign: 'Foreign Money', legal: 'Legal Favors', other: null, invest: null };
+const styles = fs.readFileSync('styles.css', 'utf8');
+const hasClass = cls => new RegExp(`\\.${cls}\\s*\\{`).test(styles);
+for (const f of FACET_DEFS) if (!hasClass(`c-${f.color}`)) problems.push(`facets.js: ${f.key} uses colour "${f.color}", which styles.css does not define as .c-${f.color}`);
+for (const k of Object.keys(GROUPS)) if (!hasClass(`cat-${k}`)) problems.push(`styles.css: group "${k}" has no .cat-${k} rule`);
+
 // Checks one person's data file and the page generated for it.
 function checkPage(page) {
 const bad = msg => problems.push(`${page.data}: ${msg}`);
@@ -49,6 +57,18 @@ if (ING.contracts && !(ING.contracts.search && ING.contracts.parent && ING.contr
 // categories and sections
 for (const [k] of SECTIONS) if (!CAT[k]) bad(`section "${k}" is not in cats`);
 for (const k of Object.keys(CAT)) if (k !== 'center' && !SECTIONS.some(([s]) => s === k)) bad(`category "${k}" has no section`);
+for (const [k, label] of Object.entries(CAT)) {
+  if (k === 'center') continue;
+  if (!(k in GROUPS)) bad(`group "${k}" is not an approved group (${Object.keys(GROUPS).join(', ')}); a new group needs the owner's approval`);
+  else if (GROUPS[k] && label !== GROUPS[k]) bad(`group "${k}" is named "${label}"; the shared name is "${GROUPS[k]}"`);
+  if (!Object.values(N).some(n => n.cat === k)) bad(`group "${k}" has no cards`);
+}
+if (SECTIONS.some(([k]) => k === 'fam') && SECTIONS[0][0] !== 'fam') bad('the Family group must come first in sections');
+// the hub's family: a card joined to the hub by a family connection is in `fam`, and `fam` holds only those
+const kin = new Set(E.filter(e => e.type === 'fam').map(e => e.a === HUB ? e.b : e.b === HUB ? e.a : null).filter(Boolean));
+for (const id of kin) if (N[id] && N[id].cat !== 'fam') bad(`card ${id} has a family connection to the hub, so it belongs in the Family group (cat "fam"), not "${N[id].cat}"`);
+for (const [id, n] of Object.entries(N)) if (n.cat === 'fam' && !kin.has(id)) bad(`card ${id} is in the Family group but has no family connection (type "fam") to the hub`);
+for (const g of govKinds || []) if (!hasClass(`c-${g.color}`)) bad(`govKinds ${g.key} uses colour "${g.color}", which styles.css does not define as .c-${g.color}`);
 
 // cards
 for (const [id, n] of Object.entries(N)) {
