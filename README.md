@@ -14,9 +14,9 @@ Expect change. Cards are added, merged and removed, badges and groups are rename
 
 - Hover a card to trace its connections; click it to pin it and read the details. Choosing in the sentence on the main card spotlights the matching cards.
 - The filter is a sentence in the first card: "[Person] was given [money] and they got [a government contract]". The name is a menu: it switches to another person's map. The first blank holds money and foreign money (settlements count as money). The second holds a pardon, a dropped case, regulatory relief (a rule eased, an approval, a license or tariff relief), a government post or a contract. Each blank takes one choice, and a card must fit every blank that has one. A choice appears only when the map has a matching card, and the page opens with both blanks on anything. The maps cover money, power and corruption only. Set a blank to anything to take its filter off; the search box has its own clear button.
-- The first card showing in each group carries the group's name as a tab, filtered or not. Party badges sit in the badge row of each card.
+- The first card showing in each group carries the group's name as a tab, filtered or not. Relatives of the main person come first, under a Family tab. Party badges sit in the badge row of each card.
 - The address bar mirrors the view, so any view can be shared, for example `#card=Yarvin`, `#filter=fund,gov:contractor` or `#q=greenland`.
-- The Corruptograph button on the main card opens one diagram of every card and connection, with money drawn as green arrows. Shortcuts: `/` search, `?` help and legend, `o` the Corruptograph, `Esc` close. The Options button in the footer sets the theme, text size, compact cards, high contrast, reduced motion and whether details start collapsed; all are saved in the browser.
+- The Corruptograph button on the main card opens one diagram of every card and connection, with money drawn as green arrows. On a phone it shows only the map: pinch to zoom, drag to move, and find its key in the help panel behind the `?` button. Shortcuts: `/` search, `?` help and legend, `o` the Corruptograph, `Esc` close. The Options button in the footer sets the theme, text size, compact cards, high contrast, reduced motion and whether details start collapsed; all are saved in the browser.
 
 ## Files
 
@@ -33,6 +33,7 @@ Expect change. Cards are added, merged and removed, badges and groups are rename
 - `data-loader.js`: how the Node tools (`check.js`, `check-links.js`, `build-static.js`) read the data files.
 - `img/`: portraits of the people on the maps (Wikimedia Commons, freely licensed; credits live in each data file under `portraits`). People without a free photo show initials.
 - `build-static.js`: `node build-static.js` writes a plain-text copy of the whole map into `index.html` (inside `<noscript>`) for search engines, social-media crawlers and visitors with JavaScript off. Rerun it after changing a data file; `node check.js` fails if the copy is stale.
+- `TRADEMARK-EVIDENCE.md`: a dated record of when the names Corruptography and Corruptograph first appeared in the code and on the live site, with commits, pull requests and deploy times.
 - `social.png`: the preview image shown when the site is shared. `node make-social.js` rewrites it from the home page.
 - `robots.txt` and `sitemap.xml`: let search engines index every map. `node build-static.js` writes the sitemap from the maps and the date of each one's latest update, and `node check.js` fails if it is out of date. Every page also carries a canonical link and structured data (JSON-LD), built from its data file.
 
