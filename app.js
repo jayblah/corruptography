@@ -170,7 +170,15 @@
     return `<svg class="ln" viewBox="0 0 48 20" aria-hidden="true">${head ? `<defs>${markerSvg(id, head, 'oth')}</defs>` : ''}`
       + `<path class="edge ${kind} cat-oth" d="M2,10 H${kind === 'strong' ? 42 : 46}"${head ? ` marker-end="url(#${id})"` : ''}/></svg>`;
   };
+  // the key to the dots and money lines of the Corruptograph: beside the map, and in the help panel on a phone, where the map has the whole screen
+  const ovKeyHtml = () => {
+    const cats = Object.keys(CAT).filter(c => c !== 'center');
+    return [...cats, 'center'].filter(c => CAT[c]).map(c => `<span class="cat-${c}"><i></i>${esc(CAT[c])}</span>`).join('')
+      + (E.some(e => e.flow === 'in') ? '<span class="flowkey"><svg viewBox="0 0 26 10" aria-hidden="true"><path d="M1,5 H22"/><path d="M17,1.5 L22.5,5 L17,8.5"/></svg>Money paid to the central figure or their children</span>' : '')
+      + (E.some(e => e.flow === 'via') ? '<span class="flowkey"><svg viewBox="0 0 26 10" aria-hidden="true"><path class="dash" d="M1,5 H22"/><path d="M17,1.5 L22.5,5 L17,8.5"/></svg>Money that reached them through a third party</span>' : '');;
+  };
   function renderLegend() {
+    $('#helpOv').innerHTML = ovKeyHtml();
     const row = (title, items) => `<div class="lrow"><b>${title}</b><div class="litems">${items.join('')}</div></div>`;
     const lg = (mark, desc) => `<span class="lg">${mark}${desc}</span>`;
     $('#legend').innerHTML =
@@ -194,7 +202,9 @@
   function renderKey() {
     const seen = new Set(), specs = [];
     FACETS.forEach(f => Object.values(N).forEach(n => (f.badges ? f.badges(n) : []).forEach(sp => { if (!seen.has(sp.label)) { seen.add(sp.label); specs.push(sp); } })));
-    $('#key').innerHTML = '<span class="kt">Badges on cards:</span> ' + specs.map(sp => pill(sp.plural || sp.label, sp.color, { icon: sp.icon, title: sp.title })).join(' ');
+    const pills = specs.map(sp => pill(sp.plural || sp.label, sp.color, { icon: sp.icon, title: sp.title })).join(' ');
+    $('#key').innerHTML = '<span class="kt">Badges on cards:</span> ' + pills;
+    $('#helpKey').innerHTML = pills; // the same badges in the help panel, for a phone, where the bar is hidden
   }
   // the sentence in the hub card; its blanks are native menus, so a keyboard and a screen reader work without extra code
   function sentence() {
@@ -604,9 +614,7 @@
     ovMap.innerHTML = `<svg role="group" aria-label="Every card and link on the map"><g>${edges}</g>${[HUB, ...order].map(dot).join('')}</svg>`;
     ovView = { z: 1, x: OV_BASE.x + OV_BASE.w / 2, y: OV_BASE.y + OV_BASE.h / 2 };
     ovApply();
-    $('#ovKey').innerHTML = [...cats, 'center'].filter(c => CAT[c]).map(c => `<span class="cat-${c}"><i></i>${esc(CAT[c])}</span>`).join('')
-      + (E.some(e => e.flow === 'in') ? '<span class="flowkey"><svg viewBox="0 0 26 10" aria-hidden="true"><path d="M1,5 H22"/><path d="M17,1.5 L22.5,5 L17,8.5"/></svg>Money paid to the central figure or their children</span>' : '')
-      + (E.some(e => e.flow === 'via') ? '<span class="flowkey"><svg viewBox="0 0 26 10" aria-hidden="true"><path class="dash" d="M1,5 H22"/><path d="M17,1.5 L22.5,5 L17,8.5"/></svg>Money that reached them through a third party</span>' : '');
+    $('#ovKey').innerHTML = ovKeyHtml();
     ovMap.classList.remove('focus'); ovCap.textContent = OV_IDLE;
   }
   // Zoom and pan: the view is a window on the drawing (its centre and a zoom from 1 to 8). Dots, names and lines keep a steady size on the screen,
@@ -665,14 +673,31 @@
   $('#ovOut').addEventListener('click', () => ovSetZoom(ovView.z - .75));
   $('#ovReset').addEventListener('click', () => { ovView = { z: 1, x: OV_BASE.x + OV_BASE.w / 2, y: OV_BASE.y + OV_BASE.h / 2 }; ovApply(); });
   // dragging moves a zoomed view; a drag that ends on a dot must not open it
-  ovMap.addEventListener('pointerdown', e => { if (e.button === 0 && ovView.z > 1) ovDrag = { x: e.clientX, y: e.clientY, vx: ovView.x, vy: ovView.y, id: e.pointerId, moved: false }; });
+  // a finger or a mouse drags a zoomed view; two fingers pinch it. A drag that ends on a dot must not open it.
+  const ovPtrs = new Map();
+  let ovPinch = null;
+  const ovPair = () => { const [a, b] = [...ovPtrs.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+  ovMap.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    ovPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ovPtrs.size === 2) { ovDrag = null; ovPinch = { d: ovPair().d, z: ovView.z }; ovSuppress = true; }
+    else if (ovPtrs.size === 1 && ovView.z > 1) ovDrag = { x: e.clientX, y: e.clientY, vx: ovView.x, vy: ovView.y, id: e.pointerId, moved: false };
+  });
   ovMap.addEventListener('pointermove', e => {
+    if (!ovPtrs.has(e.pointerId)) return;
+    ovPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ovPinch && ovPtrs.size === 2) { const p = ovPair(); ovSetZoom(ovPinch.z * p.d / ovPinch.d, p.x, p.y); return; }
     if (!ovDrag) return;
     const dx = e.clientX - ovDrag.x, dy = e.clientY - ovDrag.y;
     if (!ovDrag.moved) { if (Math.hypot(dx, dy) < 5) return; ovDrag.moved = true; ovMap.setPointerCapture(ovDrag.id); ovMap.classList.add('drag'); }
     const k = ovScale(); ovView.x = ovDrag.vx - dx / k; ovView.y = ovDrag.vy - dy / k; ovLater();
   });
-  const ovDragEnd = () => { if (ovDrag && ovDrag.moved) { ovSuppress = true; setTimeout(() => { ovSuppress = false; }, 0); } ovDrag = null; ovMap.classList.remove('drag'); };
+  const ovDragEnd = e => {
+    ovPtrs.delete(e.pointerId);
+    if (ovPinch && ovPtrs.size < 2) { ovPinch = null; setTimeout(() => { ovSuppress = false; }, 0); }
+    if (ovDrag && ovDrag.moved) { ovSuppress = true; setTimeout(() => { ovSuppress = false; }, 0); }
+    ovDrag = null; ovMap.classList.remove('drag');
+  };
   ['pointerup', 'pointercancel'].forEach(t => ovMap.addEventListener(t, ovDragEnd));
   new ResizeObserver(ovLater).observe(ovMap);
   function ovFocus(id) {
