@@ -30,23 +30,20 @@
   /* facet colours: themed text/border colour (--x) and fixed pill background with white text (--x-solid) */
   --red: light-dark(#c21919, #ff7474);       --red-solid: #d92020;
   --orange: light-dark(#c2410c, #ff9a4d);    --orange-solid: #c2410c;
-  --purple: light-dark(#6b42db, #a990ff);    --purple-solid: #7c4dff;
   --green: light-dark(#11702c, #3ccf68);     --green-solid: #128035;
-  --pink: light-dark(#a3158e, #f07ad8);      --pink-solid: #a3158e;
-  --navy: light-dark(#1e3a8a, #7aa2ff);      --navy-solid: #1e3a8a;
   --blue: light-dark(#1d4ed8, #6aa6ff);      --blue-solid: #1d4ed8;
-  --gold: light-dark(#7a5c00, #ffd23f);      --gold-solid: #8a6600;
-  --slate: light-dark(#475569, #aab4c8);     --slate-solid: #475569;
-  --teal: light-dark(#0a6e69, #34d8cf);      --teal-solid: #0b7a75;
+  --lime: light-dark(#4f6b00, #b6e04a);       --lime-solid: #5d7f00; /* the second green: foreign money */
 
   /* category box colours (same in both themes) */
-  --cat-infl: #3b6fc9; --cat-pp: #2e9d44; --cat-neo: #e0780b; --cat-pol: #d6246e; --cat-fam: #8a4fd6;
-  --cat-prot: #0f9d94; --cat-oth: #7b8394; --cat-center: #1d2433;
+  --cat-fam: #d4a017; --cat-gov: #3b6fc9; --cat-money: #2e9d44; --cat-foreign: #8ab800; --cat-legal: #e0780b;
+  --cat-other: #7b8394; --cat-invest: #8a4fd6; --cat-protege: #0f9d94;
+  --cat-center: #1d2433;
 
   /* category text colours: each >= 4.5:1 (WCAG 2.1 AA) on the page, panel and that category's card/section tints */
-  --t-infl: light-dark(#305aa3, #7297d8);  --t-pp: light-dark(#1f6b2e, #52ae64);
-  --t-neo: light-dark(#8f4d07, #e38623);   --t-pol: light-dark(#a71c56, #e3689b); --t-fam: light-dark(#6a3bb5, #b693ee);
-  --t-prot: light-dark(#0a6963, #35ada5);  --t-oth: light-dark(#595e6b, #949ba8);
+  --t-fam: light-dark(#7a5c00, #f0c440);   --t-gov: light-dark(#305aa3, #7297d8);
+  --t-money: light-dark(#1f6b2e, #52ae64); --t-foreign: light-dark(#4f6b00, #b6e04a);
+  --t-legal: light-dark(#8f4d07, #e38623); --t-other: light-dark(#595e6b, #949ba8);
+  --t-invest: light-dark(#6a3bb5, #b693ee); --t-protege: light-dark(#0a6963, #35ada5);
 
   --t-center: var(--ink);
 }
@@ -54,16 +51,12 @@
 :root[data-theme=dark] { color-scheme: dark; }
 
 /* colour hooks: put one of these classes on an element and the components below pick it up */
-.cat-infl{--c:var(--cat-infl);--t:var(--t-infl)} .cat-pp{--c:var(--cat-pp);--t:var(--t-pp)}
-.cat-neo{--c:var(--cat-neo);--t:var(--t-neo)}   .cat-pol{--c:var(--cat-pol);--t:var(--t-pol)} .cat-fam{--c:var(--cat-fam);--t:var(--t-fam)}
-.cat-prot{--c:var(--cat-prot);--t:var(--t-prot)} .cat-oth{--c:var(--cat-oth);--t:var(--t-oth)}
+.cat-fam{--c:var(--cat-fam);--t:var(--t-fam)} .cat-gov{--c:var(--cat-gov);--t:var(--t-gov)} .cat-money{--c:var(--cat-money);--t:var(--t-money)} .cat-foreign{--c:var(--cat-foreign);--t:var(--t-foreign)} .cat-legal{--c:var(--cat-legal);--t:var(--t-legal)} .cat-other{--c:var(--cat-other);--t:var(--t-other)} .cat-invest{--c:var(--cat-invest);--t:var(--t-invest)} .cat-protege{--c:var(--cat-protege);--t:var(--t-protege)}
 
 .cat-center{--c:var(--cat-center);--t:var(--t-center)}
-.c-red{--k:var(--red);--ks:var(--red-solid)}       .c-purple{--k:var(--purple);--ks:var(--purple-solid)}
-.c-green{--k:var(--green);--ks:var(--green-solid)} .c-blue{--k:var(--blue);--ks:var(--blue-solid)}
-.c-pink{--k:var(--pink);--ks:var(--pink-solid)}     .c-orange{--k:var(--orange);--ks:var(--orange-solid)}
-.c-navy{--k:var(--navy);--ks:var(--navy-solid)}    .c-gold{--k:var(--gold);--ks:var(--gold-solid)}
-.c-slate{--k:var(--slate);--ks:var(--slate-solid)} .c-teal{--k:var(--teal);--ks:var(--teal-solid)}
+.c-red{--k:var(--red);--ks:var(--red-solid)}       .c-green{--k:var(--green);--ks:var(--green-solid)}
+.c-lime{--k:var(--lime);--ks:var(--lime-solid)}     .c-blue{--k:var(--blue);--ks:var(--blue-solid)}
+.c-orange{--k:var(--orange);--ks:var(--orange-solid)}
 .c-accent{--k:var(--accent)}
 .c-mute{--k:var(--mute)}
 

@@ -167,8 +167,8 @@
   // a small drawing of one connection style for the legend, built from the same markers and CSS as the map so it always matches
   const sampleLine = kind => {
     const head = HEAD[kind], id = `lg-${kind}`;
-    return `<svg class="ln" viewBox="0 0 48 20" aria-hidden="true">${head ? `<defs>${markerSvg(id, head, 'oth')}</defs>` : ''}`
-      + `<path class="edge ${kind} cat-oth" d="M2,10 H${kind === 'strong' ? 42 : 46}"${head ? ` marker-end="url(#${id})"` : ''}/></svg>`;
+    return `<svg class="ln" viewBox="0 0 48 20" aria-hidden="true">${head ? `<defs>${markerSvg(id, head, 'other')}</defs>` : ''}`
+      + `<path class="edge ${kind} cat-other" d="M2,10 H${kind === 'strong' ? 42 : 46}"${head ? ` marker-end="url(#${id})"` : ''}/></svg>`;
   };
   // the key to the dots and money lines of the Corruptograph: beside the map, and in the help panel on a phone, where the map has the whole screen
   const ovKeyHtml = () => {

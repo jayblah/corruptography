@@ -185,7 +185,7 @@ frame.addEventListener('load', async () => {
     check('leaving the card clears them', lines() === '');
 
     // a connection scrolled out of view is named in a strip, and the strip goes with the lines
-    const view = $('#view'), lastCard = $$('.card').filter(c => !c.classList.contains('hero')).pop();
+    const view = $('#view'), lastCard = $$('.card').filter(c => !c.classList.contains('hero') && E.some(e => [e.a, e.b].includes(c.dataset.id) && [e.a, e.b].includes(DATA.hub))).pop(); // the last card tied to the hub, so the strip names the hub
     view.scrollTop = view.scrollHeight;
     await wait(50);
     lastCard.dispatchEvent(new win.MouseEvent('mouseover', { bubbles: true, relatedTarget: doc.body }));
@@ -208,7 +208,8 @@ frame.addEventListener('load', async () => {
     };
     $('#ovReset').click(); // the dialog has just opened: take the starting point once it has its size
     const w0 = vbw(), n0 = named();
-    $('#ovMap').dispatchEvent(new win.WheelEvent('wheel', { deltaY: -600, clientX: 400, clientY: 300, bubbles: true, cancelable: true }));
+    const dotAt = $('#ovMap .ovn:not(.cat-center) circle').getBoundingClientRect(); // zoom in on a dot, so there are dots in view to name
+    $('#ovMap').dispatchEvent(new win.WheelEvent('wheel', { deltaY: -600, clientX: dotAt.left + dotAt.width / 2, clientY: dotAt.top + dotAt.height / 2, bubbles: true, cancelable: true }));
     check('the wheel zooms the overview in (the view gets narrower)', vbw() < w0 * .8, w0 + ' to ' + vbw());
     check('zooming in names more of the dots in view', named() > n0, Math.round(n0 * 100) + '% to ' + Math.round(named() * 100) + '%');
     $('#ovReset').click();
