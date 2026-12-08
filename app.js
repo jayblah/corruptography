@@ -225,10 +225,10 @@
   // ---------- cards and sections ----------
   // A person's portrait: a round photo when a freely licensed one exists, otherwise their initials in the card's colour.
   const initials = name => name.replace(/^(Lord|Fr\.|Dr\.)\s+/, '').split(/\s+/).filter(w => /^\p{L}/u.test(w)).map((w, i, a) => i === 0 || i === a.length - 1 ? w[0] : '').join('');
-  const avatar = (id, cls = '', size = 36, extra = 'loading="lazy"') => PICS[id]
-    ? `<img class="pic${cls}" src="img/${id}.webp" alt="" width="${size}" height="${size}" ${extra}>`
+  const avatar = (id, cls = '', size = 36, extra = 'loading="lazy"', file = id) => PICS[id]
+    ? `<img class="pic${cls}" src="img/${file}.webp" alt="" width="${size}" height="${size}" ${extra}>`
     : `<span class="pic mono${cls}" aria-hidden="true">${esc(initials(N[id].name))}</span>`;
-  const portrait = n => avatar(n.id, '', 112, `${n.id === HUB ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"`);
+  const portrait = n => n.id === HUB ? avatar(n.id, '', 144, 'fetchpriority="high" decoding="async"', `${n.id}-lg`) : avatar(n.id, '', 112, 'loading="lazy" decoding="async"'); // the hub's circle is large: its 240px photo
   // The small round links of a card: the Wikipedia "W", then the card's own link. `cls` places them (corner of the card, or beside the name in the dialog).
   const cornerLink = (url, mark, title, cls) => extLink(`wp${cls ? ' ' + cls : ''}`, url, mark, `title="${esc(title)}" aria-label="${esc(title)}${NEW_TAB}"`);
   const cornerLinks = (n, cls = '') => (n.wiki ? cornerLink(n.wiki, 'W', `Wikipedia article: ${n.name}`, cls) : '')
@@ -250,7 +250,6 @@
     const badges = pills ? `<div class="pills">${pills}</div>` : '';
     return `<div class="card cat-${n.cat} ${flags}" data-id="${esc(n.id)}">`
       + (hero ? `<button type="button" id="overviewBtn" class="netbtn" title="Every card and link on this map at once (O)" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M12 7l-6 9M12 7l6 9M7 18h10"/></svg>${esc(DATA.hubShort || n.name)}'s Corruptograph™</button>` : '')
-      + (hero && PICS[n.id] ? `<img class="herobg" src="img/${n.id}-lg.webp" alt="" width="240" height="240" fetchpriority="high" decoding="async">` : '')
       + `<div class="hd">${portrait(n)}${title}${party ? `<span class="party">${party}</span>` : ''}</div>`
       + (n.hook || rel[n.id] ? `<div class="r">${plain(n.hook || brief(rel[n.id]))}</div>` : '') // the card's one-line hook; a card without one shows its tie to the hub
       + badges
