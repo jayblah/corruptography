@@ -40,12 +40,12 @@
   --teal: light-dark(#0a6e69, #34d8cf);      --teal-solid: #0b7a75;
 
   /* category box colours (same in both themes) */
-  --cat-infl: #3b6fc9; --cat-pp: #2e9d44; --cat-neo: #e0780b; --cat-pol: #d6246e;
+  --cat-infl: #3b6fc9; --cat-pp: #2e9d44; --cat-neo: #e0780b; --cat-pol: #d6246e; --cat-fam: #8a4fd6;
   --cat-prot: #0f9d94; --cat-oth: #7b8394; --cat-center: #1d2433;
 
   /* category text colours: each >= 4.5:1 (WCAG 2.1 AA) on the page, panel and that category's card/section tints */
   --t-infl: light-dark(#305aa3, #7297d8);  --t-pp: light-dark(#1f6b2e, #52ae64);
-  --t-neo: light-dark(#8f4d07, #e38623);   --t-pol: light-dark(#a71c56, #e3689b);
+  --t-neo: light-dark(#8f4d07, #e38623);   --t-pol: light-dark(#a71c56, #e3689b); --t-fam: light-dark(#6a3bb5, #b693ee);
   --t-prot: light-dark(#0a6963, #35ada5);  --t-oth: light-dark(#595e6b, #949ba8);
 
   --t-center: var(--ink);
@@ -55,7 +55,7 @@
 
 /* colour hooks: put one of these classes on an element and the components below pick it up */
 .cat-infl{--c:var(--cat-infl);--t:var(--t-infl)} .cat-pp{--c:var(--cat-pp);--t:var(--t-pp)}
-.cat-neo{--c:var(--cat-neo);--t:var(--t-neo)}   .cat-pol{--c:var(--cat-pol);--t:var(--t-pol)}
+.cat-neo{--c:var(--cat-neo);--t:var(--t-neo)}   .cat-pol{--c:var(--cat-pol);--t:var(--t-pol)} .cat-fam{--c:var(--cat-fam);--t:var(--t-fam)}
 .cat-prot{--c:var(--cat-prot);--t:var(--t-prot)} .cat-oth{--c:var(--cat-oth);--t:var(--t-oth)}
 
 .cat-center{--c:var(--cat-center);--t:var(--t-center)}
