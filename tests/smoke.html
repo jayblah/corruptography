@@ -42,9 +42,11 @@ frame.addEventListener('load', async () => {
     check('legend explains marks and lines', $$('#legend .lrow').length === 2 && $$('#legend .lrow:last-child .lg').length >= 4);
 
     // each group's name is a tab on its first card that is showing, filtered or not
+    const kin = new Set(DATA.edges.filter(e => e.type === 'fam').map(e => e.a === DATA.hub ? e.b : e.b === DATA.hub ? e.a : null).filter(Boolean)); // the hub's family leads the grid, under its own tab
+    const grp = card => kin.has(card.dataset.id) ? 'family' : card.className.match(/cat-(\w+)/)[1];
     const tabsOk = () => {
-      const cats = [...new Set($$('.card:not(.gone)').map(c => c.className.match(/cat-(\w+)/)[1]))].filter(k => k !== N[DATA.hub].cat);
-      return $$('.glabel').length === cats.length && cats.every(k => $$('.glabel').some(l => l.dataset.cat === k && l.parentElement === $$(`.card.cat-${k}:not(.gone)`)[0]));
+      const shown = $$('.card:not(.gone)'), groups = [...new Set(shown.map(grp))].filter(k => k !== N[DATA.hub].cat);
+      return $$('.glabel').length === groups.length && groups.every(k => $$('.glabel').some(l => l.dataset.cat === k && l.parentElement === shown.find(c => grp(c) === k)));
     };
     // the filter is a sentence in the hub card: each blank is a menu with one choice; pick(key) toggles that choice
     const blankOf = k => $(`.sentence select.slot[data-slot=${['fund', 'foreign'].includes(k) ? 'given' : 'got'}]`);
