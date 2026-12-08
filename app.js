@@ -259,14 +259,9 @@
   // the headline under the hub's name: plain sentences, each {figure} in braces picked out
   const headline = n => !n.totals ? '' : `<p class="totals">${n.totals.map(t => esc(t).replace(/\{([^}]*)\}/g, '<b class="fig">$1</b>').replace(/\([^)]*\)|[A-Z][a-z]{2} \d{1,2}, \d{4}/g, '<span class="nw">$&</span>')).join(' ')}</p>`;
 
-  // The hub's family comes first: a card joined to the hub by a family connection (type "fam") leads the grid, ahead of every other group.
-  const famIds = new Set(E.filter(e => e.type === 'fam').map(e => isHub(e.a) ? e.b : isHub(e.b) ? e.a : null).filter(Boolean));
-  const groupOf = id => famIds.has(id) ? 'family' : N[id].cat;
-  const groupName = k => k === 'family' ? 'Family' : CAT[k];
   function renderStage() {
     const hub = N[HUB];
-    const groups = [['family', Object.entries(N).filter(([id]) => famIds.has(id)).map(([, n]) => n)]]
-      .concat(SECTIONS.map(([k]) => [k, Object.entries(N).filter(([id, n]) => n.cat === k && !famIds.has(id)).map(([, n]) => n)])).filter(([, ns]) => ns.length);
+    const groups = SECTIONS.map(([k]) => [k, Object.values(N).filter(n => n.cat === k)]).filter(([, ns]) => ns.length);
     // One grid of equal cards, no boxes around the groups (placeTabs names each group on its first card).
     const cells = groups.flatMap(([, ns]) => ns.map(n => card(n))).join('');
     stage.insertAdjacentHTML('afterbegin', card(hub, { cls: 'hero', tail: headline(N[HUB]) + `<div class="heroend">${sentence()}<p id="count" class="count" aria-live="polite"></p></div>` }) + cells);
@@ -276,9 +271,9 @@
   // A group's name is a tab on the top edge of its first card that is showing, so a filter keeps a name above each run of cards.
   function placeTabs() {
     const first = {};
-    $$('#stage .card:not(.gone)').forEach(c => { const k = groupOf(c.dataset.id); if (k !== N[HUB].cat && !first[k]) first[k] = c; });
+    $$('#stage .card:not(.gone)').forEach(c => { const k = N[c.dataset.id].cat; if (k !== N[HUB].cat && !first[k]) first[k] = c; });
     $$('.glabel').forEach(t => { if (first[t.dataset.cat] !== t.parentElement) t.remove(); });
-    Object.entries(first).forEach(([k, c]) => { if (!c.querySelector(':scope > .glabel')) c.insertAdjacentHTML('afterbegin', `<span class="glabel" data-cat="${k}" title="${esc(groupName(k))}">${esc(groupName(k))}</span>`); });
+    Object.entries(first).forEach(([k, c]) => { if (!c.querySelector(':scope > .glabel')) c.insertAdjacentHTML('afterbegin', `<span class="glabel" data-cat="${k}" title="${esc(CAT[k])}">${esc(CAT[k])}</span>`); });
   }
 
   // ---------- connection lines ----------
