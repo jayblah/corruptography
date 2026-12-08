@@ -36,14 +36,14 @@
 
   /* category box colours (same in both themes) */
   --cat-fam: #d4a017; --cat-gov: #3b6fc9; --cat-money: #2e9d44; --cat-foreign: #8ab800; --cat-legal: #e0780b;
-  --cat-other: #7b8394; --cat-invest: #8a4fd6; --cat-protege: #0f9d94;
+  --cat-other: #7b8394; --cat-invest: #8a4fd6;
   --cat-center: #1d2433;
 
   /* category text colours: each >= 4.5:1 (WCAG 2.1 AA) on the page, panel and that category's card/section tints */
   --t-fam: light-dark(#7a5c00, #f0c440);   --t-gov: light-dark(#305aa3, #7297d8);
   --t-money: light-dark(#1f6b2e, #52ae64); --t-foreign: light-dark(#4f6b00, #b6e04a);
   --t-legal: light-dark(#8f4d07, #e38623); --t-other: light-dark(#595e6b, #949ba8);
-  --t-invest: light-dark(#6a3bb5, #b693ee); --t-protege: light-dark(#0a6963, #35ada5);
+  --t-invest: light-dark(#6a3bb5, #b693ee);
 
   --t-center: var(--ink);
 }
@@ -51,7 +51,7 @@
 :root[data-theme=dark] { color-scheme: dark; }
 
 /* colour hooks: put one of these classes on an element and the components below pick it up */
-.cat-fam{--c:var(--cat-fam);--t:var(--t-fam)} .cat-gov{--c:var(--cat-gov);--t:var(--t-gov)} .cat-money{--c:var(--cat-money);--t:var(--t-money)} .cat-foreign{--c:var(--cat-foreign);--t:var(--t-foreign)} .cat-legal{--c:var(--cat-legal);--t:var(--t-legal)} .cat-other{--c:var(--cat-other);--t:var(--t-other)} .cat-invest{--c:var(--cat-invest);--t:var(--t-invest)} .cat-protege{--c:var(--cat-protege);--t:var(--t-protege)}
+.cat-fam{--c:var(--cat-fam);--t:var(--t-fam)} .cat-gov{--c:var(--cat-gov);--t:var(--t-gov)} .cat-money{--c:var(--cat-money);--t:var(--t-money)} .cat-foreign{--c:var(--cat-foreign);--t:var(--t-foreign)} .cat-legal{--c:var(--cat-legal);--t:var(--t-legal)} .cat-other{--c:var(--cat-other);--t:var(--t-other)} .cat-invest{--c:var(--cat-invest);--t:var(--t-invest)}
 
 .cat-center{--c:var(--cat-center);--t:var(--t-center)}
 .c-red{--k:var(--red);--ks:var(--red-solid)}       .c-green{--k:var(--green);--ks:var(--green-solid)}
