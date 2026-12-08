@@ -254,7 +254,8 @@ dialog h2 { margin: 0 0 8px; font-size: 1.15rem; }
 .x { position: absolute; top: 10px; right: 12px; display: grid; place-items: center; width: 30px; height: 30px; min-height: 0; padding: 0; } /* the cross is drawn, not a text glyph, which sits low in its box */
 .x .ic { width: 1.1rem; height: 1.1rem; stroke-width: 2.2; }
 dialog:not(#card, #overview) > .x { position: sticky; top: 8px; float: right; z-index: 2; margin: -8px -10px 0 8px; } /* a dialog that scrolls keeps its close button in view */
-.helpphone { display: none; }
+.helpphone, #helpPanel .touch { display: none; }
+@media (max-width: 700px), (hover: none) { #helpPanel .touch { display: inline; } #helpPanel .mouse { display: none; } } /* the help names taps and pinches on a phone or tablet, clicks and keys on a desktop */
 .helpphone .key { display: flex; }
 /* the overview: every card as a dot on a ring, grouped by category, every link a thin line; a dot's own links are drawn bold when it is hovered or focused */
 #overview { width: calc(100vw - 32px); max-width: 1500px; height: calc(100dvh - 32px); max-height: calc(100dvh - 32px); overflow: auto; } /* most of the screen, never more than it, so the close button is always in view */
