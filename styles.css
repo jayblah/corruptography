@@ -209,7 +209,12 @@ button.pill:hover { filter: brightness(1.12); }
 .card.hero { text-align: center; grid-column: 1 / -1; background: var(--hero-bg); color: var(--hero-white); border-color: #000; border-radius: 16px; margin-bottom: 8px; --money: var(--money-dark); --num: var(--num-dark); } /* dark in both themes, so money uses the bright green even in light mode */
 .card.hero:hover { transform: none; }
 /* wide screens: the text sits in the vertical middle of the card */
-@media (min-width: 901px) { .card.hero { display: flex; flex-direction: column; justify-content: center; } }
+@media (min-width: 901px) {
+  .card.hero { display: flex; flex-direction: column; justify-content: center; min-height: 250px; padding-left: calc(var(--herop) + 44px); --herop: 200px; }
+  .card.hero .pic { position: absolute; left: 22px; top: 50%; transform: translateY(-50%); width: var(--herop); height: var(--herop); } /* a wide screen: the portrait is a large circle down the left of the card, and the text is centred in the rest */
+  .card.hero .pic.mono { font-size: 4rem; }
+}
+@media (min-width: 1200px) { .card.hero { padding-right: calc(var(--herop) + 44px); } } /* from here the text is centred on the whole card: the right padding mirrors the portrait */
 .card.hero .n { color: var(--hero-white); font-size: 1.75rem; text-align: center; }
 .card.hero .s, .card.hero .r { color: var(--hero-ink); font-size: .95rem; } /* the hub's lines under the name read at one size with the headline below them */
 /* Spotlight: cards outside the highlighted set turn flat grey but stay fully legible (no opacity fade) */
@@ -424,6 +429,8 @@ marker.line path, marker.hollow path { fill: none; stroke: var(--c); stroke-widt
   .card { break-inside: avoid; box-shadow: none; transform: none; background: #fff; }
   .card .n { color: #000; }
   .card.hero { margin-bottom: 12px; background: #fff; color: #000; border: 2px solid #000; --money: var(--money-light); --num: var(--num-light); }
+  .card.hero { padding-left: 11px; min-height: 0; }
+  .card.hero .pic { position: static; transform: none; width: 96px; height: 96px; }
   .card.hero .n, .totals .fig { color: #000; }
   .card.hero .s, .card.hero .r, .totals, .heroend { color: #222; }
   .heroend { background: none; border-color: #000; }
