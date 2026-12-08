@@ -249,7 +249,7 @@
     const title = `<div class="t"><button type="button" class="n">${esc(n.name)}</button>` + (n.sub.length ? `<div class="s">${plain(n.sub.join(' · '))}</div>` : '') + (hero && hubCompanies(n) ? `<div class="r">${plain(hubCompanies(n))}</div>` : '') + '</div>';
     const badges = pills ? `<div class="pills">${pills}</div>` : '';
     return `<div class="card cat-${n.cat} ${flags}" data-id="${esc(n.id)}">`
-      + (hero ? `<button type="button" id="overviewBtn" class="netbtn" title="Every card and link on this map at once (O)" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M12 7l-6 9M12 7l6 9M7 18h10"/></svg>${esc(DATA.hubShort || n.name)}'s Corruptograph</button>` : '')
+      + (hero ? `<button type="button" id="overviewBtn" class="netbtn" title="Every card and link on this map at once (O)" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M12 7l-6 9M12 7l6 9M7 18h10"/></svg>${esc(DATA.hubShort || n.name)}'s Corruptograph™</button>` : '')
       + (hero && PICS[n.id] ? `<img class="herobg" src="img/${n.id}-lg.webp" alt="" width="240" height="240" fetchpriority="high" decoding="async">` : '')
       + `<div class="hd">${portrait(n)}${title}${party ? `<span class="party">${party}</span>` : ''}</div>`
       + (n.hook || rel[n.id] ? `<div class="r">${plain(n.hook || brief(rel[n.id]))}</div>` : '') // the card's one-line hook; a card without one shows its tie to the hub
@@ -555,7 +555,7 @@
   $('#updatesBody').innerHTML = `<h2 id="updatesTitle">Updates</h2><p class="hint">Version ${esc(VERSION)}. Last updated ${esc(longDate(DATA.updates[0].date))}.</p>` + DATA.updates.map(u => `<h3>${esc(longDate(u.date))}</h3><ul>${u.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>`).join('');
   $('#ver').addEventListener('click', () => openModal($('#updates')));
 
-  $('#overviewTitle').textContent = `${N[HUB].name}’s Corruptograph`; // whose Corruptograph it is
+  $('#overviewTitle').textContent = `${N[HUB].name}’s Corruptograph™`; // whose Corruptograph it is
   renderLegend();
   renderKey();
   renderStage();
