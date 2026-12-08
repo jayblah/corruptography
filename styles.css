@@ -170,6 +170,7 @@ svg#ov { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; 
   .bar { padding: 4px 12px; gap: 6px; }
   .bar .key { display: none; } /* the key of badges takes room a phone does not have; the help panel carries it instead */
   dialog .helpphone { display: block; }
+  #overview #ovHelp { display: grid; }
   .ovhow, .ovlegend { display: none; } /* the map takes the whole screen; its key is in the help panel */
 }
 
@@ -254,6 +255,7 @@ dialog h2 { margin: 0 0 8px; font-size: 1.15rem; }
 #helpPanel h3 { margin: 18px 0 8px; font-size: 1rem; }
 .x { position: absolute; top: 10px; right: 12px; display: grid; place-items: center; width: 30px; height: 30px; min-height: 0; padding: 0; } /* the cross is drawn, not a text glyph, which sits low in its box */
 .x .ic { width: 1.1rem; height: 1.1rem; stroke-width: 2.2; }
+#ovHelp { display: none; font: 700 .95rem/1 Georgia, serif; right: 48px; }
 dialog:not(#card, #overview) > .x { position: sticky; top: 8px; float: right; z-index: 2; margin: -8px -10px 0 8px; } /* a dialog that scrolls keeps its close button in view */
 .helpphone, #helpPanel .touch { display: none; }
 @media (max-width: 700px), (hover: none) { #helpPanel .touch { display: inline; } #helpPanel .mouse { display: none; } } /* the help names taps and pinches on a phone or tablet, clicks and keys on a desktop */

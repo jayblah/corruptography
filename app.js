@@ -154,7 +154,7 @@
   const remember = d => { if (!d.open) openers.set(d, document.activeElement); };
   const openModal = d => { remember(d); if (!d.open) d.showModal(); };
   // The help panel opens beside the map on a wide screen (the map makes room for it) and as a modal on a phone; a card's details open as a panel too.
-  const openPanel = d => { remember(d); if (!d.open) { if (NARROW.matches) d.showModal(); else d.show(); } };
+  const openPanel = d => { remember(d); if (!d.open) { if (NARROW.matches || $('#overview').open) d.showModal(); else d.show(); } }; // over the Corruptograph (a modal) a panel must be a modal too
   const helpPanel = $('#helpPanel');
   const toggleHelp = () => { if (helpPanel.open) helpPanel.close(); else openPanel(helpPanel); };
 
@@ -741,6 +741,7 @@
   cardDlg.addEventListener('close', () => { if (pinned) clearSelection(); }); // closed by the reader (not reopened for another card)
   $('#helpBody').innerHTML = $('#howto').innerHTML.replace(/{hub}/g, esc(HUB_SHORT)); // the how-to text names this map's person
   $('#helpBtn').addEventListener('click', toggleHelp);
+  $('#ovHelp').addEventListener('click', () => { toggleHelp(); if (helpPanel.open) $('#helpOv').scrollIntoView({ block: 'start' }); }); // on a phone the Corruptograph's key is in the help, so open it there
 
   // keyboard shortcuts (ignored while typing)
   const keyActions = { '?': toggleHelp, o: toggleOverview, '/': () => { searchBox.focus(); searchBox.select(); }, escape: () => { if (pinned) clearSelection(); else if (helpPanel.open) helpPanel.close(); } }; // Esc closes the card on top first (clearSelection closes its dialog)
