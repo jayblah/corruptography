@@ -43,12 +43,12 @@ const DATA={
  {"date":${q(today)},"items":[${q(`Started the ${name} map`)}]}
  ],
  edgeTypes:[["fam","Family"],["deal","Deals"],["gov","Government decisions"]], // how connections to the hub are grouped; edit to suit the map
- sections:[["fam"],["pol"],["oth"]],
+ sections:[["fam"],["gov"],["money"]],
  govKinds:[
- {"key":"official","color":"gold","icon":"official","pill":"Government","menu":"Power","title":"Holds or held a government role","reach":"Government"},
- {"key":"contractor","color":"navy","icon":"contractor","pill":"Contracts","title":"Government contractor","reach":"Contracts"}
+ {"key":"official","color":"blue","icon":"official","pill":"Government","menu":"Power","title":"Holds or held a government role","reach":"Government"},
+ {"key":"contractor","color":"blue","icon":"contractor","pill":"Contracts","title":"Government contractor","reach":"Contracts"}
  ],
- cats:{"fam":"Family","pol":"Government","oth":"Donors and Deals","center":${q(name)}},
+ cats:{"fam":"Family","gov":"Government","money":"Money","center":${q(name)}},
  nodes:{
   ${q(hub)}:{"name":${q(name)},"cat":"center","sub":[],"wiki":${q(wiki)},"sources":[{"l":${q(`Wikipedia: ${name}`)},"u":${q(wiki)},"s":"ok"}]}
  },
