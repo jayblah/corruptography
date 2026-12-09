@@ -1,6 +1,6 @@
 // Edit every card's text in one file, then pull your edits into the data files.
-//   node tools/hooks-edit.js export          writes hooks-edit.txt (git-ignored) from the data files; it will not overwrite an existing file (add --force to)
-//   node tools/hooks-edit.js import          reads hooks-edit.txt and puts every changed line into the data files
+//   node tools/hooks-edit.js export          writes notes/hooks-edit.txt (git-ignored) from the data files; it will not overwrite an existing file (add --force to)
+//   node tools/hooks-edit.js import          reads notes/hooks-edit.txt and puts every changed line into the data files
 //   node tools/hooks-edit.js add             appends a block for every card (and a section for every map) that the file does not have yet, and changes nothing else
 //   node tools/hooks-edit.js prune           removes the blocks of cards that are no longer in the data files (a card was removed from a map) and changes nothing else
 //   node tools/hooks-edit.js status          changes nothing: lists the edits in the file not yet imported, the cards missing from the file and the blocks with no card
@@ -14,7 +14,7 @@
 const fs = require('fs');
 const { loadData, PAGES, eolOf } = require('./data-loader');
 
-const FILE = 'hooks-edit.txt';
+const FILE = 'notes/hooks-edit.txt';
 const DIVIDER = '-'.repeat(60); // a line between cards; the import ignores it
 const HEADING = /^## .*\((data[\w/-]*\.js)\)\s*$/; // the line that opens a map's section
 
@@ -134,7 +134,7 @@ function pruneFile() {
     removed.push(`${p.id} (${p.file})`);
     return false;
   });
-  if (!removed.length) { console.log('nothing to prune: every block in hooks-edit.txt has a card'); return; }
+  if (!removed.length) { console.log('nothing to prune: every block in notes/hooks-edit.txt has a card'); return; }
   fs.writeFileSync(FILE, keep.flatMap(p => p.lines).join(eol));
   console.log(`pruned ${removed.length} block${removed.length === 1 ? '' : 's'}: ${removed.join(', ')}`);
 }
@@ -184,7 +184,7 @@ function addMissing() {
     lines.splice(at, 0, ...body);
     added += missing.length;
   }
-  if (!added) { console.log('nothing to add: every card has a block in hooks-edit.txt'); return; }
+  if (!added) { console.log('nothing to add: every card has a block in notes/hooks-edit.txt'); return; }
   fs.writeFileSync(FILE, lines.join(eol));
   console.log(`added ${added} block${added === 1 ? '' : 's'} to ${FILE}. Nothing already in the file was changed.`);
 }
