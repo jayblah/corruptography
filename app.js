@@ -341,8 +341,10 @@
       });
     }
     const fill = (box, list, isUp) => {
+      const x = box.scrollLeft; // a strip a reader has swiped keeps its place when the pills are rebuilt
       box.innerHTML = list.slice(0, OFF_MAX).map(e => offPill(e, offFor.id, isUp)).join('') + (list.length > OFF_MAX ? `<span class="offpill more">+${list.length - OFF_MAX} more</span>` : '');
       box.hidden = !list.length;
+      box.scrollLeft = x;
     };
     fill(offUp, up, true); fill(offDown, down, false);
     const pills = {};
@@ -350,12 +352,15 @@
     return pills;
   }
   // the lines of the card being previewed: those to cards out of view end at their pills, so redraw whenever the page scrolls
+  let offPills = {};
   function refreshLines() {
-    const pills = showOffscreen();
-    if (offFor) drawEdges(offFor.list, pills);
+    offPills = showOffscreen();
+    if (offFor) drawEdges(offFor.list, offPills);
   }
   let offQueued = false;
   viewEl.addEventListener('scroll', () => { if (offFor && !offQueued) { offQueued = true; requestAnimationFrame(() => { offQueued = false; refreshLines(); }); } }, { passive: true });
+  // on a small screen a strip is one row the reader can swipe, and the lines follow the pills as they slide
+  [offUp, offDown].forEach(box => box.addEventListener('scroll', () => { if (offFor && !offQueued) { offQueued = true; requestAnimationFrame(() => { offQueued = false; drawEdges(offFor.list, offPills); }); } }, { passive: true }));
 
   // ---------- dimming, filtering, pinning ----------
   // The hub never dims: the sentence inside its card is the control and must stay readable.
