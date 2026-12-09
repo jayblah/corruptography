@@ -143,7 +143,7 @@ main { flex: 1; display: flex; min-height: 0; position: relative; }
 .js:not(.ready) :is(.bar, main) { visibility: hidden; animation: reveal 0s 3s forwards; } /* safety net if the script never finishes */
 @keyframes reveal { to { visibility: visible; } }
 #view { flex: 1; overflow: auto; position: relative; }
-.off { position: absolute; left: 0; right: 0; z-index: 5; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 8px 16px; pointer-events: none; }
+div.off { position: absolute; left: 0; right: 0; z-index: 5; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 8px 16px; pointer-events: none; }
 .off.up { top: 0; }
 .off.down { bottom: 0; }
 .offpill { display: inline-flex; align-items: center; gap: 9px; max-width: 100%; padding: 5px 16px 5px 5px; border-radius: 999px; background: var(--panel); border: 2px solid var(--c, var(--line)); box-shadow: 0 2px 8px rgba(0,0,0,.35); font-size: 1.05rem; color: var(--ink); }
@@ -154,8 +154,8 @@ main { flex: 1; display: flex; min-height: 0; position: relative; }
 .offpill.more { padding: 6px 14px; color: var(--mute); }
 /* A small screen: each strip is one row of pills the reader swipes left or right (the page behind keeps its own scroll), with a soft fade at both ends. */
 @media (pointer: coarse), (max-width: 700px) {
-  .off { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overflow-y: hidden; padding: 6px 12px; scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x; pointer-events: auto; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent); mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent); }
-  .off::-webkit-scrollbar { display: none; }
+  div.off { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overflow-y: hidden; padding: 6px 12px; scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x; pointer-events: auto; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent); mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent); }
+  div.off::-webkit-scrollbar { display: none; }
   .offpill { flex: none; max-width: 78%; gap: 7px; padding: 3px 12px 3px 3px; font-size: .92rem; scroll-snap-align: start; }
   .offpill:first-child { margin-left: auto; } .offpill:last-child { margin-right: auto; } /* a few pills sit in the middle, more than fit start at the left edge */
   .offpill .pic.sm { width: 28px; height: 28px; }
