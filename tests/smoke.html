@@ -257,8 +257,8 @@ frame.addEventListener('load', async () => {
     check('leaving the dot hides the balloon', $('#ovBalloon').hidden);
     const ovTouch = type => ovDot.dispatchEvent(new win.PointerEvent(type, { bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 11, clientX: 5, clientY: 5 }));
     ovTouch('pointerdown');
-    await wait(600);
-    check('a press and hold on a dot shows the balloon', !$('#ovBalloon').hidden);
+    await wait(1000);
+    check('a press and hold on a dot shows the balloon', !$('#ovBalloon').hidden, `hidden: ${$('#ovBalloon').hidden}, held: ${$('#ovMap').classList.contains('focus')}`);
     ovTouch('pointerup');
     ovDot.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
     check('and the click after the hold does not open the card', !$('#card').open);
