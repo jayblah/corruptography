@@ -48,6 +48,7 @@
   --t-center: var(--ink);
 }
 :root[data-theme=light] { color-scheme: light; }
+:root[data-theme=system] { color-scheme: light dark; } /* "Match my device": the light-dark() colours follow the system */
 :root[data-theme=dark] { color-scheme: dark; }
 
 /* colour hooks: put one of these classes on an element and the components below pick it up */
@@ -76,6 +77,18 @@ html[data-text=large] { font-size: 18px; } html[data-text=large] body { font-siz
 html[data-motion] *, html[data-motion] *::before, html[data-motion] *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 html[data-motion] .card:hover { transform: none; }
 html[data-compact] .card .pills { display: none; }
+html[data-plain] :is(.money, .fig, .totals .fig) { color: inherit; font-weight: inherit; text-shadow: none; } /* Options: plain figures */
+html[data-readable] :is(body, button, input, select, textarea) { font-family: Verdana, Tahoma, "Trebuchet MS", sans-serif; } /* Options: readable text, a wide face and the spacing WCAG 1.4.12 asks to allow */
+html[data-readable] body { letter-spacing: .03em; word-spacing: .1em; line-height: 1.75; }
+/* Options: colour-blind friendly colours, the Okabe and Ito set, which stays apart under the common kinds of colour blindness. Every text tone keeps 4.5:1 in both themes (tests/a11y.js scans it). */
+html[data-palette=cb] {
+  --cat-fam: #e69f00; --cat-gov: #0072b2; --cat-money: #009e73; --cat-foreign: #cc79a7; --cat-legal: #d55e00; --cat-invest: #56b4e9;
+  --t-fam: light-dark(#8a5a00, #f2b840); --t-gov: light-dark(#005a8c, #66b3e6); --t-money: light-dark(#006e50, #3ccf9f);
+  --t-foreign: light-dark(#98396f, #e9a6cd); --t-legal: light-dark(#a84300, #ff9a57); --t-invest: light-dark(#1f6a99, #7cc4ee);
+  --green: light-dark(#006e50, #3ccf9f); --green-solid: #00785a; --lime: light-dark(#98396f, #e9a6cd); --lime-solid: #a1427a;
+  --orange: light-dark(#a84300, #ff9a57); --orange-solid: #b04800; --blue: light-dark(#005a8c, #66b3e6); --blue-solid: #0067a3;
+}
+#options .optsend { margin: 16px 0 0; }
 html[data-contrast] { --mute: light-dark(#222a38, #dde3f2); --line: light-dark(#6b7385, #8a96b3); --ctl: light-dark(#4a5365, #aab5cf); }
 html[data-contrast] .card { border-width: 3px; }
 
@@ -419,6 +432,7 @@ dialog:not(#card, #overview) > .x { position: sticky; top: calc(var(--xin) - 20p
 .money { color: var(--money); font-weight: 800; letter-spacing: .01em; }
 .fig { color: var(--num); font-weight: 700; }
 :root[data-theme=dark] .money { text-shadow: 0 0 8px rgba(57,255,122,.35); }
+@media (prefers-color-scheme: dark) { :root[data-theme=system] .money { text-shadow: 0 0 8px rgba(57,255,122,.35); } }
 .wk { color: inherit; text-decoration: underline dotted; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: var(--accent); }
 .wk:hover { color: var(--accent); text-decoration-style: solid; }
 
@@ -432,7 +446,7 @@ marker.line path, marker.hollow path { fill: none; stroke: var(--c); stroke-widt
 /* printing: the whole map on paper, three columns of cards, no controls or panels, light colours */
 @page { margin: 12mm; }
 @media print {
-  :root, :root[data-theme=dark] { color-scheme: light; }
+  :root, :root[data-theme=dark], :root[data-theme=system] { color-scheme: light; }
   html, body { height: auto; overflow: visible; display: block; background: #fff; color: #000; }
   .tools, footer, svg#ov, .ver, .wp, .linkbtn, #count { display: none !important; }
   header, .bar { background: none; border: 0; padding: 0 0 6px; }

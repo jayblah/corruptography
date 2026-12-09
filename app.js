@@ -2,14 +2,14 @@
 // To add a badge or detail type, add one entry to facets.js. A new filter choice goes in SLOTS (the sentence in the hub card) below. The kinds of government reach (govKinds) are in each data file.
 (() => {
   'use strict';
-  const { nodes: N, edges: E, cats: CAT, sections: SECTIONS, govKinds: GOV, portraits: PICS } = DATA;
+  const { nodes: N, edges: E, cats: CAT, sections: SECTIONS, govKinds: GOV } = DATA;
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 
   // ---------- configuration ----------
   const HUB = DATA.hub; // id of the central card, set in the data file
   const HUB_SHORT = DATA.hubShort || DATA.nodes[HUB].name; // how the central person is named in running text ("Thiel")
   const BEND = { max: 120, ratio: .25 };   // how far connection lines curve
-  const STORE = { theme: 'corruptographyTheme', details: 'corruptographyDetails', text: 'corruptographyText', compact: 'corruptographyCompact', contrast: 'corruptographyContrast', motion: 'corruptographyMotion', names: 'corruptographyNames' }; // keep in step with the inline script in index.html
+  const STORE = { theme: 'corruptographyTheme', details: 'corruptographyDetails', text: 'corruptographyText', compact: 'corruptographyCompact', contrast: 'corruptographyContrast', motion: 'corruptographyMotion', names: 'corruptographyNames', plain: 'corruptographyPlain', palette: 'corruptographyPalette', photos: 'corruptographyPhotos', panel: 'corruptographyPanel', readable: 'corruptographyReadable', remember: 'corruptographyRemember', filter: 'corruptographyFilter' }; // keep in step with the inline script in index.html
   const REPO = DATA.repo; // where corrections are reported
   const WIKI = 'https://en.wikipedia.org/';
   const NEW_TAB = ' (opens in a new tab)';
@@ -23,7 +23,9 @@
   const storage = {
     get: k => { try { return localStorage.getItem(k); } catch { return null; } },
     set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage blocked: ignore */ } },
+    remove: k => { try { localStorage.removeItem(k); } catch { /* storage blocked: ignore */ } },
   };
+  const PICS = storage.get(STORE.photos) === 'off' ? {} : DATA.portraits; // Options: hide photos shows initials everywhere
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const other = (e, id) => e.a === id ? e.b : e.a;
   const isHub = id => id === HUB;
@@ -154,7 +156,7 @@
   const remember = d => { if (!d.open) openers.set(d, document.activeElement); };
   const openModal = d => { remember(d); if (!d.open) d.showModal(); };
   // The help panel opens beside the map on a wide screen (the map makes room for it) and as a modal on a phone; a card's details open as a panel too.
-  const openPanel = d => { remember(d); if (!d.open) { if (NARROW.matches || $('#overview').open) d.showModal(); else d.show(); } }; // over the Corruptograph (a modal) a panel must be a modal too
+  const openPanel = d => { remember(d); if (!d.open) { if (NARROW.matches || storage.get(STORE.panel) === 'window' || $('#overview').open) d.showModal(); else d.show(); } }; // over the Corruptograph (a modal) a panel must be a modal too
   const helpPanel = $('#helpPanel');
   const toggleHelp = () => { if (helpPanel.open) helpPanel.close(); else openPanel(helpPanel); };
 
@@ -435,6 +437,7 @@
     if (pinned) p.set('card', pinned);
     if (sel.size) p.set('filter', [...sel].join(','));
     if (term.trim()) p.set('q', term.trim());
+    if (storage.get(STORE.remember) === 'on') { const f = new URLSearchParams(p); f.delete('card'); storage.set(STORE.filter, f.toString()); } // Options: remember my filter
     const h = p.toString();
     history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : ''));
   }
@@ -808,9 +811,9 @@
   searchClear.addEventListener('click', () => { setSearch(''); searchBox.focus(); });
   // Options: the theme (dark unless the reader chose light) and whether a card's details start open
   const root = document.documentElement, optionsDlg = $('#options');
-  const isDark = () => root.dataset.theme !== 'light';
+  const THEMES = ['dark', 'light', 'system'];
   const savedTheme = storage.get(STORE.theme);
-  if (savedTheme === 'light' || savedTheme === 'dark') root.dataset.theme = savedTheme;
+  if (THEMES.includes(savedTheme)) root.dataset.theme = savedTheme;
   // The display choices are saved on this device and applied as attributes on the page, which the stylesheet reads.
   const on = key => storage.get(STORE[key]) === 'on';
   const textSize = () => ['small', 'large'].includes(storage.get(STORE.text)) ? storage.get(STORE.text) : 'normal';
@@ -819,24 +822,44 @@
     root.toggleAttribute('data-compact', on('compact'));
     root.toggleAttribute('data-contrast', on('contrast'));
     root.toggleAttribute('data-motion', on('motion'));
+    root.toggleAttribute('data-plain', on('plain'));
+    root.toggleAttribute('data-readable', on('readable'));
+    if (on('palette')) root.dataset.palette = 'cb'; else delete root.dataset.palette;
   };
   applyPrefs();
   const syncOptions = () => {
-    optionsDlg.querySelector(`[name=optTheme][value=${isDark() ? 'dark' : 'light'}]`).checked = true;
+    optionsDlg.querySelector(`[name=optTheme][value=${THEMES.includes(root.dataset.theme) ? root.dataset.theme : 'dark'}]`).checked = true;
+    optionsDlg.querySelector(`[name=optPanel][value=${storage.get(STORE.panel) === 'window' ? 'window' : 'side'}]`).checked = true;
     optionsDlg.querySelector(`[name=optDetails][value=${detailsOpen() ? 'open' : 'closed'}]`).checked = true;
     optionsDlg.querySelector(`[name=optText][value=${textSize()}]`).checked = true;
     optionsDlg.querySelector('[name=optCompact]').checked = on('compact');
     optionsDlg.querySelector('[name=optContrast]').checked = on('contrast');
     optionsDlg.querySelector('[name=optMotion]').checked = on('motion') || matchMedia('(prefers-reduced-motion: reduce)').matches;
     optionsDlg.querySelector('[name=optNames]').checked = on('names');
+    optionsDlg.querySelector('[name=optPlain]').checked = on('plain');
+    optionsDlg.querySelector('[name=optPalette]').checked = on('palette');
+    optionsDlg.querySelector('[name=optReadable]').checked = on('readable');
+    optionsDlg.querySelector('[name=optPhotos]').checked = storage.get(STORE.photos) === 'off';
+    optionsDlg.querySelector('[name=optRemember]').checked = on('remember');
   };
   $('#optionsBtn').addEventListener('click', () => { syncOptions(); openModal(optionsDlg); });
   optionsDlg.addEventListener('change', e => {
     if (e.target.name === 'optTheme') { root.dataset.theme = e.target.value; storage.set(STORE.theme, e.target.value); }
-    const flag = { optCompact: 'compact', optContrast: 'contrast', optMotion: 'motion', optNames: 'names' }[e.target.name];
+    const flag = { optCompact: 'compact', optContrast: 'contrast', optMotion: 'motion', optNames: 'names', optPlain: 'plain', optPalette: 'palette', optReadable: 'readable', optRemember: 'remember' }[e.target.name];
     if (flag) { storage.set(STORE[flag], e.target.checked ? 'on' : 'off'); applyPrefs(); }
+    if (e.target.name === 'optRemember') { if (e.target.checked) syncUrl(); else storage.remove(STORE.filter); }
+    if (e.target.name === 'optPanel') storage.set(STORE.panel, e.target.value);
+    if (e.target.name === 'optPhotos') { storage.set(STORE.photos, e.target.checked ? 'off' : 'on'); location.reload(); } // the photos are chosen when the cards are built
     if (e.target.name === 'optText') { storage.set(STORE.text, e.target.value); applyPrefs(); relayout(); }
     if (e.target.name === 'optDetails') { storage.set(STORE.details, e.target.value); sections().forEach(d => { d.open = e.target.value === 'open'; }); syncToggleAll(); } // an open card follows at once
+  });
+  // Reset to defaults: forget every saved choice and apply the defaults at once (the page reloads only if the photos were hidden)
+  $('#optReset').addEventListener('click', () => {
+    const hidPhotos = storage.get(STORE.photos) === 'off';
+    Object.values(STORE).forEach(k => storage.remove(k));
+    delete root.dataset.theme;
+    applyPrefs(); sections().forEach(d => { d.open = false; }); syncToggleAll(); syncOptions(); relayout();
+    if (hidPhotos) location.reload();
   });
   const relayout = () => { cancelAnimationFrame(resizeFrame); resizeFrame = requestAnimationFrame(paintSelection); };
   addEventListener('resize', relayout);
@@ -844,6 +867,7 @@
 
   $('#report').href = `${REPO}/issues/new`;
   addEventListener('hashchange', applyHash);
+  if (!location.hash && storage.get(STORE.remember) === 'on' && storage.get(STORE.filter)) history.replaceState(null, '', location.pathname + location.search + '#' + storage.get(STORE.filter)); // Options: remember my filter
   applyHash(); // open the view named in the address, if any
   document.documentElement.classList.add('ready'); // reveals the main area (see styles.css)
 })();

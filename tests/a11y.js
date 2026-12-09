@@ -19,6 +19,7 @@ const CHROME_STATES = [
   ['help panel open', async p => { await p.click('#helpBtn'); }],
   ['options dialog open', async p => { await p.click('#optionsBtn'); }],
   ['options set: large text, compact cards, high contrast, every name', async p => { await p.evaluate(() => { for (const k of ['Compact', 'Contrast', 'Names']) localStorage.setItem('corruptography' + k, 'on'); localStorage.setItem('corruptographyText', 'large'); }); await p.reload(); await p.waitForSelector('.card'); await p.click('#overviewBtn'); }],
+  ['options set: colour-blind colours, plain figures, readable text, match my device', async p => { await p.evaluate(() => { for (const k of ['Palette', 'Plain', 'Readable']) localStorage.setItem('corruptography' + k, 'on'); localStorage.setItem('corruptographyTheme', 'system'); }); await p.reload(); await p.waitForSelector('.card'); }],
 ];
 // What differs from map to map is its cards, so these states run on every map, built from its own data file.
 const contentStates = id => [
