@@ -230,6 +230,7 @@ button.pill:hover { filter: brightness(1.12); }
 /* Spotlight: cards outside the highlighted set turn flat grey but stay fully legible (no opacity fade) */
 .card.gone { display: none; } /* filtered out: removed from the layout so the remaining cards close up */
 .card.dim { background: var(--panel); border: 2px solid var(--line); box-shadow: none; } /* everything outside the spotlight loses its colour... */
+@media (hover: none) { .card:not(.hero) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } } /* press and hold on a card shows its connections, so the browser must not start selecting text or open its menu */
 .card.dim :is(.pills, .wp, .wk) { filter: grayscale(1); } /* ...except money, which stays green (a filter on the whole card would grey it too) */
 .card.dim .n { color: var(--ink); }
 .card.dim .s { color: var(--mute); }

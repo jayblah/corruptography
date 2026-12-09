@@ -760,6 +760,24 @@
     }));
   });
 
+  // Press and hold a card (touch) to see its connections without opening it: the lines and the off-screen pills show as they do under a mouse,
+  // the click that follows the release is swallowed, and the next touch elsewhere clears them. A tap still opens the card.
+  const HOLD_MS = 450, HOLD_SLOP = 10;
+  let hold = null, held = null, heldClickUntil = 0;
+  document.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'touch') return;
+    const c = cardOf(e.target);
+    if (held && c !== els[held]) { held = null; reset(); } // a touch anywhere else clears the connections
+    if (hold) clearTimeout(hold.timer);
+    hold = null;
+    if (!c || pinned || e.target.closest('select, a, button:not(.n)')) return;
+    hold = { x: e.clientX, y: e.clientY, timer: setTimeout(() => { held = c.dataset.id; heldClickUntil = Infinity; previewCard(held); hold = null; }, HOLD_MS) };
+  }, { passive: true });
+  document.addEventListener('pointermove', e => { if (hold && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > HOLD_SLOP) { clearTimeout(hold.timer); hold = null; } }, { passive: true });
+  ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { if (hold) { clearTimeout(hold.timer); hold = null; } if (heldClickUntil === Infinity) heldClickUntil = Date.now() + 700; }, { passive: true }));
+  document.addEventListener('click', e => { if (Date.now() < heldClickUntil) { heldClickUntil = 0; e.preventDefault(); e.stopImmediatePropagation(); } }, true); // the click after a hold is not a tap
+  document.addEventListener('contextmenu', e => { if (TOUCH.matches && cardOf(e.target)) e.preventDefault(); }); // no browser menu over a card on a touch screen
+
   document.addEventListener('click', e => {
     if (e.target.closest('#overviewBtn')) return; // the Corruptograph button opens the overview and nothing else, though it sits on the hub card
     if (e.target.closest('.sentence')) return; // choosing in a blank does not open the card
