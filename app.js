@@ -124,15 +124,19 @@
     FILTERS[f.choiceId || f.key] = { test: f.choiceTest || f.filter || f.has, name: f.choice || f.label };
   });
   FILTERS.fund.test = n => FACETS.find(f => f.key === 'fund').has(n) || FACETS.find(f => f.key === 'settle').has(n); // a settlement is money paid, so the Money filter takes it
+  FILTERS.family = { test: n => n.cat === 'fam', name: 'Courted through family' }; // the Family group: value that went to the hub's relatives
   GOV.forEach(g => { FILTERS[`gov:${g.key}`] = { test: n => n.gov && n.gov.kinds.includes(g.key), name: g.menu || g.reach }; });
-  // The filter is a sentence in the hub card: "<Person> was given [money] and they got [a pardon]". Each blank is one choice (or anything), and the two combine:
+  // The filter is a sentence in the hub card: "<Person> [was given money] and these 23 people each got [a pardon]". Each blank is one choice (or anything), and the two combine:
   // a card must fit every blank that has a choice. A choice only appears when this person's map has at least one card that fits it, and a blank with no choices is left out.
   const SLOTS = [
-    { id: 'given', keys: ['fund', 'foreign'], label: 'What the cards paid' },
-    { id: 'got', keys: ['pardon', 'dropped', 'relief', ...GOV.map(g => `gov:${g.key}`)], label: 'What the cards received' },
+    { id: 'given', keys: ['fund', 'foreign', 'family'], label: DATA.payer ? 'What this person gave' : 'What this person was given' },
+    { id: 'got', keys: ['pardon', 'dropped', 'relief', ...GOV.map(g => `gov:${g.key}`)], label: 'What the people on this map each got' },
   ];
   const PHRASE = { fund: 'money', foreign: 'foreign money', pardon: 'a pardon', dropped: 'a dropped case', relief: 'regulatory relief', 'gov:official': 'a government post', 'gov:contractor': 'a government contract' };
   const phrase = k => PHRASE[k] || FILTERS[k].name.toLowerCase();
+  // the first blank carries the whole predicate, so the verb fits the map: a hub who is paid "was given", one who pays "gave"
+  const VERB = DATA.payer ? 'gave' : 'was given', POSS = DATA.possessive || 'their';
+  const GIVEN = { fund: `${VERB} money`, foreign: `${VERB} foreign money`, family: `was courted through ${POSS} family` };
 
   const facetHtml = {
     pills: (n, only = () => true) => [...FACETS.filter(only)].sort((a, b) => !!b.partyBadge - !!a.partyBadge).flatMap(f => f.badges ? f.badges(n) : []).map(s => pill(s.label, s.color, { icon: s.icon, title: s.title, compact: true })).join(''),
@@ -223,14 +227,18 @@
     $('#key').innerHTML = '<span class="kt">Badges on cards:</span> ' + pills;
     $('#helpKey').innerHTML = pills; // the same badges in the help panel, for a phone, where the bar is hidden
   }
+  // how the sentence names the people who match: none, one, or a number ("each" keeps the menu's "a pardon" right in the plural)
+  const countPhrase = n => n === 0 ? 'no one got' : n === 1 ? 'this person got' : `these ${n} people each got`;
   // the sentence in the hub card; its blanks are native menus, so a keyboard and a screen reader work without extra code
   function sentence() {
     const slots = SLOTS.map(sl => ({ ...sl, options: sl.keys.filter(k => countWhere(FILTERS[k].test)) })).filter(sl => sl.options.length);
-    const blank = sl => `<select class="slot" data-slot="${sl.id}" aria-label="${esc(sl.label)}"><option value="">anything</option>${sl.options.map(k => `<option value="${k}">${esc(phrase(k))}</option>`).join('')}</select>`;
-    const lead = { given: 'was given', got: slots.length > 1 ? 'and they got' : 'is tied to cards that got' };
+    const blank = sl => `<select class="slot" data-slot="${sl.id}" aria-label="${esc(sl.label)}"><option value="">${sl.id === 'given' ? `${VERB} anything` : 'anything'}</option>${sl.options.map(k => `<option value="${k}">${esc(sl.id === 'given' ? GIVEN[k] : phrase(k))}</option>`).join('')}</select>`;
+    const given = slots.find(sl => sl.id === 'given'), got = slots.find(sl => sl.id === 'got');
     const people = peopleList(), me = people.find(p => p.hub === HUB);
-    const who = people.length ? `<select class="slot who" data-who aria-label="Whose map to show">${people.map(p => `<option value="${esc(p.href)}"${p === me ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select>` : `<span class="sname">${esc(N[HUB].name)}</span>`;
-    return `<p class="sentence">${who} ${slots.map(sl => `${lead[sl.id]} ${blank(sl)}`).join(' ')}</p>`;
+    const who = people.length ? `<select class="slot who on" data-who aria-label="Whose map to show">${people.map(p => `<option value="${esc(p.href)}"${p === me ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select>` : `<span class="sname">${esc(N[HUB].name)}</span>`;
+    // the people who match are counted in the sentence itself (see showCount): this person, these 23 people, no one
+    const count = `<span class="scount" id="scount">${countPhrase(Object.keys(N).length - 1)}</span>`;
+    return `<p class="sentence">${who}${given ? ' ' + blank(given) + ' and ' : ' is tied to '}${count}${got ? ' ' + blank(got) : ''}.</p>`;
   }
   // The chosen filters: at most one per blank of the sentence.
   const sel = new Set();
@@ -404,11 +412,11 @@
   const LIST = typeof Intl !== 'undefined' && Intl.ListFormat ? new Intl.ListFormat('en', { style: 'long', type: 'conjunction' }) : { format: a => a.join(', ') };
   const MAX_NAMES = 8; // up to this many matches are named, each a link to its card; more than that is a count
   const showCount = (k, ids = []) => {
-    const named = ids.filter(id => id !== HUB), what = sel.size ? `${[...sel].map(f => esc(FILTERS[f].name)).join(' + ')}: ` : '';
-    $('#count').innerHTML = k === null ? ''
-      : !k ? '<span>No matches. Choose anything in a blank, or change the search.</span>'
-      : named.length && named.length <= MAX_NAMES ? `<span class="what">${what}</span>${LIST.format(named.map(id => `<button type="button" class="linkbtn" data-go="${esc(id)}">${esc(N[id].name)}</button>`))}`
-      : `${k} of ${TOTAL} cards match`;
+    const named = ids.filter(id => id !== HUB);
+    $('#scount').textContent = countPhrase(k === null ? TOTAL - 1 : named.length);
+    $('#count').innerHTML = k === null || named.length > MAX_NAMES ? ''
+      : !named.length ? '<span>No matches. Choose anything in a blank, or change the search.</span>'
+      : LIST.format(named.map(id => `<button type="button" class="linkbtn" data-go="${esc(id)}">${esc(N[id].name)}</button>`));
   };
   const filterActive = () => sel.size > 0 || !!term.trim();
   function applyFilter() {

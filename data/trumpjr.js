@@ -3,6 +3,7 @@ const DATA={
  repo:"https://github.com/jayblah/corruptography",
  hubShort:"Trump Jr.",
  pageTitle:"Donald Trump Jr. Corruption Map: 1789 Capital and Pentagon Deals",
+ possessive:"his", // his, her or their: "was courted through his family" (the sentence in the hub card)
  hub:"TrumpJr",
  ingest:{ // whom the weekly digest looks up (ingest/ingest.js)
   donors:[{name:"Trump, Donald J. Jr.",match:"^TRUMP, DONALD J"},{name:"Mercer, Rebekah"},{name:"Malik, Omeed"},{name:"Buskirk, Christopher"},{name:"Power, Chris",employer:"HADRIAN"}],
