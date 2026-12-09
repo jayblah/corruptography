@@ -115,7 +115,7 @@
     gop: { has: n => n.party === 'gop' || n.party === 'both', text: n => n.partyNote || 'Republican', partyBadge: true },
     dem: { has: n => n.party === 'dem' || n.party === 'both', text: n => n.partyNote || 'Democrat', partyBadge: true, inPanel: n => n.party === 'dem' },
   };
-  // The order of the badges and of the blocks of a card's details: money first, then power, then politics, then the rest alphabetically (the order of facets.js).
+  // The order of the badges: money first, then power, then politics, then the rest (the order of facets.js). The blocks of a card's details lead with Companies, Money and Foreign Money (`detailRank`).
   const FACETS = FACET_DEFS.map(d => facet({ ...d, ...FACET_LOGIC[d.key] }));
 
   // Filter choices: one per facet that has a `choice` and one per kind of government reach. Each has a name and a test; SLOTS (below) puts them in the sentence.
@@ -136,7 +136,7 @@
 
   const facetHtml = {
     pills: (n, only = () => true) => [...FACETS.filter(only)].sort((a, b) => !!b.partyBadge - !!a.partyBadge).flatMap(f => f.badges ? f.badges(n) : []).map(s => pill(s.label, s.color, { icon: s.icon, title: s.title, compact: true })).join(''),
-    panel: n => FACETS.filter(f => f.head && f.has(n) && (!f.inPanel || f.inPanel(n))).map(f => { // a card marked for both parties shows one Party block
+    panel: n => FACETS.filter(f => f.head && f.has(n) && (!f.inPanel || f.inPanel(n))).sort((a, b) => (a.detailRank || 99) - (b.detailRank || 99)).map(f => { // a card marked for both parties shows one Party block
       const lead = f.lead ? f.badges(n).map(s => pill(s.label, s.color, { icon: s.icon, title: s.title })).join(' ') : '';
       return block(f.color, typeof f.head === 'function' ? f.head(n) : f.head, `<div class="body">${bulletList(f.text(n), f.commas, fmt)}</div>`, f.icon, lead);
     }).join(''),
@@ -156,7 +156,15 @@
   const remember = d => { if (!d.open) openers.set(d, document.activeElement); };
   const openModal = d => { remember(d); if (!d.open) d.showModal(); };
   // The help panel opens beside the map on a wide screen (the map makes room for it) and as a modal on a phone; a card's details open as a panel too.
-  const openPanel = d => { remember(d); if (!d.open) { if (NARROW.matches || storage.get(STORE.panel) === 'window' || $('#overview').open) d.showModal(); else d.show(); } }; // over the Corruptograph (a modal) a panel must be a modal too
+  // On a wide screen the help and a card's details are side panels (not modal: the map stays usable beside them), so opening one closes the other, since both dock on the right.
+  // On a phone, in the Options "Full window" choice, or over the Corruptograph (a modal), they are modals.
+  const openPanel = d => {
+    remember(d);
+    if (d.open) return;
+    if (NARROW.matches || storage.get(STORE.panel) === 'window' || $('#overview').open) { d.showModal(); return; }
+    [helpPanel, cardDlg].filter(o => o !== d && o.open && !o.matches(':modal')).forEach(o => o.close());
+    d.show();
+  };
   const helpPanel = $('#helpPanel');
   const toggleHelp = () => { if (helpPanel.open) helpPanel.close(); else openPanel(helpPanel); };
 
@@ -455,7 +463,7 @@
   const sourcesHtml = n => n.sources && n.sources.length
     ? block('accent', 'Sources',
       `<ul class="blist">${n.sources.map(s => '<li>' + extLink('srcl', s.u, `${plain(s.l)}<span class="ext" aria-hidden="true">${EXT}</span>`
-        + `<span class="sr">${NEW_TAB}</span>`) + '</li>').join('')}</ul>`
+        + `<span class="sr">${NEW_TAB}</span>`) + '</li>').join('')}${photoCredit(n.id)}</ul>`
       + `<div class="hint fine">Some links may require an account.</div>`)
     : '';
 
@@ -523,11 +531,9 @@
     return cons.length ? connectionGraph(id) : '';
   };
   // the larger portrait in the card dialog, with its credit (the licences ask for one)
-  const portraitCredit = id => {
-    const c = PICS[id];
-    return c ? `<figure class="dpic cat-${N[id].cat}"><img src="img/${id}-lg.webp" alt="" width="240" height="240">`
-      + `<figcaption>Photo: ${c[2] ? extLink('', c[2], `${esc(c[0])}<span class="sr">${NEW_TAB}</span>`) : esc(c[0])}${c[1] ? ', ' + esc(c[1]) : ''}</figcaption></figure>` : '';
-  };
+  const detailPic = id => PICS[id] ? `<figure class="dpic cat-${N[id].cat}"><img src="img/${id}-lg.webp" alt="" width="240" height="240"></figure>` : '';
+  // the photo's credit is the last line of the Sources list, so the picture stays clean and the licence's credit is still on the page
+  const photoCredit = id => { const c = PICS[id]; return c ? '<li>Photo: ' + (c[2] ? extLink('srcl', c[2], `${esc(c[0])}<span class="ext" aria-hidden="true">${EXT}</span><span class="sr">${NEW_TAB}</span>`) : esc(c[0])) + (c[1] ? ', ' + esc(c[1]) : '') + '</li>' : ''; };
   // a person with a map of their own, or a card on another person's map, links across (the other map's hub opens its home page)
   const alsoLink = n => [].concat(n.also || []).map(id => (typeof DIRECTORY === 'undefined' ? [] : DIRECTORY).find(p => p.id === id)).filter(Boolean)
     .map(o => `<div class="also"><a href="${esc(o.hub === n.id ? o.href : `${o.href}#card=${n.id}`)}">Also on the ${esc(o.name)} map</a></div>`).join('');
@@ -536,7 +542,7 @@
     const n = N[id], cons = consOf(id);
     const links = cornerLinks(n, 'inline'); // the same round links as on the card, beside the name, in the hub's plain style
     // the portrait gets a column of its own beside the name, the line under it and the hook; the story runs the full width below, so no text wraps round the photo
-    const pic = portraitCredit(id) || `<figure class="dpic cat-${n.cat}"><span class="pic mono big" aria-hidden="true">${esc(initials(n.name))}</span></figure>`; // no freely licensed photo: the initials in a circle, as on the card
+    const pic = detailPic(id) || `<figure class="dpic cat-${n.cat}"><span class="pic mono big" aria-hidden="true">${esc(initials(n.name))}</span></figure>`; // no freely licensed photo: the initials in a circle, as on the card
     cardBody.innerHTML = `<div class="dhead${pic ? ' haspic' : ''}">${pic}<div class="dtext"><div class="dtitle"><h2 id="cardTitle">${esc(n.name)}</h2>${facetHtml.pills(n, f => f.partyBadge)}${n.id === HUB ? '' : `<span class="cat cat-${n.cat}">${CAT[n.cat] || ''}</span>`}${links}</div>`
       + (fullLine(n).length ? `<div class="hint">${subText(n)}</div>` : '')
       + (n.hook && !n.story ? `<p class="dhook">${fmt(n.hook)}</p>` : '') // the hook is the card's own text, so the details repeat it only when there is no story to read instead
