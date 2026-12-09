@@ -3,9 +3,8 @@ ingest/snapshot.json
 ingest/report.md
 ingest/leads.md
 ingest/leads-seen.txt
-BLUEPRINT.md
+notes/
 
-TODO.md
 CHANGELOG.txt
 
 # Claude rules and settings stay local
