@@ -605,7 +605,6 @@
   const ovSvg = () => ovMap.querySelector('svg');
   const ovScale = () => { const svg = ovSvg(), r = svg.getBoundingClientRect(); return Math.min(r.width / (OV_BASE.w / ovView.z), r.height / (OV_BASE.h / ovView.z)) || 1; }; // screen pixels per drawing unit
   function ovApply() {
-    ovHideBalloon(); // a pan or zoom moves the dots from under a balloon
     const svg = ovSvg(); if (!svg) return;
     const v = ovView, w = OV_BASE.w / v.z, h = OV_BASE.h / v.z;
     v.x = Math.min(Math.max(v.x, OV_BASE.x + w / 2), OV_BASE.x + OV_BASE.w - w / 2); // the view stays on the drawing
@@ -641,6 +640,7 @@
   const ovToDrawing = (cx, cy) => new DOMPoint(cx, cy).matrixTransform(ovSvg().getScreenCTM().inverse());
   // zoom to z, keeping the drawing point under (cx, cy) where it is (the mouse pointer); no point means zoom on the middle of the view
   function ovSetZoom(z, cx, cy) {
+    ovHideBalloon(); // a zoom moves the dots from under a balloon
     z = Math.min(OV_ZMAX, Math.max(1, z));
     const at = cx === undefined ? null : ovToDrawing(cx, cy);
     ovView.z = z; ovApply();
@@ -650,7 +650,7 @@
   ovZoomEl.addEventListener('input', () => ovSetZoom(+ovZoomEl.value));
   $('#ovIn').addEventListener('click', () => ovSetZoom(ovView.z + .75));
   $('#ovOut').addEventListener('click', () => ovSetZoom(ovView.z - .75));
-  $('#ovReset').addEventListener('click', () => { ovView = { z: 1, x: OV_BASE.x + OV_BASE.w / 2, y: OV_BASE.y + OV_BASE.h / 2 }; ovHeld = null; ovFocus(null); ovApply(); });
+  $('#ovReset').addEventListener('click', () => { ovView = { z: 1, x: OV_BASE.x + OV_BASE.w / 2, y: OV_BASE.y + OV_BASE.h / 2 }; ovHeld = null; ovFocus(null); ovHideBalloon(); ovApply(); });
   // dragging moves a zoomed view; a drag that ends on a dot must not open it
   // a finger or a mouse drags a zoomed view; two fingers pinch it. A drag that ends on a dot must not open it.
   const ovPtrs = new Map();
@@ -668,7 +668,7 @@
     if (ovPinch && ovPtrs.size === 2) { const p = ovPair(); ovSetZoom(ovPinch.z * p.d / ovPinch.d, p.x, p.y); return; }
     if (!ovDrag) return;
     const dx = e.clientX - ovDrag.x, dy = e.clientY - ovDrag.y;
-    if (!ovDrag.moved) { if (Math.hypot(dx, dy) < 5) return; ovDrag.moved = true; ovMap.setPointerCapture(ovDrag.id); ovMap.classList.add('drag'); }
+    if (!ovDrag.moved) { if (Math.hypot(dx, dy) < 5) return; ovDrag.moved = true; ovHideBalloon(); ovMap.setPointerCapture(ovDrag.id); ovMap.classList.add('drag'); }
     const k = ovScale(); ovView.x = ovDrag.vx - dx / k; ovView.y = ovDrag.vy - dy / k; ovLater();
   });
   const ovDragEnd = e => {
