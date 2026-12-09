@@ -251,6 +251,9 @@ frame.addEventListener('load', async () => {
     const ovId = Object.keys(N).find(id => id !== DATA.hub && deg(id) > 0), ovDot = $(`#ovMap .ovn[data-id="${ovId}"]`);
     const lbl = ovDot.querySelector('.ovlbl');
     check('a name on the Corruptograph takes the click and shows the pointer, like its dot', !!lbl && getComputedStyle(lbl).pointerEvents !== 'none' && getComputedStyle(lbl).cursor === 'pointer');
+    ovDot.classList.add('off');
+    check('a dimmed dot still takes the pointer, so its balloon can show', win.getComputedStyle(ovDot).pointerEvents !== 'none');
+    ovDot.classList.remove('off');
     ovDot.dispatchEvent(new win.MouseEvent('mouseover', { bubbles: true }));
     check('hovering a dot shows a balloon with the person\'s photo or initials', !$('#ovBalloon').hidden && !!$('#ovBalloon .pic') && $('#ovBalloon').classList.contains('cat-' + N[ovId].cat));
     ovDot.dispatchEvent(new win.MouseEvent('mouseout', { bubbles: true, relatedTarget: $('#ovMap') }));
