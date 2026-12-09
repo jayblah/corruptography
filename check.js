@@ -74,6 +74,8 @@ for (const g of govKinds || []) if (!hasClass(`c-${g.color}`)) bad(`govKinds ${g
 for (const [id, n] of Object.entries(N)) {
   const at = `card ${id}`;
   if (!n.name) bad(`${at}: no name`);
+  // the one line a small card shows: a single role or relationship, short enough for a line (the longer line is `sub`, in the details)
+  if (n.cat !== 'center') { if (!n.role) bad(`${at}: no role (the one line a small card shows)`); else if (n.role.length > 40 || /[;·]/.test(n.role)) bad(`${at}: role "${n.role}" must be one role of at most 40 characters, with no semicolon or middle dot`); }
   if (!CAT[n.cat]) bad(`${at}: unknown category "${n.cat}"`);
   for (const who of [].concat(n.also || [])) {
     const dir = DIRECTORY.find(p => p.id === who);

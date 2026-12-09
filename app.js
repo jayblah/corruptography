@@ -238,7 +238,9 @@
   // A card's relationship line leaves out the dates the details view keeps: a parenthesised date or range, "in 2018" or "since Nov 2025", and a bare range like 2025-26.
   const BRIEF = [/\s*\((?:[A-Z][a-z]{2}\s)?\d{4}(?:[-–]\d{2,4})?\)/g, /\s+(?:in|since)\s+(?:[A-Z][a-z]{2}\s)?\d{4}(?=[;,.)]|\s|$)/g, /\s+\d{4}[-–]\d{2,4}(?=[;,.]|$)/g];
   const brief = text => BRIEF.reduce((t, re) => t.replace(re, ''), text).replace(/\s+([;,])/g, '$1').trim();
-  const subText = n => fmt(n.sub.join(' · '));
+  // A small card shows one role (`role`): the job they are best known for, or the relationship to the hub. The details keep the full line (`sub`), or the role when there is no more.
+  const fullLine = n => n.sub.length ? n.sub : n.role ? [n.role] : [];
+  const subText = n => fmt(fullLine(n).join(' · '));
   // the hub's companies line leaves out any company its job titles already name ("Founder, Affinity Partners" and then "Affinity Partners" again)
   const hubCompanies = n => {
     const titles = n.sub.join(' ').toLowerCase();
@@ -248,7 +250,7 @@
     const flags = cls || '';
     const hero = cls.includes('hero'); // the hub card has no row of badges: its portrait sits beside the name, its companies under it
     const pills = hero ? '' : facetHtml.pills(n), party = hero ? facetHtml.pills(n, f => f.partyBadge) : ''; // badges along the bottom, the party badge first; the hub shows only its party badge, in its corner
-    const title = `<div class="t"><button type="button" class="n">${esc(n.name)}</button>` + (n.sub.length ? `<div class="s">${plain(n.sub.join(' · '))}</div>` : '') + (hero && hubCompanies(n) ? `<div class="r">${plain(hubCompanies(n))}</div>` : '') + '</div>';
+    const title = `<div class="t"><button type="button" class="n">${esc(n.name)}</button>` + ((hero ? n.sub.join(' · ') : n.role) ? `<div class="s">${plain(hero ? n.sub.join(' · ') : n.role)}</div>` : '') + (hero && hubCompanies(n) ? `<div class="r">${plain(hubCompanies(n))}</div>` : '') + '</div>';
     const badges = pills ? `<div class="pills">${pills}</div>` : '';
     return `<div class="card cat-${n.cat} ${flags}" data-id="${esc(n.id)}">`
       + (hero ? `<button type="button" id="overviewBtn" class="netbtn" title="Every card and link on this map at once (O)" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M12 7l-6 9M12 7l6 9M7 18h10"/></svg>${esc(DATA.hubShort || n.name)}'s Corruptograph™</button>` : '')
@@ -343,8 +345,10 @@
       });
     }
     const fill = (box, list, isUp) => {
+      const x = box.scrollLeft; // a strip a reader has swiped keeps its place when the pills are rebuilt
       box.innerHTML = list.slice(0, OFF_MAX).map(e => offPill(e, offFor.id, isUp)).join('') + (list.length > OFF_MAX ? `<span class="offpill more">+${list.length - OFF_MAX} more</span>` : '');
       box.hidden = !list.length;
+      box.scrollLeft = x;
     };
     fill(offUp, up, true); fill(offDown, down, false);
     const pills = {};
@@ -352,12 +356,15 @@
     return pills;
   }
   // the lines of the card being previewed: those to cards out of view end at their pills, so redraw whenever the page scrolls
+  let offPills = {};
   function refreshLines() {
-    const pills = showOffscreen();
-    if (offFor) drawEdges(offFor.list, pills);
+    offPills = showOffscreen();
+    if (offFor) drawEdges(offFor.list, offPills);
   }
   let offQueued = false;
   viewEl.addEventListener('scroll', () => { if (offFor && !offQueued) { offQueued = true; requestAnimationFrame(() => { offQueued = false; refreshLines(); }); } }, { passive: true });
+  // on a small screen a strip is one row the reader can swipe, and the lines follow the pills as they slide
+  [offUp, offDown].forEach(box => box.addEventListener('scroll', () => { if (offFor && !offQueued) { offQueued = true; requestAnimationFrame(() => { offQueued = false; drawEdges(offFor.list, offPills); }); } }, { passive: true }));
 
   // ---------- dimming, filtering, pinning ----------
   // The hub never dims: the sentence inside its card is the control and must stay readable.
@@ -376,7 +383,7 @@
   function neighbours(id) { const s = new Set([id]); mapConsOf(id).forEach(e => s.add(other(e, id))); return s; }
   // everything a search can match on a card, including its connection labels and badge names
   const HAYSTACKS = {};
-  const haystack = n => HAYSTACKS[n.id] ||= [n.name, n.hook, n.story, n.sub.join(' '), rel[n.id], ...consOf(n.id).map(e => e.label),
+  const haystack = n => HAYSTACKS[n.id] ||= [n.name, n.hook, n.story, n.sub.join(' '), n.role, rel[n.id], ...consOf(n.id).map(e => e.label),
     ...FACETS.filter(f => f.has(n)).map(f => f.text(n)), ...FACETS.flatMap(f => f.badges ? f.badges(n).map(s => s.label) : [])].filter(Boolean).join(' ').toLowerCase();
   const TOTAL = Object.keys(N).length;
   const LIST = typeof Intl !== 'undefined' && Intl.ListFormat ? new Intl.ListFormat('en', { style: 'long', type: 'conjunction' }) : { format: a => a.join(', ') };
@@ -531,7 +538,7 @@
     // the portrait gets a column of its own beside the name, the line under it and the hook; the story runs the full width below, so no text wraps round the photo
     const pic = portraitCredit(id) || `<figure class="dpic cat-${n.cat}"><span class="pic mono big" aria-hidden="true">${esc(initials(n.name))}</span></figure>`; // no freely licensed photo: the initials in a circle, as on the card
     cardBody.innerHTML = `<div class="dhead${pic ? ' haspic' : ''}">${pic}<div class="dtext"><div class="dtitle"><h2 id="cardTitle">${esc(n.name)}</h2>${facetHtml.pills(n, f => f.partyBadge)}${n.id === HUB ? '' : `<span class="cat cat-${n.cat}">${CAT[n.cat] || ''}</span>`}${links}</div>`
-      + (n.sub.length ? `<div class="hint">${subText(n)}</div>` : '')
+      + (fullLine(n).length ? `<div class="hint">${subText(n)}</div>` : '')
       + (n.hook && !n.story ? `<p class="dhook">${fmt(n.hook)}</p>` : '') // the hook is the card's own text, so the details repeat it only when there is no story to read instead
       + alsoLink(n)
       + '</div></div>'
@@ -708,7 +715,7 @@
     ovMap.querySelectorAll('.ovn').forEach(g => { g.classList.toggle('hot', g.dataset.id === id); g.classList.toggle('nb', g.dataset.id !== id && near.has(g.dataset.id)); });
     ovMap.classList.toggle('focus', !!id);
     const n = id && N[id], k = id ? mapConsOf(id).length : 0;
-    ovCap.innerHTML = n ? `<b>${esc(n.name)}</b>, ${k} connection${k === 1 ? '' : 's'}${n.sub && n.sub[0] ? `. ${esc(n.sub[0])}` : ''}` : OV_IDLE;
+    ovCap.innerHTML = n ? `<b>${esc(n.name)}</b>, ${k} connection${k === 1 ? '' : 's'}${n.role || (n.sub && n.sub[0]) ? `. ${esc(n.role || n.sub[0])}` : ''}` : OV_IDLE;
   }
   const ovNode = el => el && el.closest ? el.closest('.ovn') : null;
   ['mouseover', 'focusin'].forEach(t => ovMap.addEventListener(t, e => { const g = ovNode(e.target); if (g) ovFocus(g.dataset.id); }));
@@ -757,6 +764,24 @@
       if (c && !pinned && c !== cardOf(e.relatedTarget)) handler(c.dataset.id);
     }));
   });
+
+  // Press and hold a card (touch) to see its connections without opening it: the lines and the off-screen pills show as they do under a mouse,
+  // the click that follows the release is swallowed, and the next touch elsewhere clears them. A tap still opens the card.
+  const HOLD_MS = 450, HOLD_SLOP = 10;
+  let hold = null, held = null, heldClickUntil = 0;
+  document.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'touch') return;
+    const c = cardOf(e.target);
+    if (held && c !== els[held]) { held = null; reset(); } // a touch anywhere else clears the connections
+    if (hold) clearTimeout(hold.timer);
+    hold = null;
+    if (!c || pinned || e.target.closest('select, a, button:not(.n)')) return;
+    hold = { x: e.clientX, y: e.clientY, timer: setTimeout(() => { held = c.dataset.id; heldClickUntil = Infinity; previewCard(held); hold = null; }, HOLD_MS) };
+  }, { passive: true });
+  document.addEventListener('pointermove', e => { if (hold && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > HOLD_SLOP) { clearTimeout(hold.timer); hold = null; } }, { passive: true });
+  ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { if (hold) { clearTimeout(hold.timer); hold = null; } if (heldClickUntil === Infinity) heldClickUntil = Date.now() + 700; }, { passive: true }));
+  document.addEventListener('click', e => { if (Date.now() < heldClickUntil) { heldClickUntil = 0; e.preventDefault(); e.stopImmediatePropagation(); } }, true); // the click after a hold is not a tap
+  document.addEventListener('contextmenu', e => { if (TOUCH.matches && cardOf(e.target)) e.preventDefault(); }); // no browser menu over a card on a touch screen
 
   document.addEventListener('click', e => {
     if (e.target.closest('#overviewBtn')) return; // the Corruptograph button opens the overview and nothing else, though it sits on the hub card

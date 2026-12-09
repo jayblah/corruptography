@@ -52,6 +52,10 @@ Expect change. Cards are added, merged and removed, badges and groups are rename
 
 `.github/workflows/weekly-ingest.yml` runs every Monday (and on demand from the Actions tab) and opens an issue titled "Weekly research digest". `ingest/ingest.js` fills it from official sources for every map: federal contracts (USAspending.gov), political contributions (FEC), Senate lobbying filings, Justice Department clemency grants, insider and large-holder filings (SEC EDGAR), Wikipedia pages on the maps that changed since last week, source links that no longer resolve, and cards with no cited source. It never edits the map: someone reads the issue and makes any change by hand, with a source, in a pull request. Run it yourself with `npm run ingest`. Optional: add a `FEC_API_KEY` repository secret (free from api.data.gov); without one the shared demo key is used. Also optional: a `SEC_CONTACT` secret holding an email address, which the SEC requires in the User-Agent of automated requests. Without it the EDGAR step is skipped.
 
+## Daily reading list
+
+`.github/workflows/daily-leads.yml` runs every day and adds a comment to one open issue labelled `leads`. `ingest/leads.js` reads three sources for new posts: Heather Cox Richardson's newsletter, What the F*** Just Happened Today and the Democracy Defenders Fund newsroom. Each post is listed with the links it cites, marked by the kind of source they point to, and the people on a map that it names. It lists leads to read, not facts, and never edits a map. The first two are aggregators, so the site never cites them: it cites the outlet or record they link.
+
 ## Working on it
 
 `main` is protected: change it through a pull request, which must pass the checks (data, browser test, accessibility, Lighthouse) before it can be merged. Merging publishes the site. After editing a data file, run `node build-static.js` and `node check.js`.
