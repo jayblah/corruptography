@@ -32,6 +32,7 @@ const body = `// ${name}'s map. The shape of this file is described in notes/BLU
 const DATA={
  repo:"https://github.com/jayblah/corruptography",
  hubShort:${q(shortName)},
+ possessive:"their", // his, her or their: "was courted through their family" (the sentence in the hub card)
  pageTitle:${q(`${name} Corruption Map`)}, // edit: the page title and the title shown when the page is shared; put the keywords first
  hub:${q(hub)},
  ingest:{ // whom the weekly digest looks up (ingest/ingest.js); add each person you add to the map

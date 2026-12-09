@@ -3,6 +3,7 @@ const DATA={
  repo:"https://github.com/jayblah/corruptography",
  hubShort:"Kushner",
  pageTitle:"Jared Kushner Corruption Map: Gulf Money and Affinity Partners",
+ possessive:"his", // his, her or their: "was courted through his family" (the sentence in the hub card)
  hub:"Kushner",
  ingest:{ // whom the weekly digest looks up (ingest/ingest.js)
   donors:[{name:"Kushner, Jared"},{name:"Kushner, Charles"},{name:"Witkoff, Steven"},{name:"Harris, Joshua"}],
