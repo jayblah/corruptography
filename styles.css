@@ -330,16 +330,15 @@ dialog:not(#card, #overview) > .x { position: sticky; top: calc(var(--xin) - 20p
 .ovkey i { display: inline-block; width: .8em; height: .8em; margin-right: 5px; border-radius: 50%; background: var(--c); vertical-align: -1px; }
 .ovkey .cat-center i { background: var(--ink); }
 @media (max-width: 700px) { #overview { padding: 16px 12px 18px; } }
-/* the help panel: on a wide screen it slides in from the right and the page makes room for it (not modal, so the map stays usable); on a phone it is an ordinary modal */
+/* the help panel and a card's details: on a wide screen each slides in from the right and the page makes room for it (not modal, so the map stays usable); on a phone, or with the Options "Full window" choice, they are ordinary modals */
 @media (min-width: 701px) {
   #helpPanel { position: fixed; inset: 0 0 0 auto; margin: 0; z-index: 20; width: min(380px, 100vw); height: 100dvh; max-height: none; border-width: 0 0 0 2px; border-radius: 0; animation: panel-in .2s ease-out; }
   body:has(#helpPanel[open]:not(:modal)) { padding-right: min(380px, 100vw); }
-  /* the card dialog is not modal either: a scrim dims the whole page, the help panel included */
-  #card:not(:modal) { position: fixed; inset: 0; margin: auto; z-index: 40; }
-  body:has(#card[open]:not(:modal))::after { content: ""; position: fixed; inset: 0; z-index: 30; background: rgba(10, 14, 24, .55); }
+  #card:not(:modal) { position: fixed; inset: 0 0 0 auto; margin: 0; z-index: 20; width: min(520px, 100vw); height: 100dvh; max-height: none; border-width: 0 0 0 2px; border-radius: 0; animation: panel-in .2s ease-out; }
+  body:has(#card[open]:not(:modal)) { padding-right: min(520px, 100vw); }
 }
 @keyframes panel-in { from { transform: translateX(100%); } to { transform: none; } }
-@media (prefers-reduced-motion: reduce) { #helpPanel { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #helpPanel, #card { animation: none; } }
 /* the card dialog is large; its content scrolls under a close button that stays put */
 #card { width: min(760px, calc(100vw - 24px)); height: min(900px, calc(100dvh - 24px)); max-height: none; padding: 0; overflow: hidden; }
 #card[open] { display: flex; }
@@ -366,8 +365,6 @@ dialog:not(#card, #overview) > .x { position: sticky; top: calc(var(--xin) - 20p
 .dpic img { display: block; width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 3px solid var(--c, var(--accent)); background: var(--bg); }
 .dpic.cat-center img, .dpic.cat-center .pic { border-color: var(--ink); } /* the hub's own colour is near-black, invisible on the dark theme */
 .dpic .pic.big { width: 120px; height: 120px; border-width: 3px; font-size: 2.4rem; }
-.dpic figcaption { margin-top: 5px; font-size: .68rem; line-height: 1.25; color: var(--mute); text-align: center; }
-.dpic a { color: inherit; }
 /* Reach into government: one line inside the hub card */
 .totals { text-wrap: balance; margin: 14px auto 0; max-width: 56rem; font-size: 1rem; line-height: 1.5; color: var(--hero-white); cursor: default; }
 .totals .nw { white-space: nowrap; }
