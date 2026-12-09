@@ -148,7 +148,7 @@
   let pinned = null, term = '', resizeFrame = 0;
 
   // ---------- help panel ----------
-  const NARROW = matchMedia('(max-width: 700px)');
+  const WIDE = matchMedia('(min-width: 1000px)'); // room for a side panel beside the map; below it the help and a card's details are modals
   const TOUCH = matchMedia('(hover: none)'); // no pointer to hover with: a tap has to do the reading
   let armed = null; // the bubble in the connection graph that a first tap has already read
   // where focus was when a dialog opened, so it can go back there when the dialog closes
@@ -156,17 +156,24 @@
   const remember = d => { if (!d.open) openers.set(d, document.activeElement); };
   const openModal = d => { remember(d); if (!d.open) d.showModal(); };
   // The help panel opens beside the map on a wide screen (the map makes room for it) and as a modal on a phone; a card's details open as a panel too.
-  // On a wide screen the help and a card's details are side panels (not modal: the map stays usable beside them), so opening one closes the other, since both dock on the right.
-  // On a phone, in the Options "Full window" choice, or over the Corruptograph (a modal), they are modals.
+  // On a wide screen (WIDE) the help and a card's details are side panels (not modal: the map stays usable beside them), so opening one closes the other, since both dock on the right.
+  // On a smaller screen, in the Options "Full window" choice, or over the Corruptograph (a modal), they are modals.
   const openPanel = d => {
     remember(d);
     if (d.open) return;
-    if (NARROW.matches || storage.get(STORE.panel) === 'window' || $('#overview').open) { d.showModal(); return; }
+    if (!WIDE.matches || storage.get(STORE.panel) === 'window' || $('#overview').open) { d.showModal(); return; }
     [helpPanel, cardDlg].filter(o => o !== d && o.open && !o.matches(':modal')).forEach(o => o.close());
     d.show();
   };
   const helpPanel = $('#helpPanel');
   const toggleHelp = () => { if (helpPanel.open) helpPanel.close(); else openPanel(helpPanel); };
+  // a window made too narrow for a side panel: the one that is open becomes a modal at once
+  WIDE.addEventListener('change', () => {
+    if (WIDE.matches) return;
+    const id = pinned, help = helpPanel.open && !helpPanel.matches(':modal'), card = cardDlg.open && !cardDlg.matches(':modal');
+    if (help) { helpPanel.close(); openPanel(helpPanel); }
+    if (card) { if (id) cardDlg.addEventListener('close', () => pin(id), { once: true }); cardDlg.close(); } // reopened once the close has cleared the selection
+  });
 
   // ---------- legend ----------
   // Arrowhead for each kind of connection: a filled triangle, an outlined triangle, an open line arrow, or none (plain = mutual).

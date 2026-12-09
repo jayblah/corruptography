@@ -89,6 +89,7 @@ html[data-palette=cb] {
   --orange: light-dark(#a84300, #ff9a57); --orange-solid: #b04800; --blue: light-dark(#005a8c, #66b3e6); --blue-solid: #0067a3;
 }
 #options .optsend { margin: 16px 0 0; }
+@media (max-width: 999px) { #options fieldset:has([name=optPanel]) { display: none; } } /* a smaller screen has no side panel, so there is nothing to choose */
 html[data-contrast] { --mute: light-dark(#222a38, #dde3f2); --line: light-dark(#6b7385, #8a96b3); --ctl: light-dark(#4a5365, #aab5cf); }
 html[data-contrast] .card { border-width: 3px; }
 
@@ -330,8 +331,8 @@ dialog:not(#card, #overview) > .x { position: sticky; top: calc(var(--xin) - 20p
 .ovkey i { display: inline-block; width: .8em; height: .8em; margin-right: 5px; border-radius: 50%; background: var(--c); vertical-align: -1px; }
 .ovkey .cat-center i { background: var(--ink); }
 @media (max-width: 700px) { #overview { padding: 16px 12px 18px; } }
-/* the help panel and a card's details: on a wide screen each slides in from the right and the page makes room for it (not modal, so the map stays usable); on a phone, or with the Options "Full window" choice, they are ordinary modals */
-@media (min-width: 701px) {
+/* the help panel and a card's details: on a wide screen (1000px and up) each slides in from the right and the page makes room for it (not modal, so the map stays usable); on a smaller screen, or with the Options "Full window" choice, they are ordinary modals (WIDE in app.js) */
+@media (min-width: 1000px) {
   #helpPanel { position: fixed; inset: 0 0 0 auto; margin: 0; z-index: 20; width: min(380px, 100vw); height: 100dvh; max-height: none; border-width: 0 0 0 2px; border-radius: 0; animation: panel-in .2s ease-out; }
   body:has(#helpPanel[open]:not(:modal)) { padding-right: min(380px, 100vw); }
   #card:not(:modal) { position: fixed; inset: 0 0 0 auto; margin: 0; z-index: 20; width: min(520px, 100vw); height: 100dvh; max-height: none; border-width: 0 0 0 2px; border-radius: 0; animation: panel-in .2s ease-out; }
