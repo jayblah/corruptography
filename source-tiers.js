@@ -151,4 +151,7 @@ const lookup = h => D[h] || D[h.split('.').slice(-2).join('.')] || null;
 const tierOf = u => { const h = host(u), info = lookup(h); return { domain: h, tier: info ? info[0] : T.REVIEW, outlet: info ? info[1] : h + ' (not classified)', note: info ? info[2] : 'Not yet classified. Please review.' }; };
 const OK_TIERS = new Set([T.GOV, T.NEWS, T.INV]);
 
-module.exports = { T, tierOf, OK_TIERS };
+// every site that has been classed, for the audit: [domain, tier, outlet, note]
+const classed = () => Object.entries(D).map(([dom, [tier, outlet, note]]) => [dom, tier, outlet, note]);
+
+module.exports = { T, tierOf, OK_TIERS, classed };

@@ -16,7 +16,7 @@
 const fs = require('fs');
 const path = require('path');
 const { loadData, PAGES } = require('./data-loader');
-const { T, tierOf, OK_TIERS } = require('./source-tiers');
+const { T, tierOf, OK_TIERS, classed } = require('./source-tiers');
 
 const ROOT = __dirname;
 const LOG_DIR = path.join(ROOT, 'sources-log');
@@ -158,6 +158,9 @@ function report() {
   }
   md += '\n## All sites by tier\n\n';
   tiers.forEach(t => { md += `### ${t}\n\n| Site | Outlet | Entries | Blocked |\n|---|---|---|---|\n`; Object.entries(domains).filter(([, v]) => v.tier === t).sort((a, b) => b[1].n - a[1].n).forEach(([h, v]) => { md += `| ${h} | ${esc(v.outlet)} | ${v.n} | ${v.blocked} |\n`; }); md += '\n'; });
+  // sites that are classed but no card cites yet: the aggregators ruled out (the daily reading list reads some for leads) and sources waiting for a card
+  md += '\n## Classed, not cited by any card\n\n| Site | Outlet | Tier | Note |\n|---|---|---|---|\n';
+  classed().filter(([dom]) => !domains[dom]).sort((a, b) => a[1].localeCompare(b[1]) || a[0].localeCompare(b[0])).forEach(([dom, tier, outlet, note]) => { md += `| ${dom} | ${esc(outlet)} | ${tier} | ${esc(note)} |\n`; });
   fs.writeFileSync(path.join(ROOT, 'SOURCES-AUDIT.md'), md);
   const cols = ['map', 'card_name', 'card_id', 'tier', 'outlet', 'site', 'flag', 'label', 'url'];
   fs.writeFileSync(path.join(ROOT, 'sources-audit.csv'), '﻿' + [cols.join(',')].concat(rows.map(r => cols.map(c => cell(r[c])).join(','))).join('\n') + '\n');
