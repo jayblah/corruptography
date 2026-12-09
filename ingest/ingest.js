@@ -18,12 +18,11 @@ const path = require('path');
 const { loadData, PAGES } = require('../data-loader.js');
 
 process.chdir(path.resolve(__dirname, '..'));
-const UA = 'corruptography-research/1.0 (+https://github.com/jayblah/corruptography)';
+const { get } = require('./common.js');
 const SNAPSHOT = process.env.SNAPSHOT || path.join(__dirname, 'snapshot.json');
 const out = [];
 const say = (...lines) => out.push(...lines);
 const usd = n => n >= 1e9 ? `$${(n / 1e9).toFixed(2)}B` : n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : `$${Math.round(n).toLocaleString('en-US')}`;
-const get = async (url, opts = {}) => fetch(url, { ...opts, headers: { 'User-Agent': UA, ...(opts.headers || {}) }, signal: AbortSignal.timeout(25000) });
 const json = async (url, opts) => { const r = await get(url, opts); if (!r.ok) throw new Error(`${r.status} ${url}`); return r.json(); };
 // the key: the FEC_API_KEY variable (the workflow sets it from a repository secret), else FEC_API_KEY or FEC_KEY in .env.local (git-ignored) for a local run, else the shared DEMO_KEY
 const localEnv = names => { try { const m = fs.readFileSync(path.join(__dirname, '..', '.env.local'), 'utf8').match(new RegExp(`^(?:${names})=(.+)$`, 'm')); return m && m[1].trim(); } catch { return ''; } };

@@ -1,0 +1,41 @@
+name: Daily reading list
+
+# Every day: read what Heather Cox Richardson, What the F*** Just Happened Today and Democracy Defenders Fund published, and add a comment to one open issue
+# (label "leads") with each new post, the links it cites by source tier, and whom on a map it names. These are leads to read, never facts, and it never edits a map.
+# The weekly digest covers official records; this covers the daily writers, who post more often than a weekly run could keep up with.
+on:
+  schedule:
+    - cron: '30 13 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  leads:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: 22 }
+      - name: Find or open the reading list issue, and read what it already lists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create leads --color 0e8a16 --description "Daily reading list" 2>/dev/null || true
+          n=$(gh issue list --label leads --state open --json number --jq '.[0].number // empty')
+          if [ -z "$n" ]; then
+            n=$(gh issue create --label leads --title "Reading list: new posts and the sources they cite" \
+              --body "A daily list of new posts from Heather Cox Richardson, What the F*** Just Happened Today and Democracy Defenders Fund, with the links each cites and whom on a map it names. Leads to read, not facts. Close this issue to start a new list." | grep -o '[0-9]*$')
+          fi
+          echo "ISSUE=$n" >> "$GITHUB_ENV"
+          gh api "repos/${{ github.repository }}/issues/$n/comments" --paginate --jq '.[].body' > ingest/leads-seen.txt || true
+      - name: Gather the list
+        run: node ingest/leads.js
+      - name: Comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -s ingest/leads.md ]; then gh issue comment "$ISSUE" --body-file ingest/leads.md; else echo "Nothing new."; fi
