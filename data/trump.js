@@ -3,6 +3,7 @@ const DATA={
  repo:"https://github.com/jayblah/corruptography",
  hubShort:"Trump",
  pageTitle:"Trump Corruption Map: Donors, Pardons and Foreign Money", // the page title and the title shown when the page is shared
+ possessive:"his", // his, her or their: "was courted through his family" (the sentence in the hub card)
  hub:"Trump",
  ingest:{ // whom the weekly digest looks up (ingest/ingest.js)
   donors:[{name:"Karp, Alexander",match:"^KARP, ALEXANDER"},{name:"Ellison, Lawrence",match:"^ELLISON, LAWRENCE",min:5000},{name:"Musk, Elon"},{name:"Bezos, Jeffrey"},{name:"Adelson, Miriam"},{name:"Milton, Trevor"},{name:"Sacks, David",employer:"CRAFT|YAMMER|GENI|INFORMATION REQUESTED",min:1000},{name:"Lutnick, Howard"},{name:"Yass, Jeffrey"},{name:"Kidan, Adam"},{name:"Walczak, Paul"},{name:"Redstone, Shari"},{name:"Herrera, Isabela"},{name:"Power, Chris",employer:"HADRIAN"}],

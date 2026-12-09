@@ -3,6 +3,7 @@ const DATA={
  repo:"https://github.com/jayblah/corruptography",
  hubShort:"Eric Trump",
  pageTitle:"Eric Trump Corruption Map: World Liberty and Gulf Money",
+ possessive:"his", // his, her or their: "was courted through his family" (the sentence in the hub card)
  hub:"EricTrump",
  ingest:{ // whom the weekly digest looks up (ingest/ingest.js)
   donors:[{name:"Trump, Eric",match:"^TRUMP, ERIC"},{name:"Witkoff, Steven"},{name:"Witkoff, Zachary"}],

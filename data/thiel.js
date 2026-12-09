@@ -2,6 +2,8 @@
 const DATA={
  repo:"https://github.com/jayblah/corruptography", // where corrections are reported (the footer link and each card's correction link)
  hubShort:"Thiel", // the hub as named in running text ("Link to Thiel", "Without Thiel")
+ possessive:"his", // his, her or their: "was courted through his family" (the sentence in the hub card)
+ payer:true, // the hub mostly pays: the sentence says "gave", not "was given"
  hub:"T", // id of the central card (Peter Thiel); app.js, build-static.js and the digest read it from here
  pageTitle:"Peter Thiel's Network: Palantir, DOGE and the Trump Administration", // the page title and the title shown when the page is shared
  description:"Sourced map of Peter Thiel's network in the Trump administration: Palantir, DOGE, Anduril, Vance and the donors and investors around them.",
