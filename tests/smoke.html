@@ -183,6 +183,19 @@ frame.addEventListener('load', async () => {
     check('moving within a card keeps its connections drawn', drawn !== '' && lines() === drawn);
     card.dispatchEvent(new win.MouseEvent('mouseout', { bubbles: true, relatedTarget: doc.body }));
     check('leaving the card clears them', lines() === '');
+    // press and hold on a touch screen shows a card's connections without opening it; a touch elsewhere clears them
+    const touch = (type, el) => el.dispatchEvent(new win.PointerEvent(type, { bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 9, clientX: 10, clientY: 10 }));
+    touch('pointerdown', card.querySelector('.n'));
+    await wait(700);
+    check('press and hold on a card draws its connections', lines() !== '' && !$('#card').open);
+    touch('pointerup', card.querySelector('.n'));
+    card.querySelector('.n').click();
+    await wait(100);
+    check('the click after a hold does not open the card', !$('#card').open && lines() !== '');
+    touch('pointerdown', doc.body);
+    touch('pointerup', doc.body);
+    await wait(50);
+    check('a touch elsewhere clears them', lines() === '');
 
     // a connection scrolled out of view is named in a strip, and the strip goes with the lines
     const view = $('#view'), lastCard = $$('.card').filter(c => !c.classList.contains('hero') && E.some(e => [e.a, e.b].includes(c.dataset.id) && [e.a, e.b].includes(DATA.hub))).pop(); // the last card tied to the hub, so the strip names the hub
