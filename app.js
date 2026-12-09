@@ -343,8 +343,10 @@
       });
     }
     const fill = (box, list, isUp) => {
+      const x = box.scrollLeft; // a strip a reader has swiped keeps its place when the pills are rebuilt
       box.innerHTML = list.slice(0, OFF_MAX).map(e => offPill(e, offFor.id, isUp)).join('') + (list.length > OFF_MAX ? `<span class="offpill more">+${list.length - OFF_MAX} more</span>` : '');
       box.hidden = !list.length;
+      box.scrollLeft = x;
     };
     fill(offUp, up, true); fill(offDown, down, false);
     const pills = {};
@@ -352,12 +354,15 @@
     return pills;
   }
   // the lines of the card being previewed: those to cards out of view end at their pills, so redraw whenever the page scrolls
+  let offPills = {};
   function refreshLines() {
-    const pills = showOffscreen();
-    if (offFor) drawEdges(offFor.list, pills);
+    offPills = showOffscreen();
+    if (offFor) drawEdges(offFor.list, offPills);
   }
   let offQueued = false;
   viewEl.addEventListener('scroll', () => { if (offFor && !offQueued) { offQueued = true; requestAnimationFrame(() => { offQueued = false; refreshLines(); }); } }, { passive: true });
+  // on a small screen a strip is one row the reader can swipe, and the lines follow the pills as they slide
+  [offUp, offDown].forEach(box => box.addEventListener('scroll', () => { if (offFor && !offQueued) { offQueued = true; requestAnimationFrame(() => { offQueued = false; drawEdges(offFor.list, offPills); }); } }, { passive: true }));
 
   // ---------- dimming, filtering, pinning ----------
   // The hub never dims: the sentence inside its card is the control and must stay readable.
@@ -756,6 +761,24 @@
       if (c && !pinned && c !== cardOf(e.relatedTarget)) handler(c.dataset.id);
     }));
   });
+
+  // Press and hold a card (touch) to see its connections without opening it: the lines and the off-screen pills show as they do under a mouse,
+  // the click that follows the release is swallowed, and the next touch elsewhere clears them. A tap still opens the card.
+  const HOLD_MS = 450, HOLD_SLOP = 10;
+  let hold = null, held = null, heldClickUntil = 0;
+  document.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'touch') return;
+    const c = cardOf(e.target);
+    if (held && c !== els[held]) { held = null; reset(); } // a touch anywhere else clears the connections
+    if (hold) clearTimeout(hold.timer);
+    hold = null;
+    if (!c || pinned || e.target.closest('select, a, button:not(.n)')) return;
+    hold = { x: e.clientX, y: e.clientY, timer: setTimeout(() => { held = c.dataset.id; heldClickUntil = Infinity; previewCard(held); hold = null; }, HOLD_MS) };
+  }, { passive: true });
+  document.addEventListener('pointermove', e => { if (hold && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > HOLD_SLOP) { clearTimeout(hold.timer); hold = null; } }, { passive: true });
+  ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { if (hold) { clearTimeout(hold.timer); hold = null; } if (heldClickUntil === Infinity) heldClickUntil = Date.now() + 700; }, { passive: true }));
+  document.addEventListener('click', e => { if (Date.now() < heldClickUntil) { heldClickUntil = 0; e.preventDefault(); e.stopImmediatePropagation(); } }, true); // the click after a hold is not a tap
+  document.addEventListener('contextmenu', e => { if (TOUCH.matches && cardOf(e.target)) e.preventDefault(); }); // no browser menu over a card on a touch screen
 
   document.addEventListener('click', e => {
     if (e.target.closest('#overviewBtn')) return; // the Corruptograph button opens the overview and nothing else, though it sits on the hub card
