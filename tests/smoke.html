@@ -235,6 +235,26 @@ frame.addEventListener('load', async () => {
     doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await wait(60);
     check('no details bullet starts with a Roman numeral, which means a name was cut at its period', !cutBullets.length, cutBullets.slice(0, 3).join(' | '));
+
+    // Options: each choice sets its attribute on the page, is saved, and Reset to defaults puts them all back
+    const store = win.localStorage, root = doc.documentElement, optsDlg = $('#options');
+    const choose = (name, value) => { const el = optsDlg.querySelector(`[name=${name}]` + (value ? `[value=${value}]` : '')); el.checked = value ? true : !el.checked; el.dispatchEvent(new win.Event('change', { bubbles: true })); };
+    $('#optionsBtn').click();
+    await wait(60);
+    choose('optTheme', 'system');
+    check('Match my device sets the theme to follow the system', root.dataset.theme === 'system' && store.getItem('corruptographyTheme') === 'system' && win.getComputedStyle(root).colorScheme === 'light dark');
+    choose('optPlain'); choose('optReadable'); choose('optPalette');
+    check('Plain figures, Readable text and the colour-blind palette set their attributes', root.hasAttribute('data-plain') && root.hasAttribute('data-readable') && root.dataset.palette === 'cb');
+    const amount = $('.card .money, .card .fig');
+    if (amount) check('Plain figures leave an amount the colour of its text', win.getComputedStyle(amount).color === win.getComputedStyle(amount.parentElement).color);
+    choose('optPanel', 'window');
+    check('the details panel choice is saved', store.getItem('corruptographyPanel') === 'window');
+    choose('optRemember');
+    check('Remember my filter is saved', store.getItem('corruptographyRemember') === 'on');
+    $('#optReset').click();
+    check('Reset to defaults puts every choice back', !root.dataset.theme && !root.hasAttribute('data-plain') && !root.hasAttribute('data-readable') && !root.dataset.palette
+      && !['Theme', 'Plain', 'Readable', 'Palette', 'Panel', 'Remember', 'Filter'].some(k => store.getItem('corruptography' + k)));
+    optsDlg.close();
   } catch (e) {
     check('test ran without an exception', false, String(e && e.stack || e));
   }
