@@ -128,6 +128,7 @@ const AGGREGATORS = [
   ['cryptotimes.io', 'The Crypto Times', 'Aggregator.'], ['crypto.news', 'Crypto.news', 'Aggregator.'], ['coininsider.org', 'CoinInsider', 'Aggregator.'], ['benzinga.com', 'Benzinga', 'Aggregator of market news.'],
   ['stocktitan.net', 'Stock Titan', 'Aggregator of filings and press releases. Cite the filing or the company\'s own release.'], ['unusualwhales.com', 'Unusual Whales', 'Aggregator. Cite the outlet it relays.'],
   ['fintechweekly.com', 'FinTech Weekly', 'Aggregator.'], ['commondreams.org', 'Common Dreams', 'Republisher. Cite the outlet or group it republishes.'],
+  ['whatthefuckjusthappenedtoday.com', 'What the F*** Just Happened Today', "Aggregator (ruled 2026-12-08, the owner's exception, as for Heather Cox Richardson): a daily list of the day's news that links high-tier reporting. A good place to find stories, but cite the outlet or record it links, never the site."],
   ['heathercoxrichardson.substack.com', 'Heather Cox Richardson (Letters from an American)', 'Aggregator (ruled 2026-12-07): a commentary newsletter that gathers other outlets\' reporting. A good place to find stories, but cite the outlet or record she links, never the newsletter.'],
 ];
 AGGREGATORS.forEach(([dom, name, note]) => { D[dom] = [T.AGG, name, note]; });
@@ -140,6 +141,7 @@ D['investing.com'] = [T.SYN, 'Investing.com (carrying the Reuters wire)', 'A cop
 D['globenewswire.com'] = [T.ORG, 'GlobeNewswire (company press release)', "A company's own release."];
 D['blog.newlimit.com'] = [T.ORG, 'NewLimit (company blog)', "The company's own announcement."];
 D['cryptoinamerica.com'] = [T.REVIEW, 'Crypto In America (Substack newsletter by journalist Eleanor Terrett)', "A reporter's own newsletter with original reporting (the White House confirmed to it). Not a newsroom, so I flag it for you."];
+D['democracydefendersfund.org'] = [T.ADV, 'Democracy Defenders Fund', 'A litigant: it files cases against the administration on corruption and ethics. Cite its own filings (a complaint, a memo) as the record of what it alleged, and the court record or the outlet for any fact.'];
 D['sportico.com'] = [T.TRADE, 'Sportico', 'Sports business news (Penske Media).'];
 D['independent.co.uk'] = [T.NEWS, 'The Independent', 'UK national newspaper.'];
 D['nypost.com'] = [T.NEWS, 'New York Post', 'A tabloid with a conservative line; news desk reporting.'];
