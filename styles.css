@@ -303,10 +303,9 @@ dialog:not(#card, #overview) > .x { position: sticky; top: calc(var(--xin) - 20p
 #ovMap svg { display: block; width: 100%; height: 100%; }
 .ovedge { fill: none; stroke: var(--ctl); stroke-width: 1; opacity: .5; vector-effect: non-scaling-stroke; } /* lines keep their width on the screen as the view zooms */
 .ovedge.hub { opacity: .12; }
-.ovedge.flow { stroke: var(--flow); opacity: .75; stroke-width: 1.4; } /* money to the central figure: green, with an arrowhead on the line */
+.ovedge.flow { stroke: var(--flow); opacity: .75; stroke-width: 1.4; } /* money to the central figure: a green line (the legend says what it means) */
 .ovedge.flow.via { stroke-dasharray: 6 4; } /* money that reached the payee through a third party: the same green, dashed */
 .flowkey path.dash { stroke-dasharray: 3 2; }
-.ovarr { fill: none; stroke: var(--flow); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
 .flowkey svg { width: 26px; height: 10px; margin-right: 6px; vertical-align: -1px; }
 .flowkey path { fill: none; stroke: var(--flow); stroke-width: 1.6; }
 .ovedge.strong { stroke-width: 1.8; }
@@ -319,10 +318,9 @@ dialog:not(#card, #overview) > .x { position: sticky; top: calc(var(--xin) - 20p
 .ovlbl { display: none; font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: var(--panel); stroke-linejoin: round; cursor: pointer; } /* the name is part of its dot: it takes the click and the pointer cursor; size and halo are set from script, so a name stays the same size as the view zooms */
 #ovMap.focus .ovn { opacity: .25; }
 #ovMap.focus .ovn.nb, #ovMap.focus .ovn.hot { opacity: 1; }
-#ovMap.focus .ovedge, #ovMap.focus .ovarr { opacity: .06; }
+#ovMap.focus .ovedge { opacity: .06; }
 #ovMap.focus .ovedge.hot { opacity: .95; stroke: var(--ink); stroke-width: 2; }
 #ovMap.focus .ovedge.flow.hot { stroke: var(--flow); }
-#ovMap.focus .ovarr.hot { opacity: 1; }
 .ovn.hot .ovlbl, .ovn.nb .ovlbl, .ovn.lbl .ovlbl { display: block; }
 .ovn.off .ovlbl, #ovMap.focus .ovn:not(.hot):not(.nb) .ovlbl { display: none; } /* a dimmed dot keeps no name: it would be too faint to read */
 .ovn.nb .ovlbl { font-weight: 400; }

@@ -195,8 +195,8 @@
   const ovKeyHtml = () => {
     const cats = Object.keys(CAT).filter(c => c !== 'center');
     return [...cats, 'center'].filter(c => CAT[c]).map(c => `<span class="cat-${c}"><i></i>${esc(CAT[c])}</span>`).join('')
-      + (E.some(e => e.flow === 'in') ? '<span class="flowkey"><svg viewBox="0 0 26 10" aria-hidden="true"><path d="M1,5 H22"/><path d="M17,1.5 L22.5,5 L17,8.5"/></svg>Money paid to the central figure or their children</span>' : '')
-      + (E.some(e => e.flow === 'via') ? '<span class="flowkey"><svg viewBox="0 0 26 10" aria-hidden="true"><path class="dash" d="M1,5 H22"/><path d="M17,1.5 L22.5,5 L17,8.5"/></svg>Money that reached them through a third party</span>' : '');;
+      + (E.some(e => e.flow === 'in') ? '<span class="flowkey"><svg viewBox="0 0 26 10" aria-hidden="true"><path d="M1,5 H22"/></svg>Money paid to the central figure or their children</span>' : '')
+      + (E.some(e => e.flow === 'via') ? '<span class="flowkey"><svg viewBox="0 0 26 10" aria-hidden="true"><path class="dash" d="M1,5 H22"/></svg>Money that reached them through a third party</span>' : '');
   };
   function renderLegend() {
     $('#helpOv').innerHTML = ovKeyHtml();
@@ -630,8 +630,7 @@
       const A = pos[into === 'a' ? e.b : e.a], B = pos[into === 'a' ? e.a : e.b]; // a money line is drawn from the payer to the central figure
       const d = hub ? `M${f1(A.x)},${f1(A.y)} L${f1(B.x)},${f1(B.y)}`
         : `M${f1(A.x)},${f1(A.y)} Q${f1(OV.cx + (A.x + B.x - 2 * OV.cx) * .22)},${f1(OV.cy + (A.y + B.y - 2 * OV.cy) * .22)} ${f1(B.x)},${f1(B.y)}`; // a link bends toward the middle so it does not cross the dots
-      const arrow = into ? `<path class="ovarr" data-a="${esc(e.a)}" data-b="${esc(e.b)}" data-x="${f1(A.x + (B.x - A.x) * .68)}" data-y="${f1(A.y + (B.y - A.y) * .68)}" data-t="${Math.atan2(B.y - A.y, B.x - A.x).toFixed(3)}"/>` : ''; // a line arrow toward the central figure, and a dollar sign on the line
-      return `<path class="ovedge ${e.kind}${hub ? ' hub' : ''}${into ? ` flow ${e.flow}` : ''}" data-a="${esc(e.a)}" data-b="${esc(e.b)}" d="${d}"/>${arrow}`;
+      return `<path class="ovedge ${e.kind}${hub ? ' hub' : ''}${into ? ` flow ${e.flow}` : ''}" data-a="${esc(e.a)}" data-b="${esc(e.b)}" d="${d}"/>`;
     }).join('');
     // the names show a few at a time, the best connected first; zooming in shows more (ovApply)
     ovPos = pos; ovRank = {};
@@ -682,10 +681,6 @@
       else { const right = Math.cos(p.a) >= 0; t.setAttribute('x', f1(p.x + (right ? 1 : -1) * (rr + 4 / k))); t.setAttribute('y', f1(p.y + fs * .35)); }
       g.classList.toggle('lbl', keep.has(g));
     });
-    svg.querySelectorAll('.ovarr').forEach(a => { // an arrowhead keeps its size on the screen, pointing along its line toward the central figure
-      const x = +a.dataset.x, y = +a.dataset.y, t = +a.dataset.t, s = 6 / k, c = Math.cos(t), n = Math.sin(t), P = (u, w) => `${f1(x + (u * c - w * n) * s)},${f1(y + (u * n + w * c) * s)}`;
-      a.setAttribute('d', `M${P(-1, 1.1)} L${P(1, 0)} L${P(-1, -1.1)}`);
-    });
     ovZoomEl.value = v.z; ovZoomEl.setAttribute('aria-valuetext', `${Math.round(v.z * 100)} percent`);
   }
   const ovLater = () => { cancelAnimationFrame(ovFrame); ovFrame = requestAnimationFrame(ovApply); };
@@ -732,7 +727,7 @@
   new ResizeObserver(ovLater).observe(ovMap);
   function ovFocus(id) {
     const near = new Set([id]);
-    ovMap.querySelectorAll('.ovedge, .ovarr').forEach(p => { const on = p.dataset.a === id || p.dataset.b === id; p.classList.toggle('hot', on); if (on) { near.add(p.dataset.a); near.add(p.dataset.b); } });
+    ovMap.querySelectorAll('.ovedge').forEach(p => { const on = p.dataset.a === id || p.dataset.b === id; p.classList.toggle('hot', on); if (on) { near.add(p.dataset.a); near.add(p.dataset.b); } });
     ovMap.querySelectorAll('.ovn').forEach(g => { g.classList.toggle('hot', g.dataset.id === id); g.classList.toggle('nb', g.dataset.id !== id && near.has(g.dataset.id)); });
     ovMap.classList.toggle('focus', !!id);
     const n = id && N[id], k = id ? mapConsOf(id).length : 0;
