@@ -25,7 +25,8 @@ function render(data) {
 
   const person = n => {
     const name = n.wiki ? `<a href="${esc(n.wiki)}">${esc(n.name)}</a>` : esc(n.name);
-    const sub = n.sub.length ? ` (${esc(n.sub.join('; '))})` : '';
+    const line = n.sub.length ? n.sub : n.role ? [n.role] : [];
+    const sub = line.length ? ` (${esc(line.join('; '))})` : '';
     const cons = consOf(n.id).map(e => `${esc(N[other(e, n.id)].name)} (${esc(e.label)})`).join('; ');
     return `<li><strong>${name}</strong>${sub}${facts(n)}${cons ? `<br>Connected to: ${cons}` : ''}</li>`;
   };
