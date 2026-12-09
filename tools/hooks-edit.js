@@ -1,16 +1,16 @@
 // Edit every card's text in one file, then pull your edits into the data files.
-//   node hooks-edit.js export          writes hooks-edit.txt (git-ignored) from the data files; it will not overwrite an existing file (add --force to)
-//   node hooks-edit.js import          reads hooks-edit.txt and puts every changed line into the data files
-//   node hooks-edit.js add             appends a block for every card (and a section for every map) that the file does not have yet, and changes nothing else
-//   node hooks-edit.js prune           removes the blocks of cards that are no longer in the data files (a card was removed from a map) and changes nothing else
-//   node hooks-edit.js status          changes nothing: lists the edits in the file not yet imported, the cards missing from the file and the blocks with no card
+//   node tools/hooks-edit.js export          writes hooks-edit.txt (git-ignored) from the data files; it will not overwrite an existing file (add --force to)
+//   node tools/hooks-edit.js import          reads hooks-edit.txt and puts every changed line into the data files
+//   node tools/hooks-edit.js add             appends a block for every card (and a section for every map) that the file does not have yet, and changes nothing else
+//   node tools/hooks-edit.js prune           removes the blocks of cards that are no longer in the data files (a card was removed from a map) and changes nothing else
+//   node tools/hooks-edit.js status          changes nothing: lists the edits in the file not yet imported, the cards missing from the file and the blocks with no card
 // For each card the file has an "id | name" line, then two lines:
 //   HOOK:   the line on the small card, and first in the details
 //   STORY:  an optional paragraph in the details. Leave it empty for no story, or write one for any card.
 // Each map's section starts with its hub's block ("id | name | hub"), which has one line:
 //   HEADLINE:  the sentence under the hub's name. Put each figure to pick out in braces: {$2.3B}. Two sentences can be separated by " | ". Empty for none.
 // Edit the text after each label. Leave the "id | name" lines and the labels alone. Each text stays on one line.
-// Run `node build-static.js` and `node check.js` after an import.
+// Run `node tools/build-static.js` and `node tools/check.js` after an import.
 const fs = require('fs');
 const { loadData, PAGES, eolOf } = require('./data-loader');
 
@@ -18,7 +18,7 @@ const FILE = 'hooks-edit.txt';
 const DIVIDER = '-'.repeat(60); // a line between cards; the import ignores it
 const HEADING = /^## .*\((data[\w/-]*\.js)\)\s*$/; // the line that opens a map's section
 
-function requireFile() { if (!fs.existsSync(FILE)) { console.error(`no ${FILE}; run: node hooks-edit.js export`); process.exit(1); } }
+function requireFile() { if (!fs.existsSync(FILE)) { console.error(`no ${FILE}; run: node tools/hooks-edit.js export`); process.exit(1); } }
 
 // What the file says: data file -> { card id -> { hook, story } }, and { headline } in a hub's block. Comments and dividers are skipped.
 function parseTexts(lines) {
@@ -41,7 +41,7 @@ function exportFile() {
   if (fs.existsSync(FILE) && !process.argv.includes('--force')) { console.error(`${FILE} already exists. Edit it, or run with --force to rebuild it from the data files (that discards edits not yet imported).`); process.exit(1); }
   const out = [
     '# Edit the text after "HOOK:" and "STORY:" for any card, and after "HEADLINE:" in each hub block. Leave the "id | name" lines and the labels alone. Each text stays on one line.',
-    '# An empty "STORY:" means the card has no story, so write one there to add it. When you are done, tell Claude or run: node hooks-edit.js import',
+    '# An empty "STORY:" means the card has no story, so write one there to add it. When you are done, tell Claude or run: node tools/hooks-edit.js import',
     '',
   ];
   for (const page of PAGES) {
@@ -104,10 +104,10 @@ function importFile() {
       }
       return line;
     });
-    for (const k of Object.keys(byId)) if (!D.nodes[k]) warn(`${data} ${k}: no such card, skipped (node hooks-edit.js prune removes its block)`);
+    for (const k of Object.keys(byId)) if (!D.nodes[k]) warn(`${data} ${k}: no such card, skipped (node tools/hooks-edit.js prune removes its block)`);
     fs.writeFileSync(data, out.join('\n'));
   }
-  console.log(`${hooks} hook${hooks === 1 ? '' : 's'}, ${headlines} headline${headlines === 1 ? '' : 's'}, ${stories} story text${stories === 1 ? '' : 's'} changed, ${removed} stor${removed === 1 ? 'y' : 'ies'} removed${warned ? ` (${warned} warning${warned === 1 ? '' : 's'})` : ''}. Next: node build-static.js && node check.js`);
+  console.log(`${hooks} hook${hooks === 1 ? '' : 's'}, ${headlines} headline${headlines === 1 ? '' : 's'}, ${stories} story text${stories === 1 ? '' : 's'} changed, ${removed} stor${removed === 1 ? 'y' : 'ies'} removed${warned ? ` (${warned} warning${warned === 1 ? '' : 's'})` : ''}. Next: node tools/build-static.js && node tools/check.js`);
 }
 
 // Removes the block of every card that is no longer in its data file, so a removed card never leaves text behind. It touches nothing else in the file.
@@ -211,8 +211,8 @@ function status() {
   const stale = sections(lines).filter(sec => !PAGES.some(p => p.data === sec.file)).map(sec => sec.file);
   if (stale.length) console.log(`WARNING: sections for data files that no longer exist: ${stale.join(', ')}. If a file was renamed, fix the section heading by hand (do not run prune, which would drop the section's blocks).`);
   console.log(`edits in the file not yet imported: ${unimported.length ? unimported.join(', ') : 'none'}`);
-  console.log(`cards with no block in the file: ${missing.length ? missing.join(', ') : 'none'}${missing.length ? ' (run: node hooks-edit.js add)' : ''}`);
-  console.log(`blocks with no card: ${orphan.length ? orphan.join(', ') : 'none'}${orphan.length ? ' (run: node hooks-edit.js prune)' : ''}`);
+  console.log(`cards with no block in the file: ${missing.length ? missing.join(', ') : 'none'}${missing.length ? ' (run: node tools/hooks-edit.js add)' : ''}`);
+  console.log(`blocks with no card: ${orphan.length ? orphan.join(', ') : 'none'}${orphan.length ? ' (run: node tools/hooks-edit.js prune)' : ''}`);
 }
 
 const mode = process.argv[2];
@@ -221,4 +221,4 @@ else if (mode === 'import') importFile();
 else if (mode === 'add') addMissing();
 else if (mode === 'prune') pruneFile();
 else if (mode === 'status') status();
-else { console.error('Usage: node hooks-edit.js export | import | add | prune | status'); process.exit(1); }
+else { console.error('Usage: node tools/hooks-edit.js export | import | add | prune | status'); process.exit(1); }

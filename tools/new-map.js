@@ -1,9 +1,9 @@
 // Starts a new person's map.
-//   node new-map.js <id> "<Full Name>" <HubCardId> <Wikipedia address> ["<Short name>"]
-//   e.g. node new-map.js lutnick "Howard Lutnick" Lutnick https://en.wikipedia.org/wiki/Howard_Lutnick Lutnick
+//   node tools/new-map.js <id> "<Full Name>" <HubCardId> <Wikipedia address> ["<Short name>"]
+//   e.g. node tools/new-map.js lutnick "Howard Lutnick" Lutnick https://en.wikipedia.org/wiki/Howard_Lutnick Lutnick
 // It writes data/<id>.js with the hub card and every required field, adds the person to people.js (the one list every tool reads),
 // rebuilds the generated pages and the sitemap, and records the hub's Wikipedia source in sources-log/.
-// Then run `node hooks-edit.js add` so the new cards appear in the owner's hooks file.
+// Then run `node tools/hooks-edit.js add` so the new cards appear in the owner's hooks file.
 // What is left to do: write the cards and connections, the description and page title, the groups, the ingest block, and a portrait if a free photo exists.
 // The page, the deploy list, the sitemap, the name menu, the checks, the smoke and accessibility tests and the weekly digest all read people.js, so nothing else needs editing.
 const fs = require('fs');
@@ -11,16 +11,16 @@ const path = require('path');
 const { eolOf } = require('./data-loader');
 const { execFileSync } = require('child_process');
 
-process.chdir(__dirname);
+process.chdir(path.resolve(__dirname, '..'));
 const [id, name, hub, wiki, short] = process.argv.slice(2);
-if (!id || !name || !hub || !wiki) { console.error('Usage: node new-map.js <id> "<Full Name>" <HubCardId> <Wikipedia address> ["<Short name>"]'); process.exit(1); }
+if (!id || !name || !hub || !wiki) { console.error('Usage: node tools/new-map.js <id> "<Full Name>" <HubCardId> <Wikipedia address> ["<Short name>"]'); process.exit(1); }
 if (!/^[a-z][a-z0-9]*$/.test(id)) { console.error('The id is lowercase letters and digits, such as lutnick.'); process.exit(1); }
 if (!/^[A-Za-z][A-Za-z0-9]*$/.test(hub)) { console.error('The hub card id is letters and digits, such as Lutnick.'); process.exit(1); }
 if (!/^https:\/\/en\.wikipedia\.org\/wiki\//.test(wiki)) { console.error('Give the English Wikipedia address of the person.'); process.exit(1); }
 
 const dataFile = `data/${id}.js`, page = `maps/${id}.html`;
 if (fs.existsSync(dataFile) || fs.existsSync(page)) { console.error(`${dataFile} or ${page} already exists.`); process.exit(1); }
-const DIRECTORY = require('./people');
+const DIRECTORY = require('../people');
 if (DIRECTORY.some(p => p.id === id || p.hub === hub && p.data === dataFile)) { console.error(`people.js already lists ${id}.`); process.exit(1); }
 
 const today = new Date().toISOString().slice(0, 10);
@@ -81,8 +81,8 @@ run('sources-log.js', ['sync', '--claim', `The hub's Wikipedia page, a pointer o
 console.log(`
 Started the ${name} map: ${dataFile}, ${page} and an entry in people.js.
 Next:
-  1. Write the cards and connections in ${dataFile} (rules: CLAUDE.md section 1; each source goes in sources-log/ with node sources-log.js sync).
+  1. Write the cards and connections in ${dataFile} (rules: CLAUDE.md section 1; each source goes in sources-log/ with node tools/sources-log.js sync).
   2. Edit the page title, description, groups (cats, sections), connection types (edgeTypes) and the ingest block.
   3. Add a portrait only if a free photo exists (BLUEPRINT.md section 9).
-  4. node bump-version.js minor, node build-static.js, node check.js, then the smoke test (tests/smoke.html?p=${id}; it needs a few cards with connections) and tests/a11y.js.
+  4. node tools/bump-version.js minor, node tools/build-static.js, node tools/check.js, then the smoke test (tests/smoke.html?p=${id}; it needs a few cards with connections) and tests/a11y.js.
   5. Add the map to the README only if it needs a mention; the file lists name no maps.`);

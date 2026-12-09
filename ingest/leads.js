@@ -9,8 +9,8 @@
 // New posts are those published in the last LOOKBACK_HOURS and not already in ingest/leads-seen.txt (the workflow writes the issue's earlier comments there).
 const fs = require('fs');
 const path = require('path');
-const { loadData, PAGES } = require('../data-loader.js');
-const { tierOf, T, OK_TIERS } = require('../source-tiers.js');
+const { loadData, PAGES } = require('../tools/data-loader.js');
+const { tierOf, T, OK_TIERS } = require('../tools/source-tiers.js');
 const { get } = require('./common.js');
 
 process.chdir(path.resolve(__dirname, '..'));

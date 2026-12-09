@@ -1,4 +1,4 @@
-// Usage: node bump-version.js <minor|patch|#.##.###>   e.g. node bump-version.js patch, or node bump-version.js 0.40.000
+// Usage: node tools/bump-version.js <minor|patch|#.##.###>   e.g. node tools/bump-version.js patch, or node tools/bump-version.js 0.40.000
 // A version has three parts: one digit for the major, two for the minor, three for the patch, always zero-padded (0.40.000, 0.41.007).
 // The site is not public yet, so the major stays 0. Only the owner moves it: when the site is called ready, give the full version (1.00.000).
 //   minor  something a reader can use or notice: a redesign, a feature, a map, a batch of new cards (the patch goes back to zero)
