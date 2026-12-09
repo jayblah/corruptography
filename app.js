@@ -124,15 +124,19 @@
     FILTERS[f.choiceId || f.key] = { test: f.choiceTest || f.filter || f.has, name: f.choice || f.label };
   });
   FILTERS.fund.test = n => FACETS.find(f => f.key === 'fund').has(n) || FACETS.find(f => f.key === 'settle').has(n); // a settlement is money paid, so the Money filter takes it
+  FILTERS.family = { test: n => n.cat === 'fam', name: 'Courted through family' }; // the Family group: value that went to the hub's relatives
   GOV.forEach(g => { FILTERS[`gov:${g.key}`] = { test: n => n.gov && n.gov.kinds.includes(g.key), name: g.menu || g.reach }; });
-  // The filter is a sentence in the hub card: "<Person> was given [money] and they got [a pardon]". Each blank is one choice (or anything), and the two combine:
+  // The filter is a sentence in the hub card: "<Person> [was given money] and these 23 people each got [a pardon]". Each blank is one choice (or anything), and the two combine:
   // a card must fit every blank that has a choice. A choice only appears when this person's map has at least one card that fits it, and a blank with no choices is left out.
   const SLOTS = [
-    { id: 'given', keys: ['fund', 'foreign'], label: 'What the cards paid' },
-    { id: 'got', keys: ['pardon', 'dropped', 'relief', ...GOV.map(g => `gov:${g.key}`)], label: 'What the cards received' },
+    { id: 'given', keys: ['fund', 'foreign', 'family'], label: DATA.payer ? 'What this person gave' : 'What this person was given' },
+    { id: 'got', keys: ['pardon', 'dropped', 'relief', ...GOV.map(g => `gov:${g.key}`)], label: 'What the people on this map each got' },
   ];
   const PHRASE = { fund: 'money', foreign: 'foreign money', pardon: 'a pardon', dropped: 'a dropped case', relief: 'regulatory relief', 'gov:official': 'a government post', 'gov:contractor': 'a government contract' };
   const phrase = k => PHRASE[k] || FILTERS[k].name.toLowerCase();
+  // the first blank carries the whole predicate, so the verb fits the map: a hub who is paid "was given", one who pays "gave"
+  const VERB = DATA.payer ? 'gave' : 'was given', POSS = DATA.possessive || 'their';
+  const GIVEN = { fund: `${VERB} money`, foreign: `${VERB} foreign money`, family: `was courted through ${POSS} family` };
 
   const facetHtml = {
     pills: (n, only = () => true) => [...FACETS.filter(only)].sort((a, b) => !!b.partyBadge - !!a.partyBadge).flatMap(f => f.badges ? f.badges(n) : []).map(s => pill(s.label, s.color, { icon: s.icon, title: s.title, compact: true })).join(''),
@@ -150,7 +154,6 @@
   // ---------- help panel ----------
   const WIDE = matchMedia('(min-width: 1000px)'); // room for a side panel beside the map; below it the help and a card's details are modals
   const TOUCH = matchMedia('(hover: none)'); // no pointer to hover with: a tap has to do the reading
-  let armed = null; // the bubble in the connection graph that a first tap has already read
   // where focus was when a dialog opened, so it can go back there when the dialog closes
   const openers = new Map();
   const remember = d => { if (!d.open) openers.set(d, document.activeElement); };
@@ -191,8 +194,8 @@
   const ovKeyHtml = () => {
     const cats = Object.keys(CAT).filter(c => c !== 'center');
     return [...cats, 'center'].filter(c => CAT[c]).map(c => `<span class="cat-${c}"><i></i>${esc(CAT[c])}</span>`).join('')
-      + (E.some(e => e.flow === 'in') ? '<span class="flowkey"><svg viewBox="0 0 26 10" aria-hidden="true"><path d="M1,5 H22"/><path d="M17,1.5 L22.5,5 L17,8.5"/></svg>Money paid to the central figure or their children</span>' : '')
-      + (E.some(e => e.flow === 'via') ? '<span class="flowkey"><svg viewBox="0 0 26 10" aria-hidden="true"><path class="dash" d="M1,5 H22"/><path d="M17,1.5 L22.5,5 L17,8.5"/></svg>Money that reached them through a third party</span>' : '');;
+      + (E.some(e => e.flow === 'in') ? '<span class="flowkey"><svg viewBox="0 0 26 10" aria-hidden="true"><path d="M1,5 H22"/></svg>Money paid to the central figure or their children</span>' : '')
+      + (E.some(e => e.flow === 'via') ? '<span class="flowkey"><svg viewBox="0 0 26 10" aria-hidden="true"><path class="dash" d="M1,5 H22"/></svg>Money that reached them through a third party</span>' : '');
   };
   function renderLegend() {
     $('#helpOv').innerHTML = ovKeyHtml();
@@ -223,14 +226,18 @@
     $('#key').innerHTML = '<span class="kt">Badges on cards:</span> ' + pills;
     $('#helpKey').innerHTML = pills; // the same badges in the help panel, for a phone, where the bar is hidden
   }
+  // how the sentence names the people who match: none, one, or a number ("each" keeps the menu's "a pardon" right in the plural)
+  const countPhrase = n => n === 0 ? 'no one got' : n === 1 ? 'this person got' : `these ${n} people each got`;
   // the sentence in the hub card; its blanks are native menus, so a keyboard and a screen reader work without extra code
   function sentence() {
     const slots = SLOTS.map(sl => ({ ...sl, options: sl.keys.filter(k => countWhere(FILTERS[k].test)) })).filter(sl => sl.options.length);
-    const blank = sl => `<select class="slot" data-slot="${sl.id}" aria-label="${esc(sl.label)}"><option value="">anything</option>${sl.options.map(k => `<option value="${k}">${esc(phrase(k))}</option>`).join('')}</select>`;
-    const lead = { given: 'was given', got: slots.length > 1 ? 'and they got' : 'is tied to cards that got' };
+    const blank = sl => `<select class="slot" data-slot="${sl.id}" aria-label="${esc(sl.label)}"><option value="">${sl.id === 'given' ? `${VERB} anything` : 'anything'}</option>${sl.options.map(k => `<option value="${k}">${esc(sl.id === 'given' ? GIVEN[k] : phrase(k))}</option>`).join('')}</select>`;
+    const given = slots.find(sl => sl.id === 'given'), got = slots.find(sl => sl.id === 'got');
     const people = peopleList(), me = people.find(p => p.hub === HUB);
-    const who = people.length ? `<select class="slot who" data-who aria-label="Whose map to show">${people.map(p => `<option value="${esc(p.href)}"${p === me ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select>` : `<span class="sname">${esc(N[HUB].name)}</span>`;
-    return `<p class="sentence">${who} ${slots.map(sl => `${lead[sl.id]} ${blank(sl)}`).join(' ')}</p>`;
+    const who = people.length ? `<select class="slot who on" data-who aria-label="Whose map to show">${people.map(p => `<option value="${esc(p.href)}"${p === me ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select>` : `<span class="sname">${esc(N[HUB].name)}</span>`;
+    // the people who match are counted in the sentence itself (see showCount): this person, these 23 people, no one
+    const count = `<span class="scount" id="scount">${countPhrase(Object.keys(N).length - 1)}</span>`;
+    return `<p class="sentence">${who}${given ? ' ' + blank(given) + ' and ' : ' is tied to '}${count}${got ? ' ' + blank(got) : ''}.</p>`;
   }
   // The chosen filters: at most one per blank of the sentence.
   const sel = new Set();
@@ -309,7 +316,7 @@
   }
   // the arrowhead marker an edge needs (one per head shape and colour), and the <defs> content for a list of edges
   const headId = e => HEAD[e.kind] && `${HEAD[e.kind]}-${edgeCat(e)}`;
-  const markerDefs = (list, prefix = '') => [...new Set(list.map(headId).filter(Boolean))].map(id => markerSvg(prefix + id, ...id.split('-'))).join('');
+  const markerDefs = list => [...new Set(list.map(headId).filter(Boolean))].map(id => markerSvg(id, ...id.split('-'))).join('');
   function edgeSvg(e, i, boxOf) {
     const cat = edgeCat(e), ra = boxOf(e.a), rb = boxOf(e.b);
     const A = [ra.x + ra.w / 2, ra.y + ra.h / 2], B = [rb.x + rb.w / 2, rb.y + rb.h / 2];
@@ -404,11 +411,11 @@
   const LIST = typeof Intl !== 'undefined' && Intl.ListFormat ? new Intl.ListFormat('en', { style: 'long', type: 'conjunction' }) : { format: a => a.join(', ') };
   const MAX_NAMES = 8; // up to this many matches are named, each a link to its card; more than that is a count
   const showCount = (k, ids = []) => {
-    const named = ids.filter(id => id !== HUB), what = sel.size ? `${[...sel].map(f => esc(FILTERS[f].name)).join(' + ')}: ` : '';
-    $('#count').innerHTML = k === null ? ''
-      : !k ? '<span>No matches. Choose anything in a blank, or change the search.</span>'
-      : named.length && named.length <= MAX_NAMES ? `<span class="what">${what}</span>${LIST.format(named.map(id => `<button type="button" class="linkbtn" data-go="${esc(id)}">${esc(N[id].name)}</button>`))}`
-      : `${k} of ${TOTAL} cards match`;
+    const named = ids.filter(id => id !== HUB);
+    $('#scount').textContent = countPhrase(k === null ? TOTAL - 1 : named.length);
+    $('#count').innerHTML = k === null || named.length > MAX_NAMES ? ''
+      : !named.length ? '<span>No matches. Choose anything in a blank, or change the search.</span>'
+      : LIST.format(named.map(id => `<button type="button" class="linkbtn" data-go="${esc(id)}">${esc(N[id].name)}</button>`));
   };
   const filterActive = () => sel.size > 0 || !!term.trim();
   function applyFilter() {
@@ -474,50 +481,7 @@
       + `<div class="hint fine">Some links may require an account.</div>`)
     : '';
 
-  // The connections of one card as a star: the card in the middle, each connected card on an ellipse around it.
-  // Written by hand (a star needs no layout engine, and the strict policy rules out a library loaded from elsewhere).
-  const GRAPH = { w: 880, h: 500, rx: 270, ry: 180, r: 21, rc: 38, maxNodes: 16 }; // size, ellipse radii, bubble radii, most bubbles on the ring (a card with more is shown grouped instead)
-  const nameLines = name => {
-    if (name.length <= 14 || !name.includes(' ')) return [name];
-    const mid = name.length / 2, spaces = [...name].map((c, i) => c === ' ' ? i : -1).filter(i => i >= 0);
-    const at = spaces.sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))[0];
-    return [name.slice(0, at), name.slice(at + 1)];
-  };
-  const bubble = (id, x, y, r) => {
-    const face = PICS[id]
-      ? `<clipPath id="gc-${id}"><circle cx="${x}" cy="${y}" r="${r - 2}"/></clipPath><image href="img/${id}.webp" x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#gc-${id})"/>`
-      : ''; // no initials: text inside the link would have to be part of its accessible name
-    return `<circle class="bub" cx="${x}" cy="${y}" r="${r}"/>${face}<circle class="rim" cx="${x}" cy="${y}" r="${r}"/>`;
-  };
-  // Initials for a person with no photo. Kept out of the link itself (text inside a link must be part of its accessible name), so the outer ones sit in their own aria-hidden layer that ignores the pointer.
-  const mono = (id, x, y, cls = '') => PICS[id] ? '' : `<text class="ini ${cls}" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central">${esc(initials(N[id].name))}</text>`;
-  const GRAPH_HINT = TOUCH.matches ? 'Tap a bubble to see how it connects; tap it again to open its card.' : 'Hover or focus a bubble to see how it connects; select it to open its card.';
-  function connectionGraph(id) {
-    const cons = consOf(id), k = cons.length, { r, rc, w, h } = GRAPH, cx = w / 2, cy = h / 2;
-    const spots = cons.map((e, i) => {
-      const a = k === 1 ? 0 : -Math.PI / 2 + 2 * Math.PI * i / k;
-      return { e, a, x: cx + GRAPH.rx * Math.cos(a), y: cy + GRAPH.ry * Math.sin(a) };
-    });
-    const lines = spots.map(({ e, x, y }) => {
-      const cat = edgeCat(e);
-      // the line runs from the one acting to the other, trimmed to the bubble edges
-      const from = e.a === id ? [cx, cy, rc] : [x, y, r], to = e.a === id ? [x, y, r] : [cx, cy, rc];
-      const dx = to[0] - from[0], dy = to[1] - from[1], len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
-      return `<path class="edge ${e.kind} cat-${cat}" d="M${from[0] + ux * (from[2] + 2)},${from[1] + uy * (from[2] + 2)} L${to[0] - ux * (to[2] + 2)},${to[1] - uy * (to[2] + 2)}"${headId(e) ? ` marker-end="url(#dg-${headId(e)})"` : ''}/>`;
-    }).join('');
-    const nodes = spots.map(({ e, a, x, y }) => {
-      const o = other(e, id), n = N[o], s = Math.sin(a), c = Math.cos(a), parts = nameLines(n.name);
-      const below = s > .7, above = s < -.7, side = !below && !above;
-      const lx = side ? x + (c > 0 ? 1 : -1) * (r + 8) : x, ly = (below ? y + r + 17 : above ? y - r - 8 - 18 * (parts.length - 1) : y - 9 * (parts.length - 1));
-      const anchor = side ? (c > 0 ? 'start' : 'end') : 'middle';
-      const label = parts.map((t, i) => `<tspan x="${lx}" dy="${i ? 18 : 0}">${esc(t)}${i < parts.length - 1 ? ' ' : ''}</tspan>`).join(''); // the space the name was split at stays in the text, so a screen reader and the name check read "Donald Trump Jr." and not "Donald TrumpJr."
-      const cap = `${arrow(e, id)} ${esc(n.name)}: ${plain(e.label || '')}`;
-      return `<g class="gnode cat-${n.cat}" data-go="${esc(o)}" data-cap="${esc(cap)}" tabindex="0" role="link" aria-label="${esc(n.name)}: ${esc(e.label || '')}">${bubble(o, x, y, r)}<text class="lbl" aria-hidden="true" x="${lx}" y="${ly}" text-anchor="${anchor}" dominant-baseline="middle">${label}</text></g>`;
-    }).join('');
-    return `<svg class="graph cat-${N[id].cat}" viewBox="0 0 ${w} ${h}" role="group" aria-label="Connections of ${esc(N[id].name)}"><defs>${markerDefs(cons, 'dg-')}</defs>${lines}<g class="gnode centre" aria-hidden="true">${bubble(id, cx, cy, rc)}${mono(id, cx, cy, 'big')}</g>${nodes}<g class="inis" aria-hidden="true">${spots.map(({ e, x, y }) => mono(other(e, id), x, y)).join('')}</g></svg>`
-      + `<div class="gcap" aria-hidden="true" data-idle="${GRAPH_HINT}">${GRAPH_HINT}</div>`;
-  }
-  // A crowd of connections (the hub has dozens) is grouped by the kind of tie instead, money first: a star chart stops being readable past about 16.
+  // A card's connections are listed as tiles grouped by the kind of tie, money first. Only the hub's ties have kinds; every other card's are one list.
   const EDGE_TYPES = DATA.edgeTypes || [];
   const KIND_ORDER = { strong: 0, normal: 1, weak: 2, plain: 3 };
   const tile = (e, id) => {
@@ -527,16 +491,13 @@
   const groupedConnections = id => {
     const by = {};
     consOf(id).forEach(e => (by[e.type || 'other'] ||= []).push(e));
-    return '<div class="groups">' + [...EDGE_TYPES, ['other', 'Other connections']].filter(([k]) => by[k]).map(([k, label]) =>
-      `<section class="grp"><h3>${esc(label)} <span class="n">(${by[k].length})</span></h3><div class="tiles">${
+    const kinds = [...EDGE_TYPES, ['other', 'Other connections']].filter(([k]) => by[k]);
+    return '<div class="groups">' + kinds.map(([k, label]) =>
+      `<section class="grp">${kinds.length > 1 ? `<h3>${esc(label)} <span class="n">(${by[k].length})</span></h3>` : ''}<div class="tiles">${
         by[k].sort((p, q) => KIND_ORDER[p.kind] - KIND_ORDER[q.kind] || N[other(p, id)].name.localeCompare(N[other(q, id)].name)).map(e => tile(e, id)).join('')}</div></section>`).join('') + '</div>';
   };
-  // the graph for a card with a handful of connections (its bubbles are links, reachable by keyboard); a crowd is grouped
-  const connectionsHtml = id => {
-    const cons = consOf(id);
-    if (cons.length > GRAPH.maxNodes) return groupedConnections(id);
-    return cons.length ? connectionGraph(id) : '';
-  };
+  // the connections of a card: a button that lights them on the Corruptograph, then the tiles
+  const connectionsHtml = id => consOf(id).length ? `<p class="onov"><button type="button" class="linkbtn" data-ov="${esc(id)}">Show on the Corruptograph</button></p>` + groupedConnections(id) : '';
   // the larger portrait in the card dialog, with its credit (the licences ask for one)
   const detailPic = id => PICS[id] ? `<figure class="dpic cat-${N[id].cat}"><img src="img/${id}-lg.webp" alt="" width="240" height="240"></figure>` : '';
   // the photo's credit is the last line of the Sources list, so the picture stays clean and the licence's credit is still on the page
@@ -545,7 +506,6 @@
   const alsoLink = n => [].concat(n.also || []).map(id => (typeof DIRECTORY === 'undefined' ? [] : DIRECTORY).find(p => p.id === id)).filter(Boolean)
     .map(o => `<div class="also"><a href="${esc(o.hub === n.id ? o.href : `${o.href}#card=${n.id}`)}">Also on the ${esc(o.name)} map</a></div>`).join('');
   function showDetails(id) {
-    armed = null;
     const n = N[id], cons = consOf(id);
     const links = cornerLinks(n, 'inline'); // the same round links as on the card, beside the name, in the hub's plain style
     // the portrait gets a column of its own beside the name, the line under it and the hook; the story runs the full width below, so no text wraps round the photo
@@ -601,6 +561,7 @@
   const OV = { size: 720, cx: 360, cy: 360, ring: 262, inner: 214 };
   const OV_BASE = { x: -40, y: 40, w: OV.size + 80, h: OV.size - 80 }, OV_ZMAX = 4; // the whole drawing in its own units, and the most the reader can zoom in
   let ovPos = {}, ovRank = {}, ovView = { z: 1, x: OV_BASE.x + OV_BASE.w / 2, y: OV_BASE.y + OV_BASE.h / 2 }, ovFrame = 0, ovDrag = null, ovSuppress = false;
+  let ovHeld = null; // a person whose links stay lit while nothing is hovered (opened from a card's Connections)
   const OV_IDLE = ''; // the caption names the dot under the pointer, and is empty otherwise (the how-to is in the folded help)
   const f1 = x => x.toFixed(1);
   function renderOverview() {
@@ -622,8 +583,7 @@
       const A = pos[into === 'a' ? e.b : e.a], B = pos[into === 'a' ? e.a : e.b]; // a money line is drawn from the payer to the central figure
       const d = hub ? `M${f1(A.x)},${f1(A.y)} L${f1(B.x)},${f1(B.y)}`
         : `M${f1(A.x)},${f1(A.y)} Q${f1(OV.cx + (A.x + B.x - 2 * OV.cx) * .22)},${f1(OV.cy + (A.y + B.y - 2 * OV.cy) * .22)} ${f1(B.x)},${f1(B.y)}`; // a link bends toward the middle so it does not cross the dots
-      const arrow = into ? `<path class="ovarr" data-a="${esc(e.a)}" data-b="${esc(e.b)}" data-x="${f1(A.x + (B.x - A.x) * .68)}" data-y="${f1(A.y + (B.y - A.y) * .68)}" data-t="${Math.atan2(B.y - A.y, B.x - A.x).toFixed(3)}"/>` : ''; // a line arrow toward the central figure, and a dollar sign on the line
-      return `<path class="ovedge ${e.kind}${hub ? ' hub' : ''}${into ? ` flow ${e.flow}` : ''}" data-a="${esc(e.a)}" data-b="${esc(e.b)}" d="${d}"/>${arrow}`;
+      return `<path class="ovedge ${e.kind}${hub ? ' hub' : ''}${into ? ` flow ${e.flow}` : ''}" data-a="${esc(e.a)}" data-b="${esc(e.b)}" d="${d}"/>`;
     }).join('');
     // the names show a few at a time, the best connected first; zooming in shows more (ovApply)
     ovPos = pos; ovRank = {};
@@ -637,7 +597,7 @@
     ovView = { z: 1, x: OV_BASE.x + OV_BASE.w / 2, y: OV_BASE.y + OV_BASE.h / 2 };
     ovApply();
     $('#ovKey').innerHTML = ovKeyHtml();
-    ovMap.classList.remove('focus'); ovCap.textContent = OV_IDLE;
+    ovHeld = null; ovMap.classList.remove('focus'); ovCap.textContent = OV_IDLE;
   }
   // Zoom and pan: the view is a window on the drawing (its centre and a zoom from 1 to 8). Dots, names and lines keep a steady size on the screen,
   // and the more the reader zooms in, the more names are shown.
@@ -674,16 +634,13 @@
       else { const right = Math.cos(p.a) >= 0; t.setAttribute('x', f1(p.x + (right ? 1 : -1) * (rr + 4 / k))); t.setAttribute('y', f1(p.y + fs * .35)); }
       g.classList.toggle('lbl', keep.has(g));
     });
-    svg.querySelectorAll('.ovarr').forEach(a => { // an arrowhead keeps its size on the screen, pointing along its line toward the central figure
-      const x = +a.dataset.x, y = +a.dataset.y, t = +a.dataset.t, s = 6 / k, c = Math.cos(t), n = Math.sin(t), P = (u, w) => `${f1(x + (u * c - w * n) * s)},${f1(y + (u * n + w * c) * s)}`;
-      a.setAttribute('d', `M${P(-1, 1.1)} L${P(1, 0)} L${P(-1, -1.1)}`);
-    });
     ovZoomEl.value = v.z; ovZoomEl.setAttribute('aria-valuetext', `${Math.round(v.z * 100)} percent`);
   }
   const ovLater = () => { cancelAnimationFrame(ovFrame); ovFrame = requestAnimationFrame(ovApply); };
   const ovToDrawing = (cx, cy) => new DOMPoint(cx, cy).matrixTransform(ovSvg().getScreenCTM().inverse());
   // zoom to z, keeping the drawing point under (cx, cy) where it is (the mouse pointer); no point means zoom on the middle of the view
   function ovSetZoom(z, cx, cy) {
+    ovHideBalloon(); // a zoom moves the dots from under a balloon
     z = Math.min(OV_ZMAX, Math.max(1, z));
     const at = cx === undefined ? null : ovToDrawing(cx, cy);
     ovView.z = z; ovApply();
@@ -693,7 +650,7 @@
   ovZoomEl.addEventListener('input', () => ovSetZoom(+ovZoomEl.value));
   $('#ovIn').addEventListener('click', () => ovSetZoom(ovView.z + .75));
   $('#ovOut').addEventListener('click', () => ovSetZoom(ovView.z - .75));
-  $('#ovReset').addEventListener('click', () => { ovView = { z: 1, x: OV_BASE.x + OV_BASE.w / 2, y: OV_BASE.y + OV_BASE.h / 2 }; ovApply(); });
+  $('#ovReset').addEventListener('click', () => { ovView = { z: 1, x: OV_BASE.x + OV_BASE.w / 2, y: OV_BASE.y + OV_BASE.h / 2 }; ovHeld = null; ovFocus(null); ovHideBalloon(); ovApply(); });
   // dragging moves a zoomed view; a drag that ends on a dot must not open it
   // a finger or a mouse drags a zoomed view; two fingers pinch it. A drag that ends on a dot must not open it.
   const ovPtrs = new Map();
@@ -711,7 +668,7 @@
     if (ovPinch && ovPtrs.size === 2) { const p = ovPair(); ovSetZoom(ovPinch.z * p.d / ovPinch.d, p.x, p.y); return; }
     if (!ovDrag) return;
     const dx = e.clientX - ovDrag.x, dy = e.clientY - ovDrag.y;
-    if (!ovDrag.moved) { if (Math.hypot(dx, dy) < 5) return; ovDrag.moved = true; ovMap.setPointerCapture(ovDrag.id); ovMap.classList.add('drag'); }
+    if (!ovDrag.moved) { if (Math.hypot(dx, dy) < 5) return; ovDrag.moved = true; ovHideBalloon(); ovMap.setPointerCapture(ovDrag.id); ovMap.classList.add('drag'); }
     const k = ovScale(); ovView.x = ovDrag.vx - dx / k; ovView.y = ovDrag.vy - dy / k; ovLater();
   });
   const ovDragEnd = e => {
@@ -724,15 +681,40 @@
   new ResizeObserver(ovLater).observe(ovMap);
   function ovFocus(id) {
     const near = new Set([id]);
-    ovMap.querySelectorAll('.ovedge, .ovarr').forEach(p => { const on = p.dataset.a === id || p.dataset.b === id; p.classList.toggle('hot', on); if (on) { near.add(p.dataset.a); near.add(p.dataset.b); } });
+    ovMap.querySelectorAll('.ovedge').forEach(p => { const on = p.dataset.a === id || p.dataset.b === id; p.classList.toggle('hot', on); if (on) { near.add(p.dataset.a); near.add(p.dataset.b); } });
     ovMap.querySelectorAll('.ovn').forEach(g => { g.classList.toggle('hot', g.dataset.id === id); g.classList.toggle('nb', g.dataset.id !== id && near.has(g.dataset.id)); });
     ovMap.classList.toggle('focus', !!id);
     const n = id && N[id], k = id ? mapConsOf(id).length : 0;
     ovCap.innerHTML = n ? `<b>${esc(n.name)}</b>, ${k} connection${k === 1 ? '' : 's'}${n.role || (n.sub && n.sub[0]) ? `. ${esc(n.role || n.sub[0])}` : ''}` : OV_IDLE;
   }
   const ovNode = el => el && el.closest ? el.closest('.ovn') : null;
-  ['mouseover', 'focusin'].forEach(t => ovMap.addEventListener(t, e => { const g = ovNode(e.target); if (g) ovFocus(g.dataset.id); }));
-  ['mouseout', 'focusout'].forEach(t => ovMap.addEventListener(t, e => { if (ovNode(e.target) && !ovNode(e.relatedTarget)) ovFocus(null); }));
+  // A balloon with the person's photo (or initials) in a circle, its tip on the dot: on hover or focus, and on a press and hold on a touch screen.
+  const ovBalloon = $('#ovBalloon'), BALLOON = 96, TIP = 13;
+  const ovHideBalloon = () => { ovBalloon.hidden = true; };
+  const ovShowBalloon = g => {
+    const id = g.dataset.id, c = g.querySelector('circle').getBoundingClientRect(), w = ovBalloon.parentElement.getBoundingClientRect();
+    const x = c.left + c.width / 2 - w.left, below = c.top - w.top - BALLOON - TIP - 6 < 0; // too near the top: the balloon hangs below the dot
+    const left = Math.min(Math.max(x - BALLOON / 2, 4), w.width - BALLOON - 4);
+    ovBalloon.className = `ovballoon cat-${N[id].cat}${below ? ' below' : ''}`;
+    ovBalloon.innerHTML = avatar(id, '', BALLOON, 'decoding="async"', `${id}-lg`);
+    ovBalloon.style.left = `${left}px`;
+    ovBalloon.style.top = `${below ? c.bottom - w.top + TIP : c.top - w.top - BALLOON - TIP}px`;
+    ovBalloon.style.setProperty('--tip', `${Math.min(Math.max(x - left, 20), BALLOON - 20)}px`);
+    ovBalloon.hidden = false;
+  };
+  ['mouseover', 'focusin'].forEach(t => ovMap.addEventListener(t, e => { const g = ovNode(e.target); if (g) { ovFocus(g.dataset.id); ovShowBalloon(g); } }));
+  ['mouseout', 'focusout'].forEach(t => ovMap.addEventListener(t, e => { if (ovNode(e.target) && !ovNode(e.relatedTarget)) { ovFocus(ovHeld); ovHideBalloon(); } }));
+  // press and hold (touch): the balloon shows without opening the card; the next touch clears it
+  let ovHold = null, ovHeldTouch = false;
+  ovMap.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'touch') return;
+    ovHideBalloon(); ovHeldTouch = false;
+    if (ovHold) clearTimeout(ovHold.timer);
+    const g = ovNode(e.target);
+    ovHold = g ? { x: e.clientX, y: e.clientY, timer: setTimeout(() => { ovHeldTouch = true; ovFocus(g.dataset.id); ovShowBalloon(g); ovHold = null; }, 450) } : null;
+  }, { passive: true });
+  ovMap.addEventListener('pointermove', e => { if (ovHold && Math.hypot(e.clientX - ovHold.x, e.clientY - ovHold.y) > 10) { clearTimeout(ovHold.timer); ovHold = null; } }, { passive: true });
+  ['pointerup', 'pointercancel'].forEach(t => ovMap.addEventListener(t, () => { if (ovHold) { clearTimeout(ovHold.timer); ovHold = null; } if (ovHeldTouch) { ovSuppress = true; setTimeout(() => { ovSuppress = false; }, 700); } }, { passive: true })); // the click after a hold is not a tap
   // A card chosen on the Corruptograph opens over it (as a modal, so it sits above it); closing the card leaves it open.
   const ovOpen = g => {
     const id = g.dataset.id;
@@ -741,7 +723,12 @@
   };
   ovMap.addEventListener('click', e => { const g = ovNode(e.target); if (g && !ovSuppress) ovOpen(g); });
   ovMap.addEventListener('keydown', e => { const g = ovNode(e.target); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ovOpen(g); } });
-  const toggleOverview = () => { if (overview.open) overview.close(); else { renderOverview(); openModal(overview); } };
+  // open the Corruptograph, with one person's links held lit when a card's Connections asked for them
+  function openOverview(id) {
+    if (overview.open) { if (cardDlg.open) cardDlg.close(); } else { renderOverview(); openModal(overview); }
+    if (id) { ovHeld = id; ovFocus(id); }
+  }
+  const toggleOverview = () => { if (overview.open) overview.close(); else openOverview(); };
   $('#overviewBtn').addEventListener('click', toggleOverview);
 
   [cardDlg, $('#updates'), $('#options'), helpPanel, overview].forEach(d => {
@@ -800,9 +787,10 @@
     if (e.target.closest('#overviewBtn')) return; // the Corruptograph button opens the overview and nothing else, though it sits on the hub card
     if (e.target.closest('.sentence')) return; // choosing in a blank does not open the card
     if (e.target.closest('[data-toggleall]')) { const open = !sections().some(d => d.open); sections().forEach(d => { d.open = open; }); syncToggleAll(); return; }
+    const onOv = e.target.closest('[data-ov]');
+    if (onOv) { openOverview(onOv.dataset.ov); return; } // a card's Connections: light them on the Corruptograph
     const go = e.target.closest('[data-go]');
-    if (go && TOUCH.matches && go.matches('.gnode') && armed !== go.dataset.go) { armed = go.dataset.go; capOf(go); cardBody.querySelectorAll('.gnode.armed').forEach(g => g.classList.remove('armed')); go.classList.add('armed'); return; } // touch: the first tap reads
-    if (go) { armed = null; pin(go.dataset.go); return; }
+    if (go) { pin(go.dataset.go); return; }
     if (e.target.closest('a')) return; // external links
     const c = cardOf(e.target);
     if (c) pin(c.dataset.id);
@@ -815,10 +803,6 @@
     if (m.value) sel.add(m.value);
     syncButtons(); clearSelection();
   });
-  // the connection graph: its caption follows the bubble under the pointer or focus; Enter or Space opens the card
-  const capOf = el => { const g = el && el.closest ? el.closest('.gnode[data-cap]') : null, cap = cardBody.querySelector('.gcap'); if (cap) cap.innerHTML = g ? g.dataset.cap : cap.dataset.idle; };
-  ['mouseover', 'mouseout', 'focusin', 'focusout'].forEach(t => cardBody.addEventListener(t, e => capOf(t.endsWith('out') ? null : e.target)));
-  cardBody.addEventListener('keydown', e => { const g = e.target.closest ? e.target.closest('.gnode[data-go]') : null; if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pin(g.dataset.go); } });
   function setSearch(value) { setTerm(value); clearSelection(); }
   searchBox.addEventListener('input', () => setSearch(searchBox.value));
   searchClear.addEventListener('click', () => { setSearch(''); searchBox.focus(); });
