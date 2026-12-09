@@ -124,7 +124,6 @@ input[type=search] { box-sizing: border-box; height: 2.4rem; padding: 0 12px; bo
 .key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: .72rem; color: var(--mute); }
 .key .kt { margin-right: 2px; }
 .key .pill { font-size: .7rem; padding: 1px 7px; cursor: default; }
-.gnode.armed .rim { stroke-width: 4; }
 #legend { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
 .lrow { align-self: stretch; display: grid; grid-template-columns: 1fr; gap: 4px 12px; align-items: start; }
 .lrow > b { color: var(--ink); font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; padding-top: 3px; }
@@ -391,19 +390,13 @@ dialog:not(#card, #overview) > .x { position: sticky; top: calc(var(--xin) - 20p
 .dsec .body { margin-top: 2px; padding-left: calc(1em + 8px); } /* in line with the heading's icon, past its arrow */
 .also { margin: 0 0 6px; font-size: .85rem; color: var(--mute); }
 .dsec .fine { font-size: .8rem; margin-top: 4px; }
-.graph { display: block; width: 100%; height: auto; margin: 4px 0 2px; }
-.graph .gnode { cursor: pointer; }
-.graph .centre { cursor: default; }
-.graph .bub { fill: color-mix(in srgb, var(--c) 22%, var(--panel)); }
-.graph .rim { fill: none; stroke: var(--c); stroke-width: 3; }
-.graph .gnode.cat-center .rim { stroke: var(--ink); } /* the hub's own colour is near-black: no visible border on the dark theme */
-.graph .gnode:hover .rim, .graph .gnode:focus-visible .rim { stroke: var(--ink); stroke-width: 4; }
-.graph .gnode:focus { outline: none; }
-.graph .ini { font-size: 14px; font-weight: 700; fill: var(--ink); pointer-events: none; }
-.graph .ini.big { font-size: 24px; }
-.graph .lbl { font-size: 15px; fill: var(--ink); paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
-.graph .gnode:hover .lbl, .graph .gnode:focus-visible .lbl { font-weight: 700; }
-.gcap { min-height: 2.6em; margin: 2px 0 6px; font-size: .9rem; color: var(--ink); text-align: center; }
+.onov { margin: 2px 0 8px; }
+/* the photo balloon on a Corruptograph dot: the person in a circle, its tip on the dot (it ignores the pointer, and hangs below a dot near the top) */
+.ovballoon { position: absolute; z-index: 3; width: 96px; height: 96px; border-radius: 50%; border: 3px solid var(--c); background: var(--panel); box-shadow: 0 6px 18px rgba(0, 0, 0, .45); pointer-events: none; }
+.ovballoon.cat-center { --c: var(--ink); }
+.ovballoon .pic { display: flex; width: 100%; height: 100%; margin: 0; border: 0; border-radius: 50%; font-size: 2rem; }
+.ovballoon::after { content: ""; position: absolute; left: var(--tip, 50%); bottom: -16px; margin-left: -10px; border: 10px solid transparent; border-top: 13px solid var(--c); border-bottom: 0; }
+.ovballoon.below::after { bottom: auto; top: -16px; border-top: 0; border-bottom: 13px solid var(--c); }
 .groups { display: grid; gap: 14px; }
 .grp h3 { margin: 0 0 6px; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink); }
 .grp h3 .n { color: var(--mute); font-weight: 400; }
