@@ -1,4 +1,4 @@
-// Donald Trump Jr.'s map. The shape of this file is described in BLUEPRINT.md, section 3.
+// Donald Trump Jr.'s map. The shape of this file is described in notes/BLUEPRINT.md, section 3.
 const DATA={
  repo:"https://github.com/jayblah/corruptography",
  hubShort:"Trump Jr.",

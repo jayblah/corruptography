@@ -1,4 +1,4 @@
-// Usage: node check-links.js   (Node 18 or newer; needs internet)
+// Usage: node tools/check-links.js   (Node 18 or newer; needs internet)
 // Checks that every Wikipedia address in every map's data file still resolves. Publisher addresses in `sources` are not checked
 // because many block automated requests (that is what their ok/blocked flag records).
 const { loadData, isWikipedia, PAGES } = require('./data-loader');
