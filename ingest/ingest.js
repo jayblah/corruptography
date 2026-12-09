@@ -15,7 +15,7 @@
 // Optional environment: FEC_API_KEY or FEC_KEY in .env.local (the shared DEMO_KEY works but is rate limited), SEC_CONTACT (an email address; the SEC requires one in the User-Agent, and the filings step is skipped without it), SNAPSHOT (path of the Wikipedia snapshot).
 const fs = require('fs');
 const path = require('path');
-const { loadData, PAGES } = require('../data-loader.js');
+const { loadData, PAGES } = require('../tools/data-loader.js');
 
 process.chdir(path.resolve(__dirname, '..'));
 const { get } = require('./common.js');

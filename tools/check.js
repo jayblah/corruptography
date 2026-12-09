@@ -1,18 +1,18 @@
-// Usage: node check.js
+// Usage: node tools/check.js
 // Validates every map's data file and page: every connection points at a real card, no duplicates, nothing orphaned, and the fields have the shapes app.js expects.
 // Exits with a non-zero status (and lists the problems) if anything is wrong. Needs no packages.
 const fs = require('fs');
 const crypto = require('crypto');
 const { loadData, isWikipedia, PAGES, TEXT_FIELDS } = require('./data-loader');
 const { render, inject, pageFor } = require('./build-static');
-const DIRECTORY = require('./people');
+const DIRECTORY = require('../people');
 
 const appSource = fs.readFileSync('app.js', 'utf8');
 const readPage = file => fs.readFileSync(file, 'utf8').split('\r\n').join('\n');
 const problems = [];
 
 // facets.js: each kind of fact has a key, colour, icon and label, keys are unique, and a field that app.js's facet() would read as code (has, text, filter...) is not used as data.
-const FACET_DEFS = require('./facets');
+const FACET_DEFS = require('../facets');
 FACET_DEFS.forEach((f, i) => {
   for (const k of ['key', 'color', 'icon', 'label']) if (!f[k]) problems.push(`facets.js: entry ${i} has no ${k}`);
   if (FACET_DEFS.findIndex(g => g.key === f.key) !== i) problems.push(`facets.js: key ${f.key} is used twice`);
@@ -153,9 +153,9 @@ const master = inject(readPage(PAGES[0].html), render(loadData(PAGES[0].data)));
   if (de.length < 70 || de.length > 170) bad(`${page.html}: the description is ${de.length} characters (aim for 100 to 160)`);
   if (!/<link rel="canonical" href="https:\/\/[^"]+">/.test(html)) bad(`${page.html} has no canonical link`);
   if (!/<script type="application\/ld\+json">/.test(html)) bad(`${page.html} has no structured data`);
-  if (page.html === PAGES[0].html && !(fs.existsSync('sitemap.xml') && fs.readFileSync('sitemap.xml', 'utf8') === require('./build-static').sitemap())) bad('sitemap.xml is out of date: run node build-static.js');
+  if (page.html === PAGES[0].html && !(fs.existsSync('static/sitemap.xml') && fs.readFileSync('static/sitemap.xml', 'utf8') === require('./build-static').sitemap())) bad('static/sitemap.xml is out of date: run node tools/build-static.js');
 }
-if (pageFor(master, page, DATA) !== html) bad(`${page.html} is out of date (text copy, data file or description): run node build-static.js`);
+if (pageFor(master, page, DATA) !== html) bad(`${page.html} is out of date (text copy, data file or description): run node tools/build-static.js`);
 if (/\sstyle="/.test(html) || /style="/.test(appSource)) bad('inline style attributes are blocked by the Content-Security-Policy; set the property from script instead');
 
 // text links: each must be a Wikipedia address or a source the map already cites (an essay, an article), and must actually be used somewhere in the text
@@ -174,7 +174,7 @@ if (!problems.some(p => p.startsWith(page.data))) console.log(`${page.data} ok: 
 
 PAGES.forEach(checkPage);
 // every map's files are registered in people.js, and no file is left behind by a removed map
-for (const f of fs.readdirSync('data')) if (!DIRECTORY.some(p => p.data === `data/${f}`)) problems.push(`data/${f} is not listed in people.js (run node new-map.js, or remove the file)`);
+for (const f of fs.readdirSync('data')) if (!DIRECTORY.some(p => p.data === `data/${f}`)) problems.push(`data/${f} is not listed in people.js (run node tools/new-map.js, or remove the file)`);
 for (const f of fs.readdirSync('.')) {
   if (/\.html$/.test(f) && !/^(index|trump|google.*)\.html$/.test(f)) problems.push(`${f} should live in maps/ (the root keeps only the home page and its stubs)`);
 }

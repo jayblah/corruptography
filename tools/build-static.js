@@ -1,11 +1,11 @@
-// Usage: node build-static.js
+// Usage: node tools/build-static.js
 // Writes a plain-HTML copy of everything on each map (people, what the sources say about them, their connections) into the page,
 // inside <noscript>. Search engines and social-media crawlers that do not run scripts read it, and so do visitors with JavaScript off.
 // index.html is the master page (Donald Trump). Every other person's page is generated from it: same shell, their own data file, description and text copy.
-// Rerun this after changing a data file or index.html; `node check.js` fails if a page is out of date.
+// Rerun this after changing a data file or index.html; `node tools/check.js` fails if a page is out of date.
 const fs = require('fs');
 const { loadData, PAGES, TEXT_FIELDS, eolOf } = require('./data-loader');
-const PEOPLE = require('./people');
+const PEOPLE = require('../people');
 
 const START = '<!-- static-content:start -->';
 const END = '<!-- static-content:end -->';
@@ -109,6 +109,6 @@ if (require.main === module) {
     fs.writeFileSync(page.html, eol === '\n' ? html : html.replace(/\n/g, eol));
     console.log(`wrote ${page.html} (${html.length} characters)`);
   }
-  fs.writeFileSync('sitemap.xml', sitemap());
-  console.log('wrote sitemap.xml');
+  fs.writeFileSync('static/sitemap.xml', sitemap());
+  console.log('wrote static/sitemap.xml');
 }

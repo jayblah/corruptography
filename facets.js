@@ -1,5 +1,5 @@
 // The kinds of fact a card can carry (facets). Each one is a badge on the card, a block in the card's details and, if it has a `choice`, a choice in the sentence.
-// Read by the page (app.js) and by the Node tools (data-loader.js builds TEXT_FIELDS from it), so a plain new kind of fact is one entry here.
+// Read by the page (app.js) and by the Node tools (tools/data-loader.js builds TEXT_FIELDS from it), so a plain new kind of fact is one entry here.
 //   key             the card field it reads, and the filter id
 //   field, label    field: the card field when it is not the key (party); label: badge text, also the label in the text copy of the page
 //   plural          the badge's name in the legend, which lists kinds and not one card's badge (default: label)
