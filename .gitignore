@@ -1,8 +1,8 @@
 node_modules/
 ingest/snapshot.json
 ingest/report.md
-ingest/leads-seen.txt
 ingest/leads.md
+ingest/leads-seen.txt
 BLUEPRINT.md
 
 TODO.md
