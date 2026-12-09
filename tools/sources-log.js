@@ -1,15 +1,15 @@
 // The audit trail for sources: sources-log/<map>.csv, one file per map, records every source added to, removed from or changed on a card, with the date, the version, what claim it supports and how it was checked.
 // One file per map keeps a branch that changes one map's sources from conflicting with a branch that changes another's, and keeps each map's history short enough to read.
 //
-//   node sources-log.js sync --claim "what the new source supports" --verified "how it was checked"
+//   node tools/sources-log.js sync --claim "what the new source supports" --verified "how it was checked"
 //        compares the data files with the log and appends a row for each source added, removed or changed since the last row.
 //        --claim and --verified apply to every source added in that run, so run it after each batch that shares one reason.
-//   node sources-log.js sync --notes notes.json
+//   node tools/sources-log.js sync --notes notes.json
 //        the same, with a claim and a check for each source: {"added": {"<url>": {"claim": "...", "verified": "..."}}, "removed": {"<url>": "why it went"}}.
-//   node sources-log.js check      fails if the data files and the log disagree, if an added row has no claim or no verification, or if a source is from an aggregator.
-//   node sources-log.js diff       prints what changed since the last log row, as JSON (to build a --notes file).
-//   node sources-log.js report     rebuilds SOURCES-AUDIT.md and sources-audit.csv (the owner's readable audit) from the data files.
-//   node sources-log.js baseline   writes the first log from the data files (only when the sources-log folder does not exist).
+//   node tools/sources-log.js check      fails if the data files and the log disagree, if an added row has no claim or no verification, or if a source is from an aggregator.
+//   node tools/sources-log.js diff       prints what changed since the last log row, as JSON (to build a --notes file).
+//   node tools/sources-log.js report     rebuilds SOURCES-AUDIT.md and sources-audit.csv (the owner's readable audit) from the data files.
+//   node tools/sources-log.js baseline   writes the first log from the data files (only when the sources-log folder does not exist).
 //
 // check.js runs `check`, so a pull request that changes a card's sources without a log row fails the Data check.
 // The log is append-only: never edit or delete a row. To fix a mistake, add a row.
@@ -18,7 +18,7 @@ const path = require('path');
 const { loadData, PAGES } = require('./data-loader');
 const { T, tierOf, OK_TIERS, classed } = require('./source-tiers');
 
-const ROOT = __dirname;
+const ROOT = path.resolve(__dirname, '..');
 const LOG_DIR = path.join(ROOT, 'sources-log');
 const COLS = ['date', 'version', 'action', 'map', 'card_id', 'card_name', 'site', 'outlet', 'tier', 'flag', 'label', 'url', 'claim', 'verified'];
 
@@ -127,10 +127,10 @@ function baseline() {
 // returns a list of problems (check.js prints them)
 function check() {
   const bad = [], d = diff();
-  if (!d.log.length) return ['The sources-log folder is missing. Run: node sources-log.js baseline'];
-  d.added.forEach(r => bad.push(`sources-log: ${r.map} / ${r.card_name}: source not in the log (${r.url}). Run: node sources-log.js sync --claim "..." --verified "..."`));
-  d.removed.forEach(r => bad.push(`sources-log: ${r.map} / ${r.card_name}: source removed but not logged (${r.url}). Run: node sources-log.js sync --reason "..."`));
-  d.changed.forEach(({ r }) => bad.push(`sources-log: ${r.map} / ${r.card_name}: flag or label changed but not logged (${r.url}). Run: node sources-log.js sync`));
+  if (!d.log.length) return ['The sources-log folder is missing. Run: node tools/sources-log.js baseline'];
+  d.added.forEach(r => bad.push(`sources-log: ${r.map} / ${r.card_name}: source not in the log (${r.url}). Run: node tools/sources-log.js sync --claim "..." --verified "..."`));
+  d.removed.forEach(r => bad.push(`sources-log: ${r.map} / ${r.card_name}: source removed but not logged (${r.url}). Run: node tools/sources-log.js sync --reason "..."`));
+  d.changed.forEach(({ r }) => bad.push(`sources-log: ${r.map} / ${r.card_name}: flag or label changed but not logged (${r.url}). Run: node tools/sources-log.js sync`));
   for (const r of d.log) if (r.action === 'added' && (!r.claim.trim() || !r.verified.trim())) bad.push(`sources-log: added row for ${r.card_name} (${r.url}) has no claim or no verification`);
   for (const r of d.log) if (r.action === 'removed' && !r.claim.trim()) bad.push(`sources-log: removed row for ${r.card_name} (${r.url}) has no reason`);
   const seen = new Set();
@@ -175,5 +175,5 @@ if (require.main === module) {
   else if (cmd === 'report') report();
   else if (cmd === 'diff') { const d = diff(); console.log(JSON.stringify({ added: d.added.map(r => ({ url: r.url, map: r.map, card: r.card_name, flag: r.flag })), removed: d.removed.map(r => ({ url: r.url, map: r.map, card: r.card_name })), changed: d.changed.map(c => ({ url: c.r.url })) }, null, 1)); }
   else if (cmd === 'check') { const b = check(); b.forEach(m => console.error(m)); if (b.length) process.exit(1); console.log('sources-log/ matches the data files.'); }
-  else console.error('Usage: node sources-log.js sync|check|report|baseline');
+  else console.error('Usage: node tools/sources-log.js sync|check|report|baseline');
 }

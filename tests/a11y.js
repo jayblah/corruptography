@@ -11,7 +11,7 @@ const path = require('path');
 const pageUrl = file => 'file://' + path.resolve(__dirname, '..', file).replace(/\\/g, '/');
 
 const DIRECTORY = require('../people');
-const { loadData } = require('../data-loader');
+const { loadData } = require('../tools/data-loader');
 
 // The dialogs and the footer are the same on every map, so those states are scanned once, on the home page.
 const CHROME_STATES = [

@@ -30,7 +30,8 @@ jobs:
       - name: Collect only the files the site needs
         run: |
           mkdir _site
-          cp $(node -p "require('./data-loader').PAGES.filter(p => !p.html.includes('/')).map(p => p.html).join(' ')") trump.html styles.css people.js facets.js app.js social.png robots.txt sitemap.xml google74ca3f8bbdf53727.html _site/
+          cp $(node -p "require('./tools/data-loader').PAGES.filter(p => !p.html.includes('/')).map(p => p.html).join(' ')") styles.css people.js facets.js app.js _site/
+          cp static/* _site/
           cp -r img _site/img
           cp -r data _site/data
           cp -r maps _site/maps
