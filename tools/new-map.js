@@ -28,7 +28,7 @@ const words = name.replace(/\b(Jr\.|Sr\.|III|II)\b/g, '').trim().split(/\s+/), l
 const q = s => JSON.stringify(s);
 const shortName = short || last;
 
-const body = `// ${name}'s map. The shape of this file is described in BLUEPRINT.md, section 3.
+const body = `// ${name}'s map. The shape of this file is described in notes/BLUEPRINT.md, section 3.
 const DATA={
  repo:"https://github.com/jayblah/corruptography",
  hubShort:${q(shortName)},
@@ -83,6 +83,6 @@ Started the ${name} map: ${dataFile}, ${page} and an entry in people.js.
 Next:
   1. Write the cards and connections in ${dataFile} (rules: CLAUDE.md section 1; each source goes in sources-log/ with node tools/sources-log.js sync).
   2. Edit the page title, description, groups (cats, sections), connection types (edgeTypes) and the ingest block.
-  3. Add a portrait only if a free photo exists (BLUEPRINT.md section 9).
+  3. Add a portrait only if a free photo exists (notes/BLUEPRINT.md section 9).
   4. node tools/bump-version.js minor, node tools/build-static.js, node tools/check.js, then the smoke test (tests/smoke.html?p=${id}; it needs a few cards with connections) and tests/a11y.js.
   5. Add the map to the README only if it needs a mention; the file lists name no maps.`);
