@@ -770,7 +770,7 @@
   // A card chosen on the Corruptograph opens over it (as a modal, so it sits above it); closing the card leaves it open.
   const ovOpen = g => {
     const id = g.dataset.id; // the balloon stays under the card, so closing the card returns to the selected dot
-    if (cardDlg.open && !cardDlg.matches(':modal')) { cardDlg.addEventListener('close', () => pin(id), { once: true }); cardDlg.close(); } // a card open beside the map is closed first, to reopen as a modal
+    if (cardDlg.open) { cardDlg.addEventListener('close', () => pin(id), { once: true }); cardDlg.close(); } // a card already open (beside the map, or under it from before the map opened) is closed first, to reopen above the map
     else pin(id);
   };
   // a click on a dot selects it; a click on empty space lets go. The card opens from the balloon (or from Enter on a dot that is already selected).
@@ -823,7 +823,7 @@
   const HOLD_MS = 450, HOLD_SLOP = 10;
   let hold = null, held = null, heldClickUntil = 0;
   document.addEventListener('pointerdown', e => {
-    if (e.pointerType !== 'touch') return;
+    if (e.pointerType !== 'touch' || e.target.closest('.off')) return; // a touch on a strip of pills (to swipe it) leaves the lines as they are
     const c = cardOf(e.target);
     if (held && c !== els[held]) { held = null; reset(); } // a touch anywhere else clears the connections
     if (hold) clearTimeout(hold.timer);
