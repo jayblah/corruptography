@@ -221,7 +221,6 @@ button.pill:hover { filter: brightness(1.12); }
 .dsec .h .pill .ic { margin: 0; vertical-align: baseline; } /* the badge beside a heading keeps its own spacing */
 .dhook { margin: 10px 0 6px; font-size: 1.05rem; font-weight: 600; line-height: 1.4; } /* the card's one-line hook, first in the details */
 .story { margin: 8px 0; }
-.dtitle .cat { margin: 0; } /* centred on the name: its bottom margin pushed it up */
 
 /* group tabs and cards */
 /* the group's name: a tab on the top edge of the group's first card, like a legend on a form field. It hangs over the card's own border into the gap above, so it takes no room of its own. */
@@ -375,13 +374,10 @@ dialog:not(#card, #overview) > .x { position: sticky; top: calc(var(--xin) - 20p
 #card h2 { margin: 0; font-size: 1.4rem; }
 .wp.inline { position: static; flex: none; display: grid; place-items: center; width: var(--xs); height: var(--xs); font-size: calc(var(--xs) * .44); line-height: 1; border: 1.5px solid light-dark(#1d2433, #fff); } /* the close button's size, the card badge's circle */
 .wp.inline:hover { background: var(--ink); color: var(--panel); } /* the card badges again, sitting beside the name in the dialog */
-#card .cat { margin-right: 6px; }
 .dhead.haspic { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 0 18px; align-items: start; margin-bottom: 8px; } /* the portrait in a column of its own, the name, hook and the rest beside it */
 .dpic { position: relative; width: 120px; margin: 0; }
 .dpic .wp.inline { position: absolute; right: -8px; bottom: -4px; } /* the round links ride on the portrait's lower corners, so a long name or badge cannot push them onto a line of their own */
 .dpic .wp.inline ~ .wp.inline { right: auto; left: -8px; }
-.dbadges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px calc(var(--xs) + 14px) 6px 0; } /* the group badge sits on its own line under the name, whatever the width */
-.dbadges .cat { margin: 0; }
 .dpic img { display: block; width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 3px solid var(--c, var(--accent)); background: var(--bg); }
 .dpic.cat-center img, .dpic.cat-center .pic { border-color: var(--ink); } /* the hub's own colour is near-black, invisible on the dark theme */
 .dpic .pic.big { width: 120px; height: 120px; border-width: 3px; font-size: 2.4rem; }
@@ -398,7 +394,7 @@ dialog:not(#card, #overview) > .x { position: sticky; top: calc(var(--xin) - 20p
 
 /* card details */
 .hint { color: var(--mute); }
-.cat { display: inline-block; font-size: .78rem; padding: 2px 10px; border-radius: 999px; margin-bottom: 8px; color: var(--t); background: color-mix(in srgb, var(--c) 20%, var(--panel)); border: 2px solid var(--c); font-weight: 700; }
+.catw { color: var(--t); font-weight: 700; } /* the group's name in the details, in the group's colour */
 
 .dsec { margin: 16px 0; } /* a section is its heading (arrow, icon, name) and the text under it; no rail beside it, so the text keeps its width */
 .dsec > summary.h { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; cursor: pointer; list-style: none; }
@@ -497,4 +493,4 @@ marker.line path, marker.hollow path { fill: none; stroke: var(--c); stroke-widt
 footer .opts { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 2px 10px; font-size: .78rem; }
 footer .opts .ic { width: 1.15em; height: 1.15em; }
 @media (max-width: 27.5em) { footer .opts .lbl { display: none; } } /* too narrow for the word beside the icon (in em, so a larger text size switches sooner); the button keeps its name from aria-label */
-@media (max-width: 480px) { .dhead.haspic { grid-template-columns: 1fr; justify-items: center; } .dhead.haspic .dtext { justify-self: stretch; margin-top: 8px; } } /* on a phone the portrait sits above the name instead of squeezing the text */
+@media (max-width: 480px) { .dhead.haspic { grid-template-columns: 1fr; justify-items: center; } .dhead.haspic .dtext { justify-self: stretch; margin-top: 8px; text-align: center; } .dhead.haspic .dtitle { justify-content: center; margin-right: 0; } .dhead.haspic .dhook { text-align: left; } } /* on a phone the portrait sits above the name instead of squeezing the text */
