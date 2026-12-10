@@ -314,6 +314,7 @@ dialog:not(#card, #overview) > .x { position: sticky; top: calc(var(--xin) - 20p
 .ovn:focus-visible { outline: none; }
 .ovn:focus-visible circle { stroke: var(--accent); stroke-width: 3; vector-effect: non-scaling-stroke; }
 .ovn.off { opacity: .22; }
+.ovn.sel circle { stroke: var(--ink); stroke-width: 3.5; vector-effect: non-scaling-stroke; } /* the selected dot wears a ring */
 .ovlbl { display: none; font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: var(--panel); stroke-linejoin: round; cursor: pointer; } /* the name is part of its dot: it takes the click and the pointer cursor; size and halo are set from script, so a name stays the same size as the view zooms */
 #ovMap.focus .ovn { opacity: .25; }
 #ovMap.focus .ovn.nb, #ovMap.focus .ovn.hot { opacity: 1; }
@@ -372,6 +373,7 @@ dialog:not(#card, #overview) > .x { position: sticky; top: calc(var(--xin) - 20p
 .heroend .count:empty { display: none; }
 .heroend .count .what { color: var(--hero-white); font-weight: 700; margin-right: 4px; }
 .heroend .count .linkbtn { margin: 0; padding: 0; min-height: 0; color: var(--hero-white); text-decoration: underline dotted; text-underline-offset: 3px; }
+.heroend .count .linkbtn.rst { margin-left: 10px; text-decoration-style: solid; } /* Reset ends the line, as the Corruptograph's Reset ends its zoom bar: a plain underline, apart from the names */
 
 /* card details */
 .hint { color: var(--mute); }
