@@ -390,9 +390,9 @@ dialog:not(#card, #overview) > .x { position: sticky; top: calc(var(--xin) - 20p
 .dsec .body { margin-top: 2px; padding-left: calc(1em + 8px); } /* in line with the heading's icon, past its arrow */
 .also { margin: 0 0 6px; font-size: .85rem; color: var(--mute); }
 .dsec .fine { font-size: .8rem; margin-top: 4px; }
-.onov { margin: 2px 0 8px; }
-/* the photo balloon on a Corruptograph dot: the person in a circle, its tip on the dot (it ignores the pointer, and hangs below a dot near the top) */
-.ovballoon { position: absolute; z-index: 3; width: 96px; height: 96px; border-radius: 50%; border: 3px solid var(--c); background: var(--panel); box-shadow: 0 6px 18px rgba(0, 0, 0, .45); pointer-events: none; }
+.ovbtn { margin: 8px 0 0; }
+/* the photo balloon on a Corruptograph dot: the person in a circle, its tip on the dot (a click on it opens the card, and it hangs below a dot near the top) */
+.ovballoon { position: absolute; z-index: 3; width: 96px; height: 96px; border-radius: 50%; border: 3px solid var(--c); background: var(--panel); box-shadow: 0 6px 18px rgba(0, 0, 0, .45); cursor: pointer; }
 .ovballoon.cat-center { --c: var(--ink); }
 .ovballoon .pic { display: flex; width: 100%; height: 100%; margin: 0; border: 0; border-radius: 50%; font-size: 2rem; }
 .ovballoon::after { content: ""; position: absolute; left: var(--tip, 50%); bottom: -16px; margin-left: -10px; border: 10px solid transparent; border-top: 13px solid var(--c); border-bottom: 0; }

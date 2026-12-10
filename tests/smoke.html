@@ -183,6 +183,7 @@ frame.addEventListener('load', async () => {
     win.location.hash = '#card=' + pinId;
     await wait(100);
     check('any other card lists its connections as tiles too, with a Show on the Corruptograph button', $$('#cardBody .tile').length === deg(pinId) && !!$('#cardBody [data-ov]'), `${$$('#cardBody .tile').length} tiles, ${deg(pinId)} connections`);
+    check('the button sits in the card\'s head, not folded inside Connections', !!$('#cardBody .dhead [data-ov]') && !$('#cardBody details [data-ov]'));
     $('#cardBody [data-ov]').click();
     await wait(100);
     check('the button opens the Corruptograph with that person\'s links lit', $('#overview').open && $('#ovMap').classList.contains('focus') && $('#ovCap').textContent.startsWith(N[pinId].name), $('#ovCap').textContent);
@@ -257,19 +258,22 @@ frame.addEventListener('load', async () => {
     ovDot.dispatchEvent(new win.MouseEvent('mouseover', { bubbles: true }));
     check('hovering a dot shows a balloon with the person\'s photo or initials', !$('#ovBalloon').hidden && !!$('#ovBalloon .pic') && $('#ovBalloon').classList.contains('cat-' + N[ovId].cat));
     ovDot.dispatchEvent(new win.MouseEvent('mouseout', { bubbles: true, relatedTarget: $('#ovMap') }));
+    await wait(250); // a short grace lets the pointer cross from the dot to the balloon
     check('leaving the dot hides the balloon', $('#ovBalloon').hidden);
-    const ovTouch = type => ovDot.dispatchEvent(new win.PointerEvent(type, { bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 11, clientX: 5, clientY: 5 }));
-    ovTouch('pointerdown');
-    await wait(1000);
-    check('a press and hold on a dot shows the balloon', !$('#ovBalloon').hidden, `hidden: ${$('#ovBalloon').hidden}, held: ${$('#ovMap').classList.contains('focus')}`);
-    ovTouch('pointerup');
-    ovDot.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
-    check('and the click after the hold does not open the card', !$('#card').open);
-    ovTouch('pointerdown');
-    ovTouch('pointerup');
-    await wait(60);
-    check('the next touch clears the balloon', $('#ovBalloon').hidden);
-    await wait(750); // the swallowed click window ends
+    ovDot.dispatchEvent(new win.MouseEvent('mouseover', { bubbles: true }));
+    ovDot.dispatchEvent(new win.MouseEvent('mouseout', { bubbles: true, relatedTarget: $('#ovMap') }));
+    $('#ovBalloon').dispatchEvent(new win.MouseEvent('mouseenter'));
+    await wait(250);
+    check('moving from the dot onto its balloon keeps the balloon', !$('#ovBalloon').hidden);
+    check('the balloon takes the pointer and shows it', win.getComputedStyle($('#ovBalloon')).pointerEvents !== 'none' && win.getComputedStyle($('#ovBalloon')).cursor === 'pointer');
+    $('#ovBalloon').click();
+    check('clicking the balloon opens that card over the Corruptograph, and the balloon goes', $('#overview').open && $('#card').open && $('#card').matches(':modal') && $('#cardTitle').textContent === N[ovId].name && $('#ovBalloon').hidden);
+    $('#card').close();
+    check('closing the card returns to the Corruptograph', $('#overview').open && !$('#card').open);
+    ovDot.dispatchEvent(new win.MouseEvent('mouseover', { bubbles: true }));
+    ovDot.dispatchEvent(new win.PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 11, clientX: 5, clientY: 5 }));
+    check('a touch clears the balloon', $('#ovBalloon').hidden);
+    ovDot.dispatchEvent(new win.PointerEvent('pointerup', { bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 11, clientX: 5, clientY: 5 }));
     ovDot.dispatchEvent(new win.Event('focusin', { bubbles: true }));
     check('focusing a dot draws its links bold', $$('#ovMap .ovedge.hot').length > 0 && $('#ovMap').classList.contains('focus'));
     ovDot.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
