@@ -528,8 +528,8 @@
     const n = N[id], cons = consOf(id);
     const links = cornerLinks(n, 'inline'); // the same round links as on the card, beside the name, in the hub's plain style
     // the portrait gets a column of its own beside the name, the line under it and the hook; the story runs the full width below, so no text wraps round the photo
-    const pic = detailPic(id) || `<figure class="dpic cat-${n.cat}"><span class="pic mono big" aria-hidden="true">${esc(initials(n.name))}</span></figure>`; // no freely licensed photo: the initials in a circle, as on the card
-    cardBody.innerHTML = `<div class="dhead${pic ? ' haspic' : ''}">${pic}<div class="dtext"><div class="dtitle"><h2 id="cardTitle">${esc(n.name)}</h2>${facetHtml.pills(n, f => f.partyBadge)}${n.id === HUB ? '' : `<span class="cat cat-${n.cat}">${CAT[n.cat] || ''}</span>`}${links}</div>`
+    const pic = (detailPic(id) || `<figure class="dpic cat-${n.cat}"><span class="pic mono big" aria-hidden="true">${esc(initials(n.name))}</span></figure>`).replace('</figure>', `${links}</figure>`); // no freely licensed photo: the initials in a circle, as on the card; the round links sit on the portrait's lower corners
+    cardBody.innerHTML = `<div class="dhead${pic ? ' haspic' : ''}">${pic}<div class="dtext"><div class="dtitle"><h2 id="cardTitle">${esc(n.name)}</h2></div>${n.id === HUB ? '' : `<div class="dbadges">${facetHtml.pills(n, f => f.partyBadge)}<span class="cat cat-${n.cat}">${CAT[n.cat] || ''}</span></div>`}`
       + (fullLine(n).length ? `<div class="hint">${subText(n)}</div>` : '')
       + (n.hook && !n.story ? `<p class="dhook">${fmt(n.hook)}</p>` : '') // the hook is the card's own text, so the details repeat it only when there is no story to read instead
       + '</div></div>'

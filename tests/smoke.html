@@ -112,7 +112,7 @@ frame.addEventListener('load', async () => {
     const sentenceText = [...$('.hero .sentence').childNodes].map(n => n.nodeName === 'SELECT' ? n.selectedOptions[0].textContent : n.textContent).join('').replace(/\s+/g, ' '); // what a reader sees: each menu as its chosen option
     const verb = DATA.payer ? 'gave' : 'was given';
     check('the first blank carries the verb and the count follows it', sentenceText.includes(`${N[DATA.hub].name} ${verb} something and these ${Object.keys(N).length - 1} people each got something.`), sentenceText);
-    check('the name menu is the solid white pill, the blanks are dashed until chosen', win.getComputedStyle($('.sentence select.who')).backgroundColor === 'rgb(255, 255, 255)' && $$('.sentence select.slot:not(.who)').every(m => m.classList.contains('on') || win.getComputedStyle(m).borderTopStyle === 'dashed'));
+    check('the name menu is the same purple a chosen blank turns, and the blanks are dashed until chosen', (() => { const who = win.getComputedStyle($('.sentence select.who')).backgroundColor, blanks = $$('.sentence select.slot:not(.who)'); return who !== 'rgba(0, 0, 0, 0)' && blanks.every(m => { const c = win.getComputedStyle(m); return m.classList.contains('on') ? c.backgroundColor === who : c.borderTopStyle === 'dashed'; }); })());
     if (pick('family')) {
       pick('family').click();
       const fam = expected(n => n.cat === 'fam');
