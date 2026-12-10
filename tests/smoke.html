@@ -173,7 +173,6 @@ frame.addEventListener('load', async () => {
     check('connection lines are drawn from card borders', $$('#stage path.edge').length === deg(pinId));
     check('source links end in an arrow icon, not a text badge', $$('#cardBody .srcl .ext').length > 0 && !$('#cardBody .srcl i'));
     check('the Wikipedia button in the details is the close button\'s size and keeps its circle', (() => { const w = $('#cardBody .wp.inline'), x = $('#card .x'); if (!w || !x) return true; const a = w.getBoundingClientRect(), b = x.getBoundingClientRect(), cw = win.getComputedStyle(w); return Math.abs(a.width - b.width) < 1 && Math.abs(a.height - b.height) < 1 && parseFloat(cw.borderTopWidth) > 0 && cw.borderTopColor !== 'rgba(0, 0, 0, 0)' && cw.borderTopLeftRadius !== '0px'; })());
-    check('the Corruptograph button and the map links in the details are one height', (() => { const hs = [...$$('#cardBody .dactions > *')].map(e => Math.round(e.getBoundingClientRect().height)); return hs.length < 2 || new Set(hs).size === 1; })());
     check('card dialog offers a correction link', !!$('#cardBody a.wl[href*="issues/new"]'));
 
     win.location.hash = `#card=${pinId}&filter=fund`;
@@ -191,7 +190,7 @@ frame.addEventListener('load', async () => {
     win.location.hash = '#card=' + pinId;
     await until(() => $('#cardBody h2').textContent === N[pinId].name);
     check('any other card lists its connections as tiles too, with a Show on the Corruptograph button', $$('#cardBody .tile').length === deg(pinId) && !!$('#cardBody [data-ov]'), `${$$('#cardBody .tile').length} tiles, ${deg(pinId)} connections`);
-    check('the button is the hub\'s own style, in a centred row of actions under the card\'s head, not folded inside Connections', !!$('#cardBody > .dactions > .netbtn[data-ov]') && !$('#cardBody details [data-ov]') && win.getComputedStyle($('#cardBody > .dactions')).justifyContent === 'center');
+    check('the button is the hub\'s own style, in a centred stack of actions under the card\'s head, not folded inside Connections', !!$('#cardBody > .dactions > .netbtn[data-ov]') && !$('#cardBody details [data-ov]') && win.getComputedStyle($('#cardBody > .dactions')).alignItems === 'center');
     $('#cardBody [data-ov]').click();
     await wait(100);
     check('the button opens the Corruptograph with that person\'s links lit', $('#overview').open && $('#ovMap').classList.contains('focus') && $('#ovCap').textContent.startsWith(N[pinId].name), $('#ovCap').textContent);

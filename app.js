@@ -524,8 +524,8 @@
   const alsoLink = n => {
     const maps = [].concat(n.also || []).map(id => (typeof DIRECTORY === 'undefined' ? [] : DIRECTORY).find(p => p.id === id)).filter(Boolean).sort((a, b) => (b.hub === n.id) - (a.hub === n.id));
     return maps.length ? `${maps.map(o => o.hub === n.id
-      ? `<a class="also own" href="${esc(o.href)}">${NET_ICON}<span>Their own map</span></a>`
-      : `<a class="also" href="${esc(`${o.href}#card=${n.id}`)}">${NET_ICON}<span>Also on ${esc(o.name)}’s map</span></a>`).join('')}` : '';
+      ? `<a class="also own" href="${esc(o.href)}">Their own map</a>`
+      : `<a class="also" href="${esc(`${o.href}#card=${n.id}`)}">Also on ${esc(o.name)}’s map</a>`).join('')}` : '';
   };
   function showDetails(id) {
     const n = N[id], cons = consOf(id);
@@ -536,7 +536,7 @@
       + (fullLine(n).length ? `<div class="hint">${subText(n)}</div>` : '')
       + (n.hook && !n.story ? `<p class="dhook">${fmt(n.hook)}</p>` : '') // the hook is the card's own text, so the details repeat it only when there is no story to read instead
       + '</div></div>'
-      + ((cons.length || alsoLink(n)) ? `<div class="dactions">${cons.length ? `<button type="button" class="netbtn ovbtn" data-ov="${esc(id)}">${NET_ICON}Show on the Corruptograph™</button>` : ''}${alsoLink(n)}</div>` : '') // one centred row under the head: the Corruptograph button and the links to the person's other maps
+      + ((cons.length || alsoLink(n)) ? `<div class="dactions">${cons.length ? `<button type="button" class="netbtn ovbtn" data-ov="${esc(id)}">${NET_ICON}Show on the Corruptograph™</button>` : ''}${alsoLink(n) ? `<div class="dlinks">${alsoLink(n)}</div>` : ''}</div>` : '') // one centred row under the head: the Corruptograph button and the links to the person's other maps
       + (n.story ? `<p class="story">${fmt(n.story)}</p>` : '')
       + '<div class="dtools"><span class="dlabel">Details</span><button type="button" class="linkbtn" data-toggleall>Collapse all</button></div>'
       + facetHtml.panel(n)
