@@ -200,10 +200,7 @@ svg#ov { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; 
 .card .party { flex: none; margin-left: auto; line-height: 0; } /* the hub's party badge: upper right of its card (other cards keep theirs in the badge row) */
 .card.hero span.party { position: absolute; left: 11px; bottom: 8px; margin: 0; } /* bottom left, where the other cards keep their badges */
 .card .party .pill { display: grid; place-items: center; } /* a flex badge taller than its icon (min-height) left the icon at the top; a grid centres it */
-.card .pills { flex: none; align-self: flex-start; display: grid; grid-template-columns: auto; gap: 4px; direction: rtl; } /* the badges sit in the upper right, opposite the portrait, and fill from the right */
-.card .pills.two { grid-template-columns: repeat(2, auto); }
-.card .pills .pill { direction: ltr; }
-@media (max-width: 460px) { .card .pills.two { grid-template-columns: none; grid-auto-flow: column; } } /* a phone shows one card across, so the badges run in a single row */
+.card .pills { margin-top: auto; padding: 5px 0 0; display: flex; flex-wrap: wrap; gap: 5px; } /* pinned to the bottom of the card so badges line up across a row */
 .pill { display: inline-flex; align-items: center; gap: 3px; font-size: .75rem; line-height: 1; padding: 3px 7px; border-radius: 99px; color: #fff; font-weight: 700; background: var(--ks); }
 button.pill:hover { filter: brightness(1.12); }
 .pill.only { padding: 4px; min-width: 24px; min-height: 24px; justify-content: center; align-content: center; } /* at least 24px, the WCAG 2.2 minimum target */
