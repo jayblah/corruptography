@@ -30,8 +30,8 @@ const DATA={
  edgeTypes:[["pol","Political money and power"],["fund","Funding and investments"],["gov","In government, or placed there"],["co","Companies and colleagues"]],
  sections:[["other"],["invest"],["gov"]],
  govKinds:[
- {"key":"official","color":"blue","icon":"official","pill":"Government","menu":"Power","title":"Holds or held a government role","reach":"Government"},
- {"key":"contractor","color":"blue","icon":"contractor","pill":"Contracts","title":"Government contractor","reach":"Contracts"}
+ {"key":"official","pill":"Government","menu":"Power","reach":"Government"},
+ {"key":"contractor","pill":"Contracts","reach":"Contracts"}
  ],
  cats:{"other":"Associates","invest":"Investees","gov":"Government","center":"Peter Thiel"},
  nodes:{
