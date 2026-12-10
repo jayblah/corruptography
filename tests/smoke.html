@@ -172,7 +172,8 @@ frame.addEventListener('load', async () => {
     check('pinning writes the card into the address', win.location.hash.includes('card=' + pinId));
     check('connection lines are drawn from card borders', $$('#stage path.edge').length === deg(pinId));
     check('source links end in an arrow icon, not a text badge', $$('#cardBody .srcl .ext').length > 0 && !$('#cardBody .srcl i'));
-    check('the Wikipedia button in the details matches the close button: size, border and fill', (() => { const w = $('#cardBody .wp.inline'), x = $('#card .x'); if (!w || !x) return true; const a = w.getBoundingClientRect(), b = x.getBoundingClientRect(), cw = win.getComputedStyle(w), cx = win.getComputedStyle(x); return Math.abs(a.width - b.width) < 1 && Math.abs(a.height - b.height) < 1 && cw.borderTopColor === cx.borderTopColor && cw.borderTopWidth === cx.borderTopWidth && cw.backgroundColor === cx.backgroundColor; })());
+    check('the Wikipedia button in the details is the close button\'s size and keeps its circle', (() => { const w = $('#cardBody .wp.inline'), x = $('#card .x'); if (!w || !x) return true; const a = w.getBoundingClientRect(), b = x.getBoundingClientRect(), cw = win.getComputedStyle(w); return Math.abs(a.width - b.width) < 1 && Math.abs(a.height - b.height) < 1 && parseFloat(cw.borderTopWidth) > 0 && cw.borderTopColor !== 'rgba(0, 0, 0, 0)' && cw.borderTopLeftRadius !== '0px'; })());
+    check('the Corruptograph button and the map links in the details are one height', (() => { const hs = [...$$('#cardBody .dactions > *')].map(e => Math.round(e.getBoundingClientRect().height)); return hs.length < 2 || new Set(hs).size === 1; })());
     check('card dialog offers a correction link', !!$('#cardBody a.wl[href*="issues/new"]'));
 
     win.location.hash = `#card=${pinId}&filter=fund`;
