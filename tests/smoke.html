@@ -272,6 +272,13 @@ frame.addEventListener('load', async () => {
     ovDot.dispatchEvent(new win.MouseEvent('mouseout', { bubbles: true, relatedTarget: $('#ovMap') }));
     await wait(250);
     check('the selected dot keeps its balloon and ring when the pointer leaves', !$('#ovBalloon').hidden && ovDot.classList.contains('sel') && $('#ovBalloon').dataset.id === ovId);
+    const ovOther = $$('#ovMap .ovn').find(g => g !== ovDot && !g.classList.contains('cat-center'));
+    ovOther.dispatchEvent(new win.MouseEvent('mouseover', { bubbles: true }));
+    check('the selected dot stays whole while another is hovered', win.getComputedStyle(ovDot).opacity === '1');
+    ovOther.dispatchEvent(new win.MouseEvent('mouseout', { bubbles: true, relatedTarget: $('#ovMap') }));
+    await wait(250);
+    check('and its balloon comes back when the pointer leaves the other dot', $('#ovBalloon').dataset.id === ovId && !$('#ovBalloon').hidden);
+    check('a selected dot\'s own name gives way to its balloon', win.getComputedStyle(ovDot.querySelector('.ovlbl')).display === 'none');
     $('#ovBalloon').click();
     check('clicking the balloon opens that card over the Corruptograph', $('#overview').open && $('#card').open && $('#card').matches(':modal') && $('#cardTitle').textContent === N[ovId].name);
     $('#card').close();

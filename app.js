@@ -692,7 +692,8 @@
   // A balloon with the person's photo (or initials) in a circle, its tip on the dot: on hover or focus. Clicking it opens the card.
   const ovBalloon = $('#ovBalloon'), BALLOON = 96, TIP = 13;
   let ovHideTimer = 0;
-  const ovHideBalloon = () => { clearTimeout(ovHideTimer); ovBalloon.hidden = true; };
+  const ovUnlabel = () => ovMap.querySelectorAll('.ovn.ballooned').forEach(x => x.classList.remove('ballooned')); // a dot's own name hides while its balloon is up (the balloon and the caption name it)
+  const ovHideBalloon = () => { clearTimeout(ovHideTimer); ovBalloon.hidden = true; ovUnlabel(); };
   const ovHideSoon = () => { clearTimeout(ovHideTimer); ovHideTimer = setTimeout(() => { ovFocus(ovHeld); ovRestore(); }, 150); }; // a short grace, so the pointer can cross the gap from the dot to the balloon; then the selected dot's balloon is back, or none
   // the selected dot's balloon, if the dot is in view; otherwise none
   function ovRestore() {
@@ -712,22 +713,40 @@
   const ovShowBalloon = g => {
     clearTimeout(ovHideTimer);
     const id = g.dataset.id, c = g.querySelector('circle').getBoundingClientRect(), w = ovBalloon.parentElement.getBoundingClientRect();
-    const x = c.left + c.width / 2 - w.left, below = c.top - w.top - BALLOON - TIP - 6 < 0; // too near the top: the balloon hangs below the dot
-    const left = Math.min(Math.max(x - BALLOON / 2, 4), w.width - BALLOON - 4);
+    const hub = ovMap.querySelector(`.ovn[data-id="${CSS.escape(HUB)}"] circle`).getBoundingClientRect();
+    const x = c.left + c.width / 2 - w.left, y = c.top + c.height / 2 - w.top, r = c.width / 2, need = BALLOON + TIP + 6;
+    // The balloon sits on the side of its dot that covers the fewest other dots (a covered dot cannot be hovered or clicked), preferring the side facing away from the middle, and only on a side with room.
+    const dx = x - (hub.left + hub.width / 2 - w.left), dy = y - (hub.top + hub.height / 2 - w.top);
+    const opp = { up: 'down', down: 'up', left: 'right', right: 'left' }, v = dy <= 0 ? 'up' : 'down', h = dx < 0 ? 'left' : 'right';
+    const prefer = Math.abs(dy) >= Math.abs(dx) ? [v, h, opp[h], opp[v]] : [h, v, opp[v], opp[h]];
+    const room = { up: y - r >= need, down: w.height - y - r >= need, left: x - r >= need, right: w.width - x - r >= need };
+    const spot = dir => dir === 'up' || dir === 'down'
+      ? { left: Math.min(Math.max(x - BALLOON / 2, 4), w.width - BALLOON - 4), top: dir === 'up' ? y - r - TIP - BALLOON : y + r + TIP }
+      : { top: Math.min(Math.max(y - BALLOON / 2, 4), w.height - BALLOON - 4), left: dir === 'left' ? x - r - TIP - BALLOON : x + r + TIP };
+    const others = [...ovMap.querySelectorAll('.ovn')].filter(n => n !== g).map(n => { const b = n.querySelector('circle').getBoundingClientRect(); return [b.left + b.width / 2 - w.left, b.top + b.height / 2 - w.top]; });
+    const covers = s => others.filter(([ox, oy]) => Math.hypot(ox - (s.left + BALLOON / 2), oy - (s.top + BALLOON / 2)) < BALLOON / 2 + r + 2).length; // the balloon is a circle
+    const dir = prefer.filter(d => room[d]).map((d, i) => ({ d, score: covers(spot(d)) * 10 + i })).sort((a, b) => a.score - b.score).map(o => o.d)[0] || prefer[0];
+    const { left, top } = spot(dir), tip = dir === 'up' || dir === 'down' ? x - left : y - top;
+    if (ovBalloon.dataset.id !== id || !ovBalloon.firstChild) ovBalloon.innerHTML = avatar(id, '', BALLOON, 'decoding="async"', `${id}-lg`); // the picture is set once per person, so a balloon that follows a pan or zoom does not reload it
     ovBalloon.dataset.id = id;
-    ovBalloon.className = `ovballoon cat-${N[id].cat}${below ? ' below' : ''}`;
-    ovBalloon.innerHTML = avatar(id, '', BALLOON, 'decoding="async"', `${id}-lg`);
+    ovBalloon.className = `ovballoon cat-${N[id].cat}${dir === 'up' ? '' : ' ' + (dir === 'down' ? 'below' : dir)}`;
     ovBalloon.style.left = `${left}px`;
-    ovBalloon.style.top = `${below ? c.bottom - w.top + TIP : c.top - w.top - BALLOON - TIP}px`;
-    ovBalloon.style.setProperty('--tip', `${Math.min(Math.max(x - left, 20), BALLOON - 20)}px`);
+    ovBalloon.style.top = `${top}px`;
+    ovBalloon.style.setProperty('--tip', `${Math.min(Math.max(tip, 20), BALLOON - 20)}px`);
     ovBalloon.hidden = false;
+    ovUnlabel(); g.classList.add('ballooned');
   };
   ['mouseover', 'focusin'].forEach(t => ovMap.addEventListener(t, e => { const g = ovNode(e.target); if (g) { ovFocus(g.dataset.id); ovShowBalloon(g); } }));
   ['mouseout', 'focusout'].forEach(t => ovMap.addEventListener(t, e => { if (ovNode(e.target) && !ovNode(e.relatedTarget)) ovHideSoon(); }));
   // the balloon is a way into the card: it stays while the pointer crosses from the dot to it, and a click on it opens the card
   ovBalloon.addEventListener('mouseenter', () => clearTimeout(ovHideTimer));
   ovBalloon.addEventListener('mouseleave', () => ovHideSoon());
-  ovBalloon.addEventListener('click', () => { const id = ovBalloon.dataset.id; if (id) ovOpen({ dataset: { id } }); });
+  ovBalloon.addEventListener('click', e => {
+    // a dot that sits under the balloon still takes the click: it is selected, as it would be without the balloon over it
+    const under = [...ovMap.querySelectorAll('.ovn')].find(n => { const b = n.querySelector('circle').getBoundingClientRect(); return n.dataset.id !== ovBalloon.dataset.id && Math.hypot(e.clientX - (b.left + b.width / 2), e.clientY - (b.top + b.height / 2)) <= b.width / 2 + 3; });
+    if (under) { ovSelect(under.dataset.id); return; }
+    const id = ovBalloon.dataset.id; if (id) ovOpen({ dataset: { id } });
+  });
   // A card chosen on the Corruptograph opens over it (as a modal, so it sits above it); closing the card leaves it open.
   const ovOpen = g => {
     const id = g.dataset.id; // the balloon stays under the card, so closing the card returns to the selected dot
