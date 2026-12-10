@@ -78,7 +78,7 @@ html[data-text=large] { font-size: 18px; } html[data-text=large] body { font-siz
 html[data-motion] *, html[data-motion] *::before, html[data-motion] *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 html[data-motion] .card:hover { transform: none; }
 html[data-compact] .card .pills { display: none; }
-html[data-plain] :is(.money, .fig, .totals .fig) { color: inherit; font-weight: inherit; text-shadow: none; } /* Options: plain figures */
+html[data-plain] :is(.money, .fig, .totals .fig) { color: inherit; text-shadow: none; } /* Options: plain figures: no colour, still bold */
 html[data-readable] :is(body, button, input, select, textarea) { font-family: Verdana, Tahoma, "Trebuchet MS", sans-serif; } /* Options: readable text, a wide face and the spacing WCAG 1.4.12 asks to allow */
 html[data-readable] body { letter-spacing: .03em; word-spacing: .1em; line-height: 1.75; }
 /* Options: colour-blind friendly colours, the Okabe and Ito set, which stays apart under the common kinds of colour blindness. Every text tone keeps 4.5:1 in both themes (tests/a11y.js scans it). */
@@ -195,7 +195,10 @@ svg#ov { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; 
 .card .party { flex: none; margin-left: auto; line-height: 0; } /* the hub's party badge: upper right of its card (other cards keep theirs in the badge row) */
 .card.hero span.party { position: absolute; left: 11px; bottom: 8px; margin: 0; } /* bottom left, where the other cards keep their badges */
 .card .party .pill { display: grid; place-items: center; } /* a flex badge taller than its icon (min-height) left the icon at the top; a grid centres it */
-.card .pills { margin-top: auto; padding: 5px 0 0; display: flex; flex-wrap: wrap; gap: 5px; } /* pinned to the bottom of the card so badges line up across a row */
+.card .pills { flex: none; align-self: flex-start; display: grid; grid-template-columns: auto; gap: 4px; direction: rtl; } /* the badges sit in the upper right, opposite the portrait, and fill from the right */
+.card .pills.two { grid-template-columns: repeat(2, auto); }
+.card .pills .pill { direction: ltr; }
+@media (max-width: 460px) { .card .pills.two { grid-template-columns: none; grid-auto-flow: column; } } /* a phone shows one card across, so the badges run in a single row */
 .pill { display: inline-flex; align-items: center; gap: 3px; font-size: .75rem; line-height: 1; padding: 3px 7px; border-radius: 99px; color: #fff; font-weight: 700; background: var(--ks); }
 button.pill:hover { filter: brightness(1.12); }
 .pill.only { padding: 4px; min-width: 24px; min-height: 24px; justify-content: center; align-content: center; } /* at least 24px, the WCAG 2.2 minimum target */
@@ -240,7 +243,7 @@ button.pill:hover { filter: brightness(1.12); }
 }
 @media (min-width: 1200px) { .card.hero { padding-right: calc(var(--herop) + 44px); } } /* from here the text is centred on the whole card: the right padding mirrors the portrait */
 .card.hero .n { color: var(--hero-white); font-size: 1.75rem; text-align: center; }
-.card.hero .s, .card.hero .r { color: var(--hero-ink); font-size: .95rem; } /* the hub's lines under the name read at one size with the headline below them */
+.card.hero .s { color: var(--hero-ink); font-size: .95rem; } /* the hub's lines under the name read at one size with the headline below them */
 /* Spotlight: cards outside the highlighted set turn flat grey but stay fully legible (no opacity fade) */
 .card.gone { display: none; } /* filtered out: removed from the layout so the remaining cards close up */
 .card.dim { background: var(--panel); border: 2px solid var(--line); box-shadow: none; } /* everything outside the spotlight loses its colour... */
@@ -358,7 +361,7 @@ dialog:not(#card, #overview) > .x { position: sticky; top: calc(var(--xin) - 20p
 }
 .dtitle { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 calc(var(--xs) + 14px) 4px 0; }
 #card h2 { margin: 0; font-size: 1.4rem; }
-.wp.inline { position: static; flex: none; width: 26px; height: 26px; font-size: 13px; line-height: 23px; border: 1.5px solid light-dark(#1d2433, #fff); }
+.wp.inline { position: static; flex: none; display: grid; place-items: center; width: var(--xs); height: var(--xs); font-size: calc(var(--xs) * .44); line-height: 1; border: 1.5px solid light-dark(#1d2433, #fff); } /* the same size as the close button */
 .wp.inline:hover { background: var(--ink); color: var(--panel); } /* the card badges again, sitting beside the name in the dialog */
 #card .cat { margin-right: 6px; }
 .dhead.haspic { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 0 18px; align-items: start; margin-bottom: 8px; } /* the portrait in a column of its own, the name, hook and the rest beside it */
@@ -392,7 +395,13 @@ dialog:not(#card, #overview) > .x { position: sticky; top: calc(var(--xin) - 20p
 .dtools { clear: both; display: flex; justify-content: space-between; align-items: center; margin: 12px 0 0; padding-top: 8px; border-top: 1px solid var(--line); } /* clears the floated portrait; the label sits left and the expand/collapse link right, on the line above the sections */
 .dlabel { font-size: 1.15rem; font-weight: 700; color: var(--ink); } /* the largest of the three levels: Details, then each section, then the text */
 .dsec .body { margin-top: 2px; padding-left: calc(1em + 8px); } /* in line with the heading's icon, past its arrow */
-.also { margin: 0 0 6px; font-size: .85rem; color: var(--mute); }
+.alsos { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; }
+.also { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px 3px 8px; border: 1.5px solid var(--ctl); border-radius: 999px; color: var(--ink); font-size: .85rem; font-weight: 600; line-height: 1.3; text-decoration: none; } /* a link to another map: a small pill, the Corruptograph button stays the one filled button */
+.also .ic { width: 1rem; height: 1rem; flex: none; color: var(--accent); }
+.also:hover, .also:focus-visible { border-color: var(--accent); color: var(--accent); }
+.also.own { border-color: var(--accent); color: var(--accent); } /* their own map: the accent outline */
+.also.own:hover, .also.own:focus-visible { background: var(--accent); color: var(--on-accent); }
+.also.own:hover .ic, .also.own:focus-visible .ic { color: inherit; }
 .dsec .fine { font-size: .8rem; margin-top: 4px; }
 .netbtn.ovbtn { position: static; display: flex; width: fit-content; margin: 4px auto 14px; } /* the hub's Corruptograph button, centred under the card's head */
 /* the photo balloon on a Corruptograph dot: the person in a circle, its tip on the dot (a click on it opens the card, and it hangs below a dot near the top) */
@@ -426,6 +435,7 @@ dialog:not(#card, #overview) > .x { position: sticky; top: calc(var(--xin) - 20p
 
 /* text helpers */
 .money { color: var(--money); font-weight: 800; letter-spacing: .01em; }
+.pn { font-weight: 700; } /* a person's name in card text */
 .fig { color: var(--num); font-weight: 700; }
 :root[data-theme=dark] .money { text-shadow: 0 0 8px rgba(57,255,122,.35); }
 @media (prefers-color-scheme: dark) { :root[data-theme=system] .money { text-shadow: 0 0 8px rgba(57,255,122,.35); } }
@@ -457,7 +467,7 @@ marker.line path, marker.hollow path { fill: none; stroke: var(--c); stroke-widt
   .card.hero { padding-left: 11px; min-height: 0; }
   .card.hero .pic { position: static; transform: none; width: 96px; height: 96px; }
   .card.hero .n, .totals .fig { color: #000; }
-  .card.hero .s, .card.hero .r, .totals, .heroend { color: #222; }
+  .card.hero .s, .totals, .heroend { color: #222; }
   .heroend { background: none; border-color: #000; }
   .pill, .glabel { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
@@ -470,4 +480,4 @@ marker.line path, marker.hollow path { fill: none; stroke: var(--c); stroke-widt
 footer .opts { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 2px 10px; font-size: .78rem; }
 footer .opts .ic { width: 1.15em; height: 1.15em; }
 @media (max-width: 27.5em) { footer .opts .lbl { display: none; } } /* too narrow for the word beside the icon (in em, so a larger text size switches sooner); the button keeps its name from aria-label */
-@media (max-width: 480px) { .dhead { position: relative; padding-top: 22px; } .dtitle .wp.inline { position: absolute; top: -2px; left: -8px; } .dtitle .wp.inline ~ .wp.inline { left: 24px; } /* the round links sit at the upper left, opposite the close button, and scroll away with the header */ .dhead.haspic { grid-template-columns: 1fr; justify-items: center; } .dhead.haspic .dtext { justify-self: stretch; margin-top: 8px; } } /* on a phone the portrait sits above the name instead of squeezing the text */
+@media (max-width: 480px) { .dhead { position: relative; padding-top: calc(var(--xs) - 4px); } .dtitle .wp.inline { position: absolute; top: -2px; left: -8px; } .dtitle .wp.inline ~ .wp.inline { left: calc(var(--xs) - 2px); } /* the round links sit at the upper left, opposite the close button, and scroll away with the header */ .dhead.haspic { grid-template-columns: 1fr; justify-items: center; } .dhead.haspic .dtext { justify-self: stretch; margin-top: 8px; } } /* on a phone the portrait sits above the name instead of squeezing the text */

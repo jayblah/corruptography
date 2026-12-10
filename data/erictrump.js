@@ -5,6 +5,7 @@ const DATA={
  pageTitle:"Eric Trump Corruption Map: World Liberty and Gulf Money",
  possessive:"his", // his, her or their: "was courted through his family" (the sentence in the hub card)
  hub:"EricTrump",
+ people:["Elizabeth Warren","Robert Garcia","Sean Casten","Zak Folkman","Chase Herro","Steve Witkoff","Scott Bessent","Alex Witkoff","Dylan Hedtler-Gaudette","Asher Genoot"], // names of people the text mentions who have no card here: set in bold, as card names are
  ingest:{ // whom the weekly digest looks up (ingest/ingest.js)
   donors:[{name:"Trump, Eric",match:"^TRUMP, ERIC"},{name:"Witkoff, Steven"},{name:"Witkoff, Zachary"}],
   committees:[{id:"C00892471",name:"MAGA Inc.",min:1000000}],

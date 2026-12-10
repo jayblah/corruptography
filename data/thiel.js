@@ -5,6 +5,7 @@ const DATA={
  possessive:"his", // his, her or their: "was courted through his family" (the sentence in the hub card)
  payer:true, // the hub mostly pays: the sentence says "gave", not "was given"
  hub:"T", // id of the central card (Peter Thiel); app.js, build-static.js and the digest read it from here
+ people:["Jamie Raskin","Ron Wyden","Newt Gingrich","Maxine Dexter","Kathleen Clark","Ross Ulbricht","Blake Masters","Ben Horowitz","Nate Fischer","Thom Tillis","Jon Tester","Pete Hegseth","Ron Paul","John Burnham","Curtis Yarvin","Vitalik Buterin","Garry Tan","Tom Farley","Tom Lee","Patri Friedman","Kevin Harrington","Mark Woolway","Chris Power","Bill Cassidy","Nick Begich","Don Bacon","Trey Goff","Mark Lutter","Reid Hoffman","Joichi Ito","Keith Rabois","Hillary Clinton","Ken Calvert","Gary Peters","Hulk Hogan"], // names of people the text mentions who have no card here: set in bold, as card names are
  pageTitle:"Peter Thiel's Network: Palantir, DOGE and the Trump Administration", // the page title and the title shown when the page is shared
  description:"Sourced map of Peter Thiel's network in the Trump administration: Palantir, DOGE, Anduril, Vance and the donors and investors around them.",
  ingest:{ // whom the weekly digest looks up (ingest/ingest.js)
