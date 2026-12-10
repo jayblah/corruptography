@@ -18,6 +18,7 @@ const frame = document.getElementById('app'), out = document.getElementById('out
 const results = [];
 const check = (name, ok, detail) => results.push({ name, ok: !!ok, detail });
 const wait = ms => new Promise(r => setTimeout(r, ms));
+const until = async (done, ms = 2000) => { const t = Date.now(); while (!(() => { try { return done(); } catch { return false; } })() && Date.now() - t < ms) await wait(20); }; // wait for a change that follows an address change, however slowly the runner gets to it
 
 frame.addEventListener('load', async () => {
   try {
@@ -170,7 +171,7 @@ frame.addEventListener('load', async () => {
     check('card dialog offers a correction link', !!$('#cardBody a.wl[href*="issues/new"]'));
 
     win.location.hash = `#card=${pinId}&filter=fund`;
-    await wait(100);
+    await until(() => $('#cardBody h2').textContent === N[pinId].name && pick('fund').checked);
     check('the address restores a card and a filter', $('#cardBody h2').textContent === N[pinId].name && pick('fund').checked, `${$('#cardBody h2').textContent} (want ${N[pinId].name}); money on: ${pick('fund').checked}; ${win.location.hash}`);
     doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     check('Escape clears the selection and the address', !$('.card.sel') && !win.location.hash.includes('card='));
@@ -178,11 +179,11 @@ frame.addEventListener('load', async () => {
 
     // every card's connections are tiles (the hub's grouped by kind of tie), with a button that lights them on the Corruptograph
     win.location.hash = '#card=' + DATA.hub;
-    await wait(100);
+    await until(() => $('#cardBody h2').textContent === N[DATA.hub].name);
     const hubCons = E.filter(e => e.a === DATA.hub || e.b === DATA.hub).length;
     check('the hub card lists its connections as tiles, grouped by kind of tie', $$('#cardBody .tile').length === hubCons && $$('#cardBody .grp').length >= 1 && !$('#cardBody svg.graph'), `${$$('#cardBody .tile').length} tiles, ${hubCons} connections`);
     win.location.hash = '#card=' + pinId;
-    await wait(100);
+    await until(() => $('#cardBody h2').textContent === N[pinId].name);
     check('any other card lists its connections as tiles too, with a Show on the Corruptograph button', $$('#cardBody .tile').length === deg(pinId) && !!$('#cardBody [data-ov]'), `${$$('#cardBody .tile').length} tiles, ${deg(pinId)} connections`);
     check('the button is the hub\'s own style, centred under the card\'s head, not folded inside Connections', !!$('#cardBody > .netbtn[data-ov]') && !$('#cardBody details [data-ov]') && (() => { const b = $('#cardBody > .netbtn[data-ov]').getBoundingClientRect(), c = $('#cardBody').getBoundingClientRect(), pad = parseFloat(win.getComputedStyle($('#cardBody')).paddingLeft); return Math.abs((b.left + b.width / 2) - (c.left + pad + (c.width - 2 * pad) / 2)) < 3; })());
     $('#cardBody [data-ov]').click();
