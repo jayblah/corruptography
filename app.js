@@ -372,6 +372,8 @@
     const toward = e.kind === 'plain' ? '&#8597;' : (e.a === id) === up ? '&#8593;' : '&#8595;'; // the arrow points the way the tie runs
     return `<span class="offpill cat-${n.cat}" data-pill="${esc(o)}">${avatar(o, ' sm', 34, '')}<b>${esc(n.name)}</b><i>${toward}</i></span>`;
   };
+  // a strip fades only at an end that has more pills beyond it, so the fade says which way to swipe (the CSS reads --fl and --fr)
+  const fadeEnds = box => { const x = box.scrollLeft; box.style.setProperty('--fl', x > 2 ? '22px' : '0px'); box.style.setProperty('--fr', x + box.clientWidth < box.scrollWidth - 2 ? '22px' : '0px'); };
   function showOffscreen() {
     const up = [], down = [];
     if (offFor && !pinned) { // a pinned card has its dialog open: no strips behind it
@@ -388,6 +390,7 @@
       box.innerHTML = list.slice(0, OFF_MAX).map(e => offPill(e, offFor.id, isUp)).join('') + (list.length > OFF_MAX ? `<span class="offpill more">+${list.length - OFF_MAX} more</span>` : '');
       box.hidden = !list.length;
       box.scrollLeft = x;
+      fadeEnds(box);
     };
     fill(offUp, up, true); fill(offDown, down, false);
     const pills = {};
@@ -403,7 +406,7 @@
   let offQueued = false;
   viewEl.addEventListener('scroll', () => { if (offFor && !offQueued) { offQueued = true; requestAnimationFrame(() => { offQueued = false; refreshLines(); }); } }, { passive: true });
   // on a small screen a strip is one row the reader can swipe, and the lines follow the pills as they slide
-  [offUp, offDown].forEach(box => box.addEventListener('scroll', () => { if (offFor && !offQueued) { offQueued = true; requestAnimationFrame(() => { offQueued = false; drawEdges(offFor.list, offPills); }); } }, { passive: true }));
+  [offUp, offDown].forEach(box => box.addEventListener('scroll', () => { fadeEnds(box); if (offFor && !offQueued) { offQueued = true; requestAnimationFrame(() => { offQueued = false; drawEdges(offFor.list, offPills); }); } }, { passive: true }));
 
   // ---------- dimming, filtering, pinning ----------
   // The hub never dims: the sentence inside its card is the control and must stay readable.
