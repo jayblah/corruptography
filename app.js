@@ -7,6 +7,7 @@
 
   // ---------- configuration ----------
   const HUB = DATA.hub; // id of the central card, set in the data file
+  const NET_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M12 7l-6 9M12 7l6 9M7 18h10"/></svg>'; // the Corruptograph button's icon, on the hub card and on every card's details
   const HUB_SHORT = DATA.hubShort || DATA.nodes[HUB].name; // how the central person is named in running text ("Thiel")
   const BEND = { max: 120, ratio: .25 };   // how far connection lines curve
   const STORE = { theme: 'corruptographyTheme', details: 'corruptographyDetails', text: 'corruptographyText', compact: 'corruptographyCompact', contrast: 'corruptographyContrast', motion: 'corruptographyMotion', names: 'corruptographyNames', plain: 'corruptographyPlain', palette: 'corruptographyPalette', photos: 'corruptographyPhotos', panel: 'corruptographyPanel', readable: 'corruptographyReadable', remember: 'corruptographyRemember', filter: 'corruptographyFilter' }; // keep in step with the inline script in index.html
@@ -275,7 +276,7 @@
     const title = `<div class="t"><button type="button" class="n">${esc(n.name)}</button>` + ((hero ? n.sub.join(' · ') : n.role) ? `<div class="s">${plain(hero ? n.sub.join(' · ') : n.role)}</div>` : '') + (hero && hubCompanies(n) ? `<div class="r">${plain(hubCompanies(n))}</div>` : '') + '</div>';
     const badges = pills ? `<div class="pills">${pills}</div>` : '';
     return `<div class="card cat-${n.cat} ${flags}" data-id="${esc(n.id)}">`
-      + (hero ? `<button type="button" id="overviewBtn" class="netbtn" title="Every card and link on this map at once (O)" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M12 7l-6 9M12 7l6 9M7 18h10"/></svg>${esc(DATA.hubShort || n.name)}'s Corruptograph™</button>` : '')
+      + (hero ? `<button type="button" id="overviewBtn" class="netbtn" title="Every card and link on this map at once (O)" aria-haspopup="dialog">${NET_ICON}${esc(DATA.hubShort || n.name)}'s Corruptograph™</button>` : '')
       + `<div class="hd">${portrait(n)}${title}${party ? `<span class="party">${party}</span>` : ''}</div>`
       + (n.hook || rel[n.id] ? `<div class="r">${plain(n.hook || brief(rel[n.id]))}</div>` : '') // the card's one-line hook; a card without one shows its tie to the hub
       + badges
@@ -408,16 +409,11 @@
   const haystack = n => HAYSTACKS[n.id] ||= [n.name, n.hook, n.story, n.sub.join(' '), n.role, rel[n.id], ...consOf(n.id).map(e => e.label),
     ...FACETS.filter(f => f.has(n)).map(f => f.text(n)), ...FACETS.flatMap(f => f.badges ? f.badges(n).map(s => s.label) : [])].filter(Boolean).join(' ').toLowerCase();
   const TOTAL = Object.keys(N).length;
-  const LIST = typeof Intl !== 'undefined' && Intl.ListFormat ? new Intl.ListFormat('en', { style: 'long', type: 'conjunction' }) : { format: a => a.join(', ') };
-  const MAX_NAMES = 8; // up to this many matches are named, each a link to its card; more than that is a count
   const showCount = (k, ids = []) => {
     const named = ids.filter(id => id !== HUB);
     $('#scount').textContent = countPhrase(k === null ? TOTAL - 1 : named.length);
-    // the result line: the matches by name (a few), or none; a Reset link ends it whenever a filter or a search is on
-    const list = named.length > MAX_NAMES ? ''
-      : !named.length ? '<span>No matches. Choose anything in a blank, or change the search.</span>'
-      : LIST.format(named.map(id => `<button type="button" class="linkbtn" data-go="${esc(id)}">${esc(N[id].name)}</button>`));
-    $('#count').innerHTML = k === null ? '' : `${list}${list ? ' ' : ''}<button type="button" class="linkbtn rst" data-resetfilter>Reset</button>`;
+    // the result line: a Reset link whenever a filter or a search is on (the cards themselves show the matches), and a note when nothing matches
+    $('#count').innerHTML = k === null ? '' : `${named.length ? '' : '<span>No matches. Choose anything in a blank, or change the search.</span> '}<button type="button" class="linkbtn rst" data-resetfilter>Reset</button>`;
   };
   const filterActive = () => sel.size > 0 || !!term.trim();
   function applyFilter() {
@@ -516,8 +512,8 @@
       + (fullLine(n).length ? `<div class="hint">${subText(n)}</div>` : '')
       + (n.hook && !n.story ? `<p class="dhook">${fmt(n.hook)}</p>` : '') // the hook is the card's own text, so the details repeat it only when there is no story to read instead
       + alsoLink(n)
-      + (cons.length ? `<button type="button" class="btn ovbtn" data-ov="${esc(id)}">Show on the Corruptograph</button>` : '') // a way to the Corruptograph in plain sight, not inside Connections
       + '</div></div>'
+      + (cons.length ? `<button type="button" class="netbtn ovbtn" data-ov="${esc(id)}">${NET_ICON}Show on the Corruptograph™</button>` : '') // the hub's own button, centred under the head, not folded inside Connections
       + (n.story ? `<p class="story">${fmt(n.story)}</p>` : '')
       + '<div class="dtools"><span class="dlabel">Details</span><button type="button" class="linkbtn" data-toggleall>Collapse all</button></div>'
       + facetHtml.panel(n)
