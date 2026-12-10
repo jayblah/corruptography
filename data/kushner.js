@@ -5,6 +5,7 @@ const DATA={
  pageTitle:"Jared Kushner Corruption Map: Gulf Money and Affinity Partners",
  possessive:"his", // his, her or their: "was courted through his family" (the sentence in the hub card)
  hub:"Kushner",
+ people:["Elizabeth Warren","Jamie Raskin","Ron Wyden","Robert Garcia","Chuck Grassley","Joaquin Castro","Rex Tillerson","John Kelly","Tricia Newbold","Sergey Gorkov","Walter Shaub","Ali Sharif Al Emadi","Elijah Cummings","Jim Jordan","Marc Rowan","Ivanka Trump"], // names of people the text mentions who have no card here: set in bold, as card names are
  ingest:{ // whom the weekly digest looks up (ingest/ingest.js)
   donors:[{name:"Kushner, Jared"},{name:"Kushner, Charles"},{name:"Witkoff, Steven"},{name:"Harris, Joshua"}],
   lobbying:[{client:"Affinity Partners"},{client:"Paramount Skydance"},{client:"Silver Lake"},{client:"Apollo Global Management"},{client:"Citigroup"}]

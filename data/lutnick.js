@@ -5,6 +5,7 @@ const DATA={
  pageTitle:"Howard Lutnick Corruption Map: Cantor, Tether and Commerce",
  possessive:"his", // his, her or their: "was courted through his family" (the sentence in the hub card)
  hub:"Lutnick",
+ people:["Elizabeth Warren","Jamie Raskin","Ron Wyden","Gregory Meeks","Jeffrey Epstein","Richard Blumenthal","Chris Van Hollen","Sydney Kamlager-Dove","Madeleine Dean","Zoe Lofgren","Linda McMahon"], // names of people the text mentions who have no card here: set in bold, as card names are
  ingest:{ // whom the weekly digest looks up (ingest/ingest.js)
   donors:[{name:"Lutnick, Howard",match:"^LUTNICK, HOWARD"},{name:"Lutnick, Brandon"},{name:"Lutnick, Kyle"}],
   committees:[{id:"C00892471",name:"MAGA Inc.",min:1000000}],

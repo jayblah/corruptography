@@ -58,8 +58,13 @@
     const parts = commas ? String(text).split(/,\s+(?![^(]*\))/) : String(text).split(SENTENCE_END).flatMap(t => t.split(/;\s+/));
     return `<ul class="blist">${parts.map(p => `<li>${render(p)}</li>`).join('')}</ul>`;
   };
-  const fmt = s => money(linkNames(esc(s)));         // body text: links + money
+  // People are set in bold wherever the text names them: every card on this map, the central person of every map, and the names under `people` in the data file.
+  const PEOPLE = [...new Set([...Object.values(N).map(n => n.name), ...(typeof DIRECTORY === 'undefined' ? [] : DIRECTORY.map(p => p.name)), ...(DATA.people || [])])].filter(nm => nm.includes(' ')).sort((a, b) => b.length - a.length);
+  const PEOPLERE = PEOPLE.length ? new RegExp('(?<![A-Za-z0-9])(' + PEOPLE.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![A-Za-z0-9])', 'g') : null;
+  const bold = s => PEOPLERE ? s.split(/(<[^>]*>)/).map((t, i) => i % 2 ? t : t.replace(PEOPLERE, '<b class="pn">$1</b>')).join('') : s;
+  const fmt = s => bold(money(linkNames(esc(s))));  // body text: links, money and people
   const plain = s => money(esc(s));             // no links (source titles, facts, text inside buttons)
+  const plainb = s => bold(plain(s));           // card text with no links: money and people
 
   // ---------- icons, badges and detail blocks ----------
   // Line icons (24x24 grid, drawn with currentColor) shared by badges and dialog headings.
@@ -272,22 +277,16 @@
   // A small card shows one role (`role`): the job they are best known for, or the relationship to the hub. The details keep the full line (`sub`), or the role when there is no more.
   const fullLine = n => n.sub.length ? n.sub : n.role ? [n.role] : [];
   const subText = n => fmt(fullLine(n).join(' · '));
-  // the hub's companies line leaves out any company its job titles already name ("Founder, Affinity Partners" and then "Affinity Partners" again)
-  const hubCompanies = n => {
-    const titles = n.sub.join(' ').toLowerCase();
-    return (n.cos || '').split(/,\s+(?![^(]*\))/).filter(c => !titles.includes(c.replace(/\s*\(.*\)$/, '').trim().toLowerCase())).join(', ');
-  };
   function card(n, { cls = '', tail = '' } = {}) {
     const flags = cls || '';
-    const hero = cls.includes('hero'); // the hub card has no row of badges: its portrait sits beside the name, its companies under it
+    const hero = cls.includes('hero'); // the hub card has no row of badges: its portrait sits above the name
     const pills = hero ? '' : facetHtml.pills(n), party = hero ? facetHtml.pills(n, f => f.partyBadge) : ''; // badges along the bottom, the party badge first; the hub shows only its party badge, in its corner
-    const title = `<div class="t"><button type="button" class="n">${esc(n.name)}</button>` + ((hero ? n.sub.join(' · ') : n.role) ? `<div class="s">${plain(hero ? n.sub.join(' · ') : n.role)}</div>` : '') + (hero && hubCompanies(n) ? `<div class="r">${plain(hubCompanies(n))}</div>` : '') + '</div>';
-    const badges = pills ? `<div class="pills">${pills}</div>` : '';
+    const title = `<div class="t"><button type="button" class="n">${esc(n.name)}</button>` + ((hero ? n.sub.join(' · ') : n.role) ? `<div class="s">${plainb(hero ? n.sub.join(' · ') : n.role)}</div>` : '') + '</div>';
+    const badges = pills ? `<div class="pills${(pills.match(/class="pill /g) || []).length > 1 ? ' two' : ''}">${pills}</div>` : ''; // upper right, opposite the portrait: one badge, or two across and more below, filling from the right
     return `<div class="card cat-${n.cat} ${flags}" data-id="${esc(n.id)}">`
       + (hero ? `<button type="button" id="overviewBtn" class="netbtn" title="Every card and link on this map at once (O)" aria-haspopup="dialog">${NET_ICON}${esc(DATA.hubShort || n.name)}'s Corruptograph™</button>` : '')
-      + `<div class="hd">${portrait(n)}${title}${party ? `<span class="party">${party}</span>` : ''}</div>`
-      + (n.hook || rel[n.id] ? `<div class="r">${plain(n.hook || brief(rel[n.id]))}</div>` : '') // the card's one-line hook; a card without one shows its tie to the hub
-      + badges
+      + `<div class="hd">${portrait(n)}${title}${party ? `<span class="party">${party}</span>` : ''}${badges}</div>`
+      + (n.hook || rel[n.id] ? `<div class="r">${plainb(n.hook || brief(rel[n.id]))}</div>` : '') // the card's one-line hook; a card without one shows its tie to the hub
       + tail + '</div>';
   }
   // the headline under the hub's name: plain sentences, each {figure} in braces picked out
@@ -492,7 +491,7 @@
   const KIND_ORDER = { strong: 0, normal: 1, weak: 2, plain: 3 };
   const tile = (e, id) => {
     const o = other(e, id), n = N[o];
-    return `<button class="btn tile k-${e.kind} cat-${n.cat}" data-go="${esc(o)}">${avatar(o, ' sm')}<span class="tx"><b>${esc(n.name)}</b><span>${arrow(e, id)} ${plain(e.label || '')}</span></span></button>`;
+    return `<button class="btn tile k-${e.kind} cat-${n.cat}" data-go="${esc(o)}">${avatar(o, ' sm')}<span class="tx"><b>${esc(n.name)}</b><span>${arrow(e, id)} ${plainb(e.label || '')}</span></span></button>`;
   };
   const groupedConnections = id => {
     const by = {};
@@ -509,8 +508,13 @@
   // the photo's credit is the last line of the Sources list, so the picture stays clean and the licence's credit is still on the page
   const photoCredit = id => { const c = PICS[id]; return c ? '<li>Photo: ' + (c[2] ? extLink('srcl', c[2], `${esc(c[0])}<span class="ext" aria-hidden="true">${EXT}</span><span class="sr">${NEW_TAB}</span>`) : esc(c[0])) + (c[1] ? ', ' + esc(c[1]) : '') + '</li>' : ''; };
   // a person with a map of their own, or a card on another person's map, links across (the other map's hub opens its home page)
-  const alsoLink = n => [].concat(n.also || []).map(id => (typeof DIRECTORY === 'undefined' ? [] : DIRECTORY).find(p => p.id === id)).filter(Boolean)
-    .map(o => `<div class="also"><a href="${esc(o.hub === n.id ? o.href : `${o.href}#card=${n.id}`)}">Also on the ${esc(o.name)} map</a></div>`).join('');
+  // They read as small pills under the name: the person's own map first, filled, then the maps they also appear on.
+  const alsoLink = n => {
+    const maps = [].concat(n.also || []).map(id => (typeof DIRECTORY === 'undefined' ? [] : DIRECTORY).find(p => p.id === id)).filter(Boolean).sort((a, b) => (b.hub === n.id) - (a.hub === n.id));
+    return maps.length ? `<div class="alsos">${maps.map(o => o.hub === n.id
+      ? `<a class="also own" href="${esc(o.href)}">${NET_ICON}<span>Their own map</span></a>`
+      : `<a class="also" href="${esc(`${o.href}#card=${n.id}`)}">${NET_ICON}<span>Also on ${esc(o.name)}’s map</span></a>`).join('')}</div>` : '';
+  };
   function showDetails(id) {
     const n = N[id], cons = consOf(id);
     const links = cornerLinks(n, 'inline'); // the same round links as on the card, beside the name, in the hub's plain style
