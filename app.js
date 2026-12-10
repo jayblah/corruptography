@@ -290,11 +290,12 @@
     const hero = cls.includes('hero'); // the hub card has no row of badges: its portrait sits above the name
     const pills = hero ? '' : facetHtml.pills(n), party = hero ? facetHtml.pills(n, f => f.partyBadge) : ''; // badges along the bottom, the party badge first; the hub shows only its party badge, in its corner
     const title = `<div class="t"><button type="button" class="n">${esc(n.name)}</button>` + ((hero ? n.sub.join(' · ') : n.role) ? `<div class="s">${plainb(hero ? n.sub.join(' · ') : n.role)}</div>` : '') + '</div>';
-    const badges = pills ? `<div class="pills${(pills.match(/class="pill /g) || []).length > 1 ? ' two' : ''}">${pills}</div>` : ''; // upper right, opposite the portrait: one badge, or two across and more below, filling from the right
+        const badges = pills ? `<div class="pills">${pills}</div>` : '';
     return `<div class="card cat-${n.cat} ${flags}" data-id="${esc(n.id)}">`
       + (hero ? `<button type="button" id="overviewBtn" class="netbtn" title="Every card and link on this map at once (O)" aria-haspopup="dialog">${NET_ICON}${esc(DATA.hubShort || n.name)}'s Corruptograph™</button>` : '')
-      + `<div class="hd">${portrait(n)}${title}${party ? `<span class="party">${party}</span>` : ''}${badges}</div>`
+      + `<div class="hd">${portrait(n)}${title}${party ? `<span class="party">${party}</span>` : ''}</div>`
       + (n.hook || rel[n.id] ? `<div class="r">${plainb(n.hook || brief(rel[n.id]))}</div>` : '') // the card's one-line hook; a card without one shows its tie to the hub
+      + badges
       + tail + '</div>';
   }
   // the headline under the hub's name: plain sentences, each {figure} in braces picked out
