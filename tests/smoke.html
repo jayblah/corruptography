@@ -112,8 +112,8 @@ frame.addEventListener('load', async () => {
     // the sentence reads as one: the hub, what it was given (or gave), and how many people each got what
     const sentenceText = [...$('.hero .sentence').childNodes].map(n => n.nodeName === 'SELECT' ? n.selectedOptions[0].textContent : n.textContent).join('').replace(/\s+/g, ' '); // what a reader sees: each menu as its chosen option
     const verb = DATA.payer ? 'gave' : 'was given';
-    check('the first blank carries the verb and the count follows it', sentenceText.includes(`${N[DATA.hub].name} ${verb} anything and these ${Object.keys(N).length - 1} people each got anything.`), sentenceText);
-    check('the name menu always shows as chosen', $('.sentence select.who').classList.contains('on'));
+    check('the first blank carries the verb and the count follows it', sentenceText.includes(`${N[DATA.hub].name} ${verb} something and these ${Object.keys(N).length - 1} people each got something.`), sentenceText);
+    check('the name menu is the solid white pill, the blanks are dashed until chosen', win.getComputedStyle($('.sentence select.who')).backgroundColor === 'rgb(255, 255, 255)' && $$('.sentence select.slot:not(.who)').every(m => m.classList.contains('on') || win.getComputedStyle(m).borderTopStyle === 'dashed'));
     if (pick('family')) {
       pick('family').click();
       const fam = expected(n => n.cat === 'fam');
@@ -163,7 +163,7 @@ frame.addEventListener('load', async () => {
     q.value = searchTerm; q.dispatchEvent(new win.Event('input'));
     check('search finds cards by name and by connection text', shown() >= 2, `${shown()} shown`);
     q.value = 'zzzzzz'; q.dispatchEvent(new win.Event('input'));
-    check('search with no hits says so, and what to do', $('#count').textContent.includes('No matches') && $('#count').textContent.includes('anything'));
+    check('search with no hits says so, and what to do', $('#count').textContent.includes('No matches') && $('#count').textContent.includes('something'));
     q.value = ''; q.dispatchEvent(new win.Event('input'));
     check('clearing the search restores everything', dimmed() === 0);
 
@@ -191,7 +191,7 @@ frame.addEventListener('load', async () => {
     win.location.hash = '#card=' + pinId;
     await until(() => $('#cardBody h2').textContent === N[pinId].name);
     check('any other card lists its connections as tiles too, with a Show on the Corruptograph button', $$('#cardBody .tile').length === deg(pinId) && !!$('#cardBody [data-ov]'), `${$$('#cardBody .tile').length} tiles, ${deg(pinId)} connections`);
-    check('the button is the hub\'s own style, centred under the card\'s head, not folded inside Connections', !!$('#cardBody > .netbtn[data-ov]') && !$('#cardBody details [data-ov]') && (() => { const b = $('#cardBody > .netbtn[data-ov]').getBoundingClientRect(), c = $('#cardBody').getBoundingClientRect(), pad = parseFloat(win.getComputedStyle($('#cardBody')).paddingLeft); return Math.abs((b.left + b.width / 2) - (c.left + pad + (c.width - 2 * pad) / 2)) < 3; })());
+    check('the button is the hub\'s own style, in a centred row of actions under the card\'s head, not folded inside Connections', !!$('#cardBody > .dactions > .netbtn[data-ov]') && !$('#cardBody details [data-ov]') && win.getComputedStyle($('#cardBody > .dactions')).justifyContent === 'center');
     $('#cardBody [data-ov]').click();
     await wait(100);
     check('the button opens the Corruptograph with that person\'s links lit', $('#overview').open && $('#ovMap').classList.contains('focus') && $('#ovCap').textContent.startsWith(N[pinId].name), $('#ovCap').textContent);
