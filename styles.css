@@ -25,6 +25,7 @@
   --hero-ink: #cfd6ea;
   --hero-faint: #8d97b3;
   --hero-white: #fff; /* text and rings on the dark card */
+  --hero-accent: #9995ff; /* the accent as it reads on the dark card */
 
   /* facet text colours below are >= 4.5:1 on the page, panel and every category tint in their theme */
   /* facet colours: themed text/border colour (--x) and fixed pill background with white text (--x-solid) */
@@ -272,7 +273,7 @@ dialog h2 { margin: 0 0 8px; font-size: 1.15rem; }
 /* The close button: one size and one place in every dialog, 8px in from the corner of the box. A touch screen gets a larger button, and the ::after widens the tap area by 4px all round. */
 :root { --xs: 34px; --xin: 8px; }
 @media (pointer: coarse), (max-width: 700px) { :root { --xs: 40px; } }
-.x { position: absolute; top: var(--xin); right: var(--xin); display: grid; place-items: center; width: var(--xs); height: var(--xs); min-height: 0; padding: 0; } /* the cross is drawn, not a text glyph, which sits low in its box */
+.x { position: absolute; z-index: 3; top: var(--xin); right: var(--xin); display: grid; place-items: center; width: var(--xs); height: var(--xs); min-height: 0; padding: 0; } /* the cross is drawn, not a text glyph, which sits low in its box */
 .x::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; }
 .x .ic { width: 1.1rem; height: 1.1rem; stroke-width: 2.2; }
 #ovHelp { display: none; font: 700 .95rem/1 Georgia, serif; right: calc(var(--xin) * 2 + var(--xs)); }
@@ -373,7 +374,7 @@ dialog:not(#card, #overview) > .x { position: sticky; top: calc(var(--xin) - 20p
 .heroend .count:empty { display: none; }
 .heroend .count .what { color: var(--hero-white); font-weight: 700; margin-right: 4px; }
 .heroend .count .linkbtn { margin: 0; padding: 0; min-height: 0; color: var(--hero-white); text-decoration: underline dotted; text-underline-offset: 3px; }
-.heroend .count .linkbtn.rst { margin-left: 10px; text-decoration-style: solid; } /* Reset ends the line, as the Corruptograph's Reset ends its zoom bar: a plain underline, apart from the names */
+.heroend .count .linkbtn.rst { margin-left: 10px; color: var(--hero-accent); text-decoration-style: solid; } /* Reset ends the line in the accent, as the Corruptograph's Reset does on its panel (the hub card is dark in both themes, so the dark theme's accent) */
 
 /* card details */
 .hint { color: var(--mute); }
@@ -392,7 +393,7 @@ dialog:not(#card, #overview) > .x { position: sticky; top: calc(var(--xin) - 20p
 .dsec .body { margin-top: 2px; padding-left: calc(1em + 8px); } /* in line with the heading's icon, past its arrow */
 .also { margin: 0 0 6px; font-size: .85rem; color: var(--mute); }
 .dsec .fine { font-size: .8rem; margin-top: 4px; }
-.ovbtn { margin: 8px 0 0; }
+.netbtn.ovbtn { position: static; display: flex; width: fit-content; margin: 4px auto 14px; } /* the hub's Corruptograph button, centred under the card's head */
 /* the photo balloon on a Corruptograph dot: the person in a circle, its tip on the dot (a click on it opens the card, and it hangs below a dot near the top) */
 .ovballoon { position: absolute; z-index: 3; width: 96px; height: 96px; border-radius: 50%; border: 3px solid var(--c); background: var(--panel); box-shadow: 0 6px 18px rgba(0, 0, 0, .45); cursor: pointer; }
 .ovballoon.cat-center { --c: var(--ink); }
