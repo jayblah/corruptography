@@ -89,6 +89,7 @@ frame.addEventListener('load', async () => {
     check('cards leave the dates to the details view', ![...$$('.card .r')].some(r => /\((?:[A-Z][a-z]{2} )?\d{4}/.test(r.textContent)));
     const badge = $('.card .pill.only');
     check('a card badge is display only: it carries no filter', !badge.hasAttribute('data-f'));
+    check('badges are the standard four, each at most once on a card, and the legend lists the same', $$('.card .pill.only').every(b => ['Money', 'Government', 'Foreign Money', 'Legal Favors'].includes(b.getAttribute('aria-label'))) && $$('.card').every(c => { const l = [...c.querySelectorAll('.pill.only')].map(b => b.getAttribute('aria-label')); return new Set(l).size === l.length; }) && [...$$('#key .pill')].every(p => ['Money', 'Government', 'Foreign Money', 'Legal Favors'].includes(p.textContent)), [...new Set($$('.card .pill.only').map(b => b.getAttribute('aria-label')))].join(', '));
     check('card badges are labelled images, not tab stops', badge.getAttribute('role') === 'img' && !!badge.getAttribute('aria-label'));
     pick('fund').click();
     const second = ['pardon', 'dropped', 'gov:official', 'gov:contractor'].find(k => pick(k)); // Money combined with the first outcome this map has (a map with none skips the check)

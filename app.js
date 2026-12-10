@@ -18,7 +18,6 @@
 
   // GOV (the kinds of government reach, in display order) comes from the data file; colour names map to .c-<colour> classes in styles.css.
   const GOV_BY_KEY = Object.fromEntries(GOV.map(g => [g.key, g]));
-  const govSpec = g => ({ label: g.pill, color: g.color, icon: g.icon, title: g.title });
 
   // ---------- small helpers ----------
   const storage = {
@@ -67,7 +66,6 @@
   const ICON_PATHS = {
     fund: '<path d="M12 2.5v19M19 7c0-1.8-3-3-7-3s-7 1.2-7 3.2 3 2.8 7 3.3 7 1.3 7 3.3-3 3.2-7 3.2-7-1.2-7-3"/>',
     cos: '<path d="M5 21V4h9v17M14 9h5v12M3 21h18M8 8h2M8 12h2M8 16h2"/>',
-    contractor: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/>',
     official: '<path d="M12 3 3 8.5h18zM5 11v7M9.7 11v7M14.3 11v7M19 11v7M3 21h18M4 18h16"/>',
     gop: '<path d="M9 6h6.5A4.5 4.5 0 0 1 20 10.5V17h-3v-3.5M9 6C6.5 6 5 7.7 5 10v8H3.5a1 1 0 0 1-1-1v-5M9 17v-3.5M12 14h3M9 17H6.5"/><circle cx="10" cy="10" r="1.7"/><path d="M20 11.5l1.5 2"/>', // an elephant
     dem: '<path d="M8.5 9.5 11 3M12.5 8 15 3.5"/><path d="M8.5 9.5C6 10 3.5 12.5 3 16c-.2 1.5.8 2.5 2 2.5h3L12 15.5V22M12.5 8c3 .5 5.5 3 5.5 6.5V22"/><circle cx="10.5" cy="12" r=".7"/>', // a donkey
@@ -76,7 +74,7 @@
     pardon: '<path d="M6 3h9l3 3v15H6z"/><path d="M15 3v3h3M9 14l2 2 4-4"/>', // a signed document
     abroad: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.5 3.2 3.5 14.8 0 18M12 3c-3.5 3.2-3.5 14.8 0 18"/>',
     relief: '<path d="M7 3h8l4 4v14H7zM15 3v4h4M10 14l2 2 3-4"/>', // a document with a tick
-    settle: '<path d="M12 4v16M7 20h10M5 8h14M5 8l-2.5 6a2.8 2.8 0 0 0 5 0zM19 8l-2.5 6a2.8 2.8 0 0 0 5 0z"/>', // scales
+    scales: '<path d="M12 4v16M7 20h10M5 8h14M5 8l-2.5 6a2.8 2.8 0 0 0 5 0zM19 8l-2.5 6a2.8 2.8 0 0 0 5 0z"/>', // scales
   };
   const icon = name => `<svg class="ic${name === 'gop' || name === 'dem' ? ' party' : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
   const iconed = (name, html) => (name ? icon(name) : '') + html;
@@ -100,19 +98,30 @@
   //   label, desc              badge text and its legend description
   //   has(n), text(n)          whether a node gets the badge/block, and the text shown (default: n[key])
   //   head                     card dialog heading (string or fn); no head: no panel block
-  //   lead                     show the badges inside the block heading too (government)
+  //   badgeKind                which standard badge it earns (BADGES below); the card shows each badge once
   //   choice                   the name of its choice in the sentence's blanks; choiceId/choiceTest make it a choice of its own
   //   filter(n)                what the filter matches (default: has)
+  // The badges are standard: one per group of favour, whatever the specific kind (a pardon, a dropped case and a rule eased all earn Legal Favors). The kind goes in the tooltip.
+  const BADGES = {
+    money: { label: 'Money', color: 'green', icon: 'fund', desc: 'Money given or paid, including a settlement' },
+    gov: { label: 'Government', color: 'blue', icon: 'official', desc: 'A government post or contract' },
+    foreign: { label: 'Foreign Money', color: 'lime', icon: 'abroad', desc: 'Money from a foreign government or its funds' },
+    legal: { label: 'Legal Favors', color: 'orange', icon: 'scales', desc: 'A pardon, a dropped case or a rule eased' },
+  };
+  const badgeSpec = (kind, sub) => ({ ...BADGES[kind], kind, subs: [sub] });
+  // a card's badges: each standard badge once, in the order above, its tooltip naming the specific kinds behind it
+  const mergeBadges = specs => {
+    const by = {};
+    specs.forEach(s => { const m = by[s.kind] ||= { ...s, subs: [] }; s.subs.forEach(x => { if (!m.subs.includes(x)) m.subs.push(x); }); });
+    return Object.keys(BADGES).filter(k => by[k]).map(k => { const m = by[k], more = m.subs.filter(x => x !== m.label); return { ...m, title: more.length ? `${m.label}: ${more.join(', ')}` : m.label }; });
+  };
   const facet = def => {
     const f = { has: n => n[def.key], text: n => n[def.key], ...def };
-    if (f.label && def.badge !== false) {
-      f.specs ||= [{ label: f.label, plural: f.plural, color: f.color, icon: f.icon, f: f.key, title: f.desc }];
-      f.badges ||= n => f.has(n) ? f.specs : [];
-    }
+    if (f.badgeKind && def.badge !== false) f.badges ||= n => f.has(n) ? [badgeSpec(f.badgeKind, f.label)] : [];
     return f;
   };
   const FACET_LOGIC = {
-    gov: { has: n => n.gov, text: n => n.gov.text, specs: GOV.map(govSpec), badges: n => n.gov ? n.gov.kinds.map(k => govSpec(GOV_BY_KEY[k])) : [] },
+    gov: { has: n => n.gov, text: n => n.gov.text, badges: n => n.gov ? n.gov.kinds.map(k => badgeSpec('gov', GOV_BY_KEY[k].pill)) : [] },
     gop: { has: n => n.party === 'gop' || n.party === 'both', text: n => n.partyNote || 'Republican', partyBadge: true },
     dem: { has: n => n.party === 'dem' || n.party === 'both', text: n => n.partyNote || 'Democrat', partyBadge: true, inPanel: n => n.party === 'dem' },
   };
@@ -140,10 +149,9 @@
   const GIVEN = { fund: `${VERB} money`, foreign: `${VERB} foreign money`, family: `was courted through ${POSS} family` };
 
   const facetHtml = {
-    pills: (n, only = () => true) => [...FACETS.filter(only)].sort((a, b) => !!b.partyBadge - !!a.partyBadge).flatMap(f => f.badges ? f.badges(n) : []).map(s => pill(s.label, s.color, { icon: s.icon, title: s.title, compact: true })).join(''),
+    pills: (n, only = () => true) => mergeBadges([...FACETS.filter(only)].flatMap(f => f.badges ? f.badges(n) : [])).map(s => pill(s.label, s.color, { icon: s.icon, title: s.title, compact: true })).join(''),
     panel: n => FACETS.filter(f => f.head && f.has(n) && (!f.inPanel || f.inPanel(n))).sort((a, b) => (a.detailRank || 99) - (b.detailRank || 99)).map(f => { // a card marked for both parties shows one Party block
-      const lead = f.lead ? f.badges(n).map(s => pill(s.label, s.color, { icon: s.icon, title: s.title })).join(' ') : '';
-      return block(f.color, typeof f.head === 'function' ? f.head(n) : f.head, `<div class="body">${bulletList(f.text(n), f.commas, fmt)}</div>`, f.icon, lead);
+      return block(f.color, typeof f.head === 'function' ? f.head(n) : f.head, `<div class="body">${bulletList(f.text(n), f.commas, fmt)}</div>`, f.icon);
     }).join(''),
   };
 
@@ -221,9 +229,9 @@
   };
   // A key to the badges on the cards: the same coloured badges, with their words, for the ones this map uses (in the order a card shows them).
   function renderKey() {
-    const seen = new Set(), specs = [];
-    FACETS.forEach(f => Object.values(N).forEach(n => (f.badges ? f.badges(n) : []).forEach(sp => { if (!seen.has(sp.label)) { seen.add(sp.label); specs.push(sp); } })));
-    const pills = specs.map(sp => pill(sp.plural || sp.label, sp.color, { icon: sp.icon, title: sp.title })).join(' ');
+    const used = new Set();
+    FACETS.forEach(f => Object.values(N).forEach(n => (f.badges ? f.badges(n) : []).forEach(sp => used.add(sp.kind))));
+    const pills = Object.keys(BADGES).filter(k => used.has(k)).map(k => pill(BADGES[k].label, BADGES[k].color, { icon: BADGES[k].icon, title: BADGES[k].desc })).join(' ');
     $('#key').innerHTML = '<span class="kt">Badges on cards:</span> ' + pills;
     $('#helpKey').innerHTML = pills; // the same badges in the help panel, for a phone, where the bar is hidden
   }
@@ -407,7 +415,7 @@
   // everything a search can match on a card, including its connection labels and badge names
   const HAYSTACKS = {};
   const haystack = n => HAYSTACKS[n.id] ||= [n.name, n.hook, n.story, n.sub.join(' '), n.role, rel[n.id], ...consOf(n.id).map(e => e.label),
-    ...FACETS.filter(f => f.has(n)).map(f => f.text(n)), ...FACETS.flatMap(f => f.badges ? f.badges(n).map(s => s.label) : [])].filter(Boolean).join(' ').toLowerCase();
+    ...FACETS.filter(f => f.has(n)).map(f => f.text(n)), ...FACETS.filter(f => f.has(n) && f.label).map(f => f.label), ...FACETS.flatMap(f => f.badges ? f.badges(n).map(s => s.label) : [])].filter(Boolean).join(' ').toLowerCase();
   const TOTAL = Object.keys(N).length;
   const showCount = (k, ids = []) => {
     const named = ids.filter(id => id !== HUB);

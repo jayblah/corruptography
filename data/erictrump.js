@@ -22,8 +22,8 @@ const DATA={
  edgeTypes:[["fam","Family"],["crypto","Crypto ventures"],["foreign","Foreign money and deals"],["gov","Government decisions"]],
  sections:[["fam"],["gov"],["money"],["foreign"]],
  govKinds:[
- {"key":"official","color":"blue","icon":"official","pill":"Government","menu":"Power","title":"Holds or held a government role","reach":"Government"},
- {"key":"contractor","color":"blue","icon":"contractor","pill":"Contracts","title":"Government contractor","reach":"Contracts"}
+ {"key":"official","pill":"Government","menu":"Power","reach":"Government"},
+ {"key":"contractor","pill":"Contracts","reach":"Contracts"}
  ],
  cats:{"fam":"Family","gov":"Government","money":"Money","foreign":"Foreign Money","center":"Eric Trump"},
  nodes:{
