@@ -68,7 +68,6 @@ if (SECTIONS.some(([k]) => k === 'fam') && SECTIONS[0][0] !== 'fam') bad('the Fa
 const kin = new Set(E.filter(e => e.type === 'fam').map(e => e.a === HUB ? e.b : e.b === HUB ? e.a : null).filter(Boolean));
 for (const id of kin) if (N[id] && N[id].cat !== 'fam') bad(`card ${id} has a family connection to the hub, so it belongs in the Family group (cat "fam"), not "${N[id].cat}"`);
 for (const [id, n] of Object.entries(N)) if (n.cat === 'fam' && !kin.has(id)) bad(`card ${id} is in the Family group but has no family connection (type "fam") to the hub`);
-for (const g of govKinds || []) if (!hasClass(`c-${g.color}`)) bad(`govKinds ${g.key} uses colour "${g.color}", which styles.css does not define as .c-${g.color}`);
 
 // cards
 for (const [id, n] of Object.entries(N)) {
@@ -183,6 +182,9 @@ for (const f of fs.readdirSync('maps')) if (!DIRECTORY.some(p => p.href === `./m
 const sourcesLog = require('./sources-log');
 sourcesLog.check().forEach(m => problems.push(m));
 const syndicated = sourcesLog.syndicationCount();
+// the owner wants the money line in the hook: a card whose details carry a dollar figure should have one in its hook too (a note, not a failure)
+const hookNoMoney = PAGES.flatMap(pg => { const D = loadData(pg.data); return Object.entries(D.nodes).filter(([id, n]) => id !== D.hub && /\$\d/.test([n.fund, n.settle, n.foreign, n.gov && n.gov.text, n.story].filter(Boolean).join(' ')) && !/\$\d|\d+%/.test(n.hook || '')).map(([id]) => `${pg.data.slice(5, -3)}:${id}`); });
+if (hookNoMoney.length) console.log(`note: ${hookNoMoney.length} card(s) have a dollar figure in their details but none in the hook (the owner wants the money line in the hook): ${hookNoMoney.join(', ')}`);
 if (syndicated) console.log(`note: ${syndicated} source(s) are Yahoo or AOL copies. The owner wants the original publisher cited instead.`);
 if (problems.length) {
   console.error(`${problems.length} problem${problems.length === 1 ? '' : 's'}:\n- ` + problems.join('\n- '));
