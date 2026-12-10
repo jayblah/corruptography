@@ -56,6 +56,7 @@ add(T.NEWS, [
 D['dlnews.com'] = [T.TRADE, 'DL News', 'Crypto trade press.'];
 
 add(T.INV, [
+  ['donation.watch', 'Donation Watch', "Campaign-finance database built on FEC filings. Ruled reputable by the owner (2026-12-09) and the first place to look for a political gift; it is a database, not an aggregator of outlets. Our bot gets 403, so it is flagged blocked. Cite the FEC record alongside it."],
   ['propublica.org', 'ProPublica', 'Nonprofit investigative newsroom.'], ['projects.propublica.org', 'ProPublica (DOGE tracker)', 'Nonprofit investigative newsroom.'],
   ['factcheck.org', 'FactCheck.org'], ['politifact.com', 'PolitiFact'], ['snopes.com', 'Snopes'], ['lawfaremedia.org', 'Lawfare', 'Legal analysis; analysis pieces carry a view.'],
   ['justsecurity.org', 'Just Security', 'Legal analysis; analysis pieces carry a view.'], ['courthousenews.com', 'Courthouse News Service'], ['spotlightpa.org', 'Spotlight PA'],
