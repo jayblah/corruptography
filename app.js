@@ -496,8 +496,8 @@
       `<section class="grp">${kinds.length > 1 ? `<h3>${esc(label)} <span class="n">(${by[k].length})</span></h3>` : ''}<div class="tiles">${
         by[k].sort((p, q) => KIND_ORDER[p.kind] - KIND_ORDER[q.kind] || N[other(p, id)].name.localeCompare(N[other(q, id)].name)).map(e => tile(e, id)).join('')}</div></section>`).join('') + '</div>';
   };
-  // the connections of a card: a button that lights them on the Corruptograph, then the tiles
-  const connectionsHtml = id => consOf(id).length ? `<p class="onov"><button type="button" class="linkbtn" data-ov="${esc(id)}">Show on the Corruptograph</button></p>` + groupedConnections(id) : '';
+  // the connections of a card, as tiles
+  const connectionsHtml = id => consOf(id).length ? groupedConnections(id) : '';
   // the larger portrait in the card dialog, with its credit (the licences ask for one)
   const detailPic = id => PICS[id] ? `<figure class="dpic cat-${N[id].cat}"><img src="img/${id}-lg.webp" alt="" width="240" height="240"></figure>` : '';
   // the photo's credit is the last line of the Sources list, so the picture stays clean and the licence's credit is still on the page
@@ -514,6 +514,7 @@
       + (fullLine(n).length ? `<div class="hint">${subText(n)}</div>` : '')
       + (n.hook && !n.story ? `<p class="dhook">${fmt(n.hook)}</p>` : '') // the hook is the card's own text, so the details repeat it only when there is no story to read instead
       + alsoLink(n)
+      + (cons.length ? `<button type="button" class="btn ovbtn" data-ov="${esc(id)}">Show on the Corruptograph</button>` : '') // a way to the Corruptograph in plain sight, not inside Connections
       + '</div></div>'
       + (n.story ? `<p class="story">${fmt(n.story)}</p>` : '')
       + '<div class="dtools"><span class="dlabel">Details</span><button type="button" class="linkbtn" data-toggleall>Collapse all</button></div>'
@@ -688,13 +689,17 @@
     ovCap.innerHTML = n ? `<b>${esc(n.name)}</b>, ${k} connection${k === 1 ? '' : 's'}${n.role || (n.sub && n.sub[0]) ? `. ${esc(n.role || n.sub[0])}` : ''}` : OV_IDLE;
   }
   const ovNode = el => el && el.closest ? el.closest('.ovn') : null;
-  // A balloon with the person's photo (or initials) in a circle, its tip on the dot: on hover or focus, and on a press and hold on a touch screen.
+  // A balloon with the person's photo (or initials) in a circle, its tip on the dot: on hover or focus. Clicking it opens the card.
   const ovBalloon = $('#ovBalloon'), BALLOON = 96, TIP = 13;
-  const ovHideBalloon = () => { ovBalloon.hidden = true; };
+  let ovHideTimer = 0;
+  const ovHideBalloon = () => { clearTimeout(ovHideTimer); ovBalloon.hidden = true; };
+  const ovHideSoon = () => { clearTimeout(ovHideTimer); ovHideTimer = setTimeout(() => { ovFocus(ovHeld); ovHideBalloon(); }, 150); }; // a short grace, so the pointer can cross the gap from the dot to the balloon
   const ovShowBalloon = g => {
+    clearTimeout(ovHideTimer);
     const id = g.dataset.id, c = g.querySelector('circle').getBoundingClientRect(), w = ovBalloon.parentElement.getBoundingClientRect();
     const x = c.left + c.width / 2 - w.left, below = c.top - w.top - BALLOON - TIP - 6 < 0; // too near the top: the balloon hangs below the dot
     const left = Math.min(Math.max(x - BALLOON / 2, 4), w.width - BALLOON - 4);
+    ovBalloon.dataset.id = id;
     ovBalloon.className = `ovballoon cat-${N[id].cat}${below ? ' below' : ''}`;
     ovBalloon.innerHTML = avatar(id, '', BALLOON, 'decoding="async"', `${id}-lg`);
     ovBalloon.style.left = `${left}px`;
@@ -703,21 +708,17 @@
     ovBalloon.hidden = false;
   };
   ['mouseover', 'focusin'].forEach(t => ovMap.addEventListener(t, e => { const g = ovNode(e.target); if (g) { ovFocus(g.dataset.id); ovShowBalloon(g); } }));
-  ['mouseout', 'focusout'].forEach(t => ovMap.addEventListener(t, e => { if (ovNode(e.target) && !ovNode(e.relatedTarget)) { ovFocus(ovHeld); ovHideBalloon(); } }));
-  // press and hold (touch): the balloon shows without opening the card; the next touch clears it
-  let ovHold = null, ovHeldTouch = false;
-  ovMap.addEventListener('pointerdown', e => {
-    if (e.pointerType !== 'touch') return;
-    ovHideBalloon(); ovHeldTouch = false;
-    if (ovHold) clearTimeout(ovHold.timer);
-    const g = ovNode(e.target);
-    ovHold = g ? { x: e.clientX, y: e.clientY, timer: setTimeout(() => { ovHeldTouch = true; ovFocus(g.dataset.id); ovShowBalloon(g); ovHold = null; }, 450) } : null;
-  }, { passive: true });
-  ovMap.addEventListener('pointermove', e => { if (ovHold && Math.hypot(e.clientX - ovHold.x, e.clientY - ovHold.y) > 10) { clearTimeout(ovHold.timer); ovHold = null; } }, { passive: true });
-  ['pointerup', 'pointercancel'].forEach(t => ovMap.addEventListener(t, () => { if (ovHold) { clearTimeout(ovHold.timer); ovHold = null; } if (ovHeldTouch) { ovSuppress = true; setTimeout(() => { ovSuppress = false; }, 700); } }, { passive: true })); // the click after a hold is not a tap
+  ['mouseout', 'focusout'].forEach(t => ovMap.addEventListener(t, e => { if (ovNode(e.target) && !ovNode(e.relatedTarget)) ovHideSoon(); }));
+  // a touch clears a balloon the touch itself raised; the tap on a dot opens its card
+  ovMap.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') ovHideBalloon(); }, { passive: true });
+  // the balloon is a way into the card: it stays while the pointer crosses from the dot to it, and a click on it opens the card
+  ovBalloon.addEventListener('mouseenter', () => clearTimeout(ovHideTimer));
+  ovBalloon.addEventListener('mouseleave', () => ovHideSoon());
+  ovBalloon.addEventListener('click', () => { const id = ovBalloon.dataset.id; if (id) ovOpen({ dataset: { id } }); });
   // A card chosen on the Corruptograph opens over it (as a modal, so it sits above it); closing the card leaves it open.
   const ovOpen = g => {
     const id = g.dataset.id;
+    ovHideBalloon();
     if (cardDlg.open && !cardDlg.matches(':modal')) { cardDlg.addEventListener('close', () => pin(id), { once: true }); cardDlg.close(); } // a card open beside the map is closed first, to reopen as a modal
     else pin(id);
   };
