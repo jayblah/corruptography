@@ -245,10 +245,10 @@
   // the sentence in the hub card; its blanks are native menus, so a keyboard and a screen reader work without extra code
   function sentence() {
     const slots = SLOTS.map(sl => ({ ...sl, options: sl.keys.filter(k => countWhere(FILTERS[k].test)) })).filter(sl => sl.options.length);
-    const blank = sl => `<select class="slot" data-slot="${sl.id}" aria-label="${esc(sl.label)}"><option value="">${sl.id === 'given' ? `${VERB} anything` : 'anything'}</option>${sl.options.map(k => `<option value="${k}">${esc(sl.id === 'given' ? GIVEN[k] : phrase(k))}</option>`).join('')}</select>`;
+    const blank = sl => `<select class="slot" data-slot="${sl.id}" aria-label="${esc(sl.label)}"><option value="">${sl.id === 'given' ? `${VERB} something` : 'something'}</option>${sl.options.map(k => `<option value="${k}">${esc(sl.id === 'given' ? GIVEN[k] : phrase(k))}</option>`).join('')}</select>`;
     const given = slots.find(sl => sl.id === 'given'), got = slots.find(sl => sl.id === 'got');
     const people = peopleList(), me = people.find(p => p.hub === HUB);
-    const who = people.length ? `<select class="slot who on" data-who aria-label="Whose map to show">${people.map(p => `<option value="${esc(p.href)}"${p === me ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select>` : `<span class="sname">${esc(N[HUB].name)}</span>`;
+    const who = people.length ? `<select class="slot who" data-who aria-label="Whose map to show">${people.map(p => `<option value="${esc(p.href)}"${p === me ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select>` : `<span class="sname">${esc(N[HUB].name)}</span>`;
     // the people who match are counted in the sentence itself (see showCount): this person, these 23 people, no one
     const count = `<span class="scount" id="scount">${countPhrase(Object.keys(N).length - 1)}</span>`;
     return `<p class="sentence">${who}${given ? ' ' + blank(given) + ' and ' : ' is tied to '}${count}${got ? ' ' + blank(got) : ''}.</p>`;
@@ -276,7 +276,15 @@
   const brief = text => BRIEF.reduce((t, re) => t.replace(re, ''), text).replace(/\s+([;,])/g, '$1').trim();
   // A small card shows one role (`role`): the job they are best known for, or the relationship to the hub. The details keep the full line (`sub`), or the role when there is no more.
   const fullLine = n => n.sub.length ? n.sub : n.role ? [n.role] : [];
-  const subText = n => fmt(fullLine(n).join(' · '));
+  const cosList = n => (n.cos || '').split(/,\s+(?![^(]*\))/).map(c => c.replace(/\s*\(.*\)$/, '').trim()).filter(Boolean);
+  // the details' line under the name keeps the relationship and the title and leaves out the companies, which the Companies / Projects block lists
+  const withoutCos = (line, n) => {
+    let t = line;
+    cosList(n).sort((x, y) => y.length - x.length).forEach(c => { t = t.replace(new RegExp('(?:,\\s+|\\s+(?:at|of|and|&)\\s+)(?<![A-Za-z0-9])' + c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=\\s*(?:,|$|\\(|\\s(?:and|&)\\s))(?:\\s*\\([^)]*\\))?', 'g'), ''); });
+    t = t.replace(/\s+(?:and|at|of|&)\s*(?=,|$)/g, '').replace(/,\s*(?:and\s*)?(?=,|$)/g, '').replace(/^\s*,\s*/, '').replace(/\s{2,}/g, ' ').trim();
+    return t || line;
+  };
+  const subText = n => fmt(fullLine(n).map(l => withoutCos(l, n)).join(' · '));
   function card(n, { cls = '', tail = '' } = {}) {
     const flags = cls || '';
     const hero = cls.includes('hero'); // the hub card has no row of badges: its portrait sits above the name
@@ -420,7 +428,7 @@
     const named = ids.filter(id => id !== HUB);
     $('#scount').textContent = countPhrase(k === null ? TOTAL - 1 : named.length);
     // the result line: a Reset link whenever a filter or a search is on (the cards themselves show the matches), and a note when nothing matches
-    $('#count').innerHTML = k === null ? '' : `${named.length ? '' : '<span>No matches. Choose anything in a blank, or change the search.</span> '}<button type="button" class="linkbtn rst" data-resetfilter>Reset</button>`;
+    $('#count').innerHTML = k === null ? '' : `${named.length ? '' : '<span>No matches. Choose something in a blank, or change the search.</span> '}<button type="button" class="linkbtn rst" data-resetfilter>Reset</button>`;
   };
   const filterActive = () => sel.size > 0 || !!term.trim();
   function applyFilter() {
@@ -511,9 +519,9 @@
   // They read as small pills under the name: the person's own map first, filled, then the maps they also appear on.
   const alsoLink = n => {
     const maps = [].concat(n.also || []).map(id => (typeof DIRECTORY === 'undefined' ? [] : DIRECTORY).find(p => p.id === id)).filter(Boolean).sort((a, b) => (b.hub === n.id) - (a.hub === n.id));
-    return maps.length ? `<div class="alsos">${maps.map(o => o.hub === n.id
+    return maps.length ? `${maps.map(o => o.hub === n.id
       ? `<a class="also own" href="${esc(o.href)}">${NET_ICON}<span>Their own map</span></a>`
-      : `<a class="also" href="${esc(`${o.href}#card=${n.id}`)}">${NET_ICON}<span>Also on ${esc(o.name)}’s map</span></a>`).join('')}</div>` : '';
+      : `<a class="also" href="${esc(`${o.href}#card=${n.id}`)}">${NET_ICON}<span>Also on ${esc(o.name)}’s map</span></a>`).join('')}` : '';
   };
   function showDetails(id) {
     const n = N[id], cons = consOf(id);
@@ -523,9 +531,8 @@
     cardBody.innerHTML = `<div class="dhead${pic ? ' haspic' : ''}">${pic}<div class="dtext"><div class="dtitle"><h2 id="cardTitle">${esc(n.name)}</h2>${facetHtml.pills(n, f => f.partyBadge)}${n.id === HUB ? '' : `<span class="cat cat-${n.cat}">${CAT[n.cat] || ''}</span>`}${links}</div>`
       + (fullLine(n).length ? `<div class="hint">${subText(n)}</div>` : '')
       + (n.hook && !n.story ? `<p class="dhook">${fmt(n.hook)}</p>` : '') // the hook is the card's own text, so the details repeat it only when there is no story to read instead
-      + alsoLink(n)
       + '</div></div>'
-      + (cons.length ? `<button type="button" class="netbtn ovbtn" data-ov="${esc(id)}">${NET_ICON}Show on the Corruptograph™</button>` : '') // the hub's own button, centred under the head, not folded inside Connections
+      + ((cons.length || alsoLink(n)) ? `<div class="dactions">${cons.length ? `<button type="button" class="netbtn ovbtn" data-ov="${esc(id)}">${NET_ICON}Show on the Corruptograph™</button>` : ''}${alsoLink(n)}</div>` : '') // one centred row under the head: the Corruptograph button and the links to the person's other maps
       + (n.story ? `<p class="story">${fmt(n.story)}</p>` : '')
       + '<div class="dtools"><span class="dlabel">Details</span><button type="button" class="linkbtn" data-toggleall>Collapse all</button></div>'
       + facetHtml.panel(n)
