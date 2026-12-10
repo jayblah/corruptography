@@ -35,6 +35,7 @@ const DATA={
  possessive:"their", // his, her or their: "was courted through their family" (the sentence in the hub card)
  pageTitle:${q(`${name} Corruption Map`)}, // edit: the page title and the title shown when the page is shared; put the keywords first
  hub:${q(hub)},
+ people:[], // names of people the text mentions who have no card here: set in bold, as card names are
  ingest:{ // whom the weekly digest looks up (ingest/ingest.js); add each person you add to the map
   donors:[{name:${q(`${last}, ${first}`)}}],
   lobbying:[]

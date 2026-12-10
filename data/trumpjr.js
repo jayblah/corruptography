@@ -5,6 +5,7 @@ const DATA={
  pageTitle:"Donald Trump Jr. Corruption Map: 1789 Capital and Pentagon Deals",
  possessive:"his", // his, her or their: "was courted through his family" (the sentence in the hub card)
  hub:"TrumpJr",
+ people:["Elizabeth Warren","Jamie Raskin","Robert Garcia","Maxine Dexter","Peter Navarro","Kedric Payne","Donald Sherman","Paul Manafort","Zak Folkman","Chase Herro","Steve Witkoff","Scott Bessent","Alex Witkoff","Dylan Hedtler-Gaudette","Paul Gosar","Natalia Veselnitskaya","Bettina Anderson","Frank Montoya Jr.","Jared Kushner"], // names of people the text mentions who have no card here: set in bold, as card names are
  ingest:{ // whom the weekly digest looks up (ingest/ingest.js)
   donors:[{name:"Trump, Donald J. Jr.",match:"^TRUMP, DONALD J"},{name:"Mercer, Rebekah"},{name:"Malik, Omeed"},{name:"Buskirk, Christopher"},{name:"Power, Chris",employer:"HADRIAN"}],
   lobbying:[{client:"1789 Capital"},{client:"Polymarket"},{client:"Kalshi"},{client:"Hadrian"},{client:"GrabAGun"},{client:"Vulcan Elements"}],
