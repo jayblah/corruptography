@@ -396,7 +396,7 @@ dialog:not(#card, #overview) > .x { position: sticky; top: calc(var(--xin) - 20p
 .hint { color: var(--mute); }
 .catw { color: var(--t); font-weight: 700; } /* the group's name in the details, in the group's colour */
 
-.dsec { margin: 14px 0; padding-left: 10px; border-left: 2px solid var(--line); }
+.dsec { margin: 16px 0; } /* a section is its heading (arrow, icon, name) and the text under it; no rail beside it, so the text keeps its width */
 .dsec > summary.h { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; cursor: pointer; list-style: none; }
 .dsec > summary.h::-webkit-details-marker { display: none; }
 .dsec > summary.h::before { content: "\25BE"; flex: none; width: 1em; font-size: .9rem; } /* a small down arrow, turned right when the section is closed */
@@ -437,6 +437,7 @@ dialog:not(#card, #overview) > .x { position: sticky; top: calc(var(--xin) - 20p
 .btn.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .wl { display: inline-block; margin: 6px 0; padding: 4px 12px; border-radius: 99px; border: 1.5px solid var(--accent); color: var(--accent); text-decoration: none; font-weight: 600; font-size: .85rem; }
 .wl:hover { background: var(--accent); color: var(--on-accent); }
+#cardBody > .wl { display: block; width: fit-content; margin: 16px auto 6px; } /* the correction button closes the details, centred like the actions at the top */
 .blist { margin: 2px 0; padding-left: 1.2em; }
 .blist li { margin: 3px 0; }
 .srcl { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; font-size: .85rem; } /* plain text colour, still underlined as a link; money inside keeps its green */
