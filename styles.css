@@ -441,6 +441,7 @@ dialog:not(#card, #overview) > .x { position: sticky; top: calc(var(--xin) - 20p
 .btn.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .wl { display: inline-block; margin: 6px 0; padding: 4px 12px; border-radius: 99px; border: 1.5px solid var(--accent); color: var(--accent); text-decoration: none; font-weight: 600; font-size: .85rem; }
 .wl:hover { background: var(--accent); color: var(--on-accent); }
+#cardBody > .wl { display: block; width: fit-content; margin: 16px auto 6px; } /* the correction button closes the details, centred like the actions at the top */
 .blist { margin: 2px 0; padding-left: 1.2em; }
 .blist li { margin: 3px 0; }
 .srcl { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; font-size: .85rem; } /* plain text colour, still underlined as a link; money inside keeps its green */
