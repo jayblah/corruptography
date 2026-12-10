@@ -536,8 +536,8 @@
     cardBody.innerHTML = `<div class="dhead${pic ? ' haspic' : ''}">${pic}<div class="dtext"><div class="dtitle"><h2 id="cardTitle">${esc(n.name)}</h2>${n.id === HUB ? '' : facetHtml.pills(n, f => f.partyBadge)}</div>`
       + (line ? `<div class="hint">${line}</div>` : '') // the group, in its colour, then the relationship and title
       + (n.hook && !n.story ? `<p class="dhook">${fmt(n.hook)}</p>` : '') // the hook is the card's own text, so the details repeat it only when there is no story to read instead
+      + ((cons.length || alsoLink(n)) ? `<div class="dactions">${cons.length ? `<button type="button" class="netbtn ovbtn" data-ov="${esc(id)}">${NET_ICON}Show on the Corruptograph™</button>` : ''}${alsoLink(n) ? `<div class="dlinks">${alsoLink(n)}</div>` : ''}</div>` : '') // under the name, beside the portrait: the Corruptograph button, then the links to the person's other maps
       + '</div></div>'
-      + ((cons.length || alsoLink(n)) ? `<div class="dactions">${cons.length ? `<button type="button" class="netbtn ovbtn" data-ov="${esc(id)}">${NET_ICON}Show on the Corruptograph™</button>` : ''}${alsoLink(n) ? `<div class="dlinks">${alsoLink(n)}</div>` : ''}</div>` : '') // one centred row under the head: the Corruptograph button and the links to the person's other maps
       + (n.story ? `<p class="story">${fmt(n.story)}</p>` : '')
       + '<div class="dtools"><span class="dlabel">Details</span><button type="button" class="linkbtn" data-toggleall>Collapse all</button></div>'
       + facetHtml.panel(n)

@@ -407,8 +407,8 @@ dialog:not(#card, #overview) > .x { position: sticky; top: calc(var(--xin) - 20p
 .dtools { clear: both; display: flex; justify-content: space-between; align-items: center; margin: 12px 0 0; padding-top: 8px; border-top: 1px solid var(--line); } /* clears the floated portrait; the label sits left and the expand/collapse link right, on the line above the sections */
 .dlabel { font-size: 1.15rem; font-weight: 700; color: var(--ink); } /* the largest of the three levels: Details, then each section, then the text */
 .dsec .body { margin-top: 2px; padding-left: calc(1em + 8px); } /* in line with the heading's icon, past its arrow */
-.dactions { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 4px 0 14px; } /* the Corruptograph button, with the person's other maps as plain links under it */
-.dlinks { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 18px; }
+.dactions { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin: 10px 0 0; } /* under the name, beside the portrait: the Corruptograph button, with the person's other maps as plain links under it */
+.dlinks { display: flex; flex-wrap: wrap; gap: 0 18px; }
 .also { display: inline-flex; align-items: center; min-height: var(--xs); color: var(--mute); font-size: .85rem; font-weight: 600; line-height: 1.3; text-decoration: none; } /* a link to another map: plain text, so the Corruptograph button stays the one button */
 .also:hover, .also:focus-visible { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .also.own { color: var(--accent); } /* their own map: the accent colour */
@@ -492,4 +492,4 @@ marker.line path, marker.hollow path { fill: none; stroke: var(--c); stroke-widt
 footer .opts { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 2px 10px; font-size: .78rem; }
 footer .opts .ic { width: 1.15em; height: 1.15em; }
 @media (max-width: 27.5em) { footer .opts .lbl { display: none; } } /* too narrow for the word beside the icon (in em, so a larger text size switches sooner); the button keeps its name from aria-label */
-@media (max-width: 480px) { .dhead.haspic { grid-template-columns: 1fr; justify-items: center; } .dhead.haspic .dtext { justify-self: stretch; margin-top: 8px; text-align: center; } .dhead.haspic .dtitle { justify-content: center; margin-right: 0; } .dhead.haspic .dhook { text-align: left; } } /* on a phone the portrait sits above the name instead of squeezing the text */
+@media (max-width: 480px) { .dhead.haspic { grid-template-columns: 1fr; justify-items: center; } .dhead.haspic .dtext { justify-self: stretch; margin-top: 8px; text-align: center; } .dhead.haspic .dtitle { justify-content: center; margin-right: 0; } .dhead.haspic .dactions { align-items: center; } .dhead.haspic .dlinks { justify-content: center; } .dhead.haspic .dhook { text-align: left; } } /* on a phone the portrait sits above the name instead of squeezing the text */
