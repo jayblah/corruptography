@@ -121,9 +121,18 @@ input[type=search] { box-sizing: border-box; height: 2.4rem; padding: 0 12px; bo
 /* The blanks of the sentence are one kind of pill that says what each is: the person is solid white (the subject, a menu to another map), a blank not yet filled is a dashed outline (fill me in), and a chosen blank is filled in the accent (a filter is on). */
 .sentence select { color-scheme: dark; field-sizing: content; font: inherit; font-weight: 600; color: var(--hero-white); background: transparent; border: 2px dashed color-mix(in srgb, var(--hero-white) 55%, transparent); border-radius: 99px; padding: 3px 8px 3px 14px; margin: 0 2px; max-width: 100%; cursor: pointer; }
 .sentence select:hover, .sentence select:focus-visible { border-color: var(--hero-white); }
-.sentence select.who { font-weight: 700; color: #141a29; background: var(--hero-white); border: 2px solid var(--hero-white); }
-.sentence select.who:hover, .sentence select.who:focus-visible { background: color-mix(in srgb, var(--hero-white) 88%, var(--accent)); }
-.sentence select.on { font-weight: 700; border: 2px solid var(--accent); background: var(--accent); color: var(--on-accent); }
+.sentence select.who, .sentence select.on { font-weight: 700; border: 2px solid var(--accent); background: var(--accent); color: var(--on-accent); } /* the name and a chosen blank are the same purple: both are set */
+.sentence select.who:hover, .sentence select.on:hover, .sentence select.who:focus-visible, .sentence select.on:focus-visible { filter: brightness(1.1); }
+/* The list that opens is drawn by the page where the browser allows it (appearance: base-select), so its colours are ours in both themes: a panel, light-on-dark or dark-on-light, with the highlighted row in the accent. Other browsers keep their own list. */
+@supports (appearance: base-select) {
+  .sentence select, .sentence select::picker(select) { appearance: base-select; }
+  .sentence select::picker(select) { background: var(--panel); color: var(--ink); border: 1px solid var(--ctl); border-radius: 14px; padding: 4px; margin-top: 4px; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); }
+  .sentence select::picker-icon { color: currentColor; }
+  .sentence select option { padding: 8px 14px; border-radius: 9px; font-weight: 600; font-size: 1rem; color: var(--ink); background: transparent; }
+  .sentence select option:hover, .sentence select option:focus-visible { background: var(--accent); color: var(--on-accent); }
+  .sentence select option:checked { font-weight: 800; }
+  .sentence select option::checkmark { color: currentColor; }
+}
 .linkbtn { margin-left: 6px; color: var(--accent); font-size: inherit; text-decoration: underline; }
 .ln { width: 48px; height: 20px; flex: none; overflow: visible; }
 .key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: .72rem; color: var(--mute); }
@@ -368,7 +377,11 @@ dialog:not(#card, #overview) > .x { position: sticky; top: calc(var(--xin) - 20p
 .wp.inline:hover { background: var(--ink); color: var(--panel); } /* the card badges again, sitting beside the name in the dialog */
 #card .cat { margin-right: 6px; }
 .dhead.haspic { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 0 18px; align-items: start; margin-bottom: 8px; } /* the portrait in a column of its own, the name, hook and the rest beside it */
-.dpic { width: 120px; margin: 0; }
+.dpic { position: relative; width: 120px; margin: 0; }
+.dpic .wp.inline { position: absolute; right: -8px; bottom: -4px; } /* the round links ride on the portrait's lower corners, so a long name or badge cannot push them onto a line of their own */
+.dpic .wp.inline ~ .wp.inline { right: auto; left: -8px; }
+.dbadges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px calc(var(--xs) + 14px) 6px 0; } /* the group badge sits on its own line under the name, whatever the width */
+.dbadges .cat { margin: 0; }
 .dpic img { display: block; width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 3px solid var(--c, var(--accent)); background: var(--bg); }
 .dpic.cat-center img, .dpic.cat-center .pic { border-color: var(--ink); } /* the hub's own colour is near-black, invisible on the dark theme */
 .dpic .pic.big { width: 120px; height: 120px; border-width: 3px; font-size: 2.4rem; }
@@ -486,4 +499,4 @@ marker.line path, marker.hollow path { fill: none; stroke: var(--c); stroke-widt
 footer .opts { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 2px 10px; font-size: .78rem; }
 footer .opts .ic { width: 1.15em; height: 1.15em; }
 @media (max-width: 27.5em) { footer .opts .lbl { display: none; } } /* too narrow for the word beside the icon (in em, so a larger text size switches sooner); the button keeps its name from aria-label */
-@media (max-width: 480px) { .dhead { position: relative; padding-top: calc(var(--xs) - 4px); } .dtitle .wp.inline { position: absolute; top: calc(var(--xin) - 20px); left: calc(var(--xin) - 24px); } .dtitle .wp.inline ~ .wp.inline { left: calc(var(--xs) + var(--xin) - 18px); } /* the round links sit at the upper left, opposite the close button, and scroll away with the header */ .dhead.haspic { grid-template-columns: 1fr; justify-items: center; } .dhead.haspic .dtext { justify-self: stretch; margin-top: 8px; } } /* on a phone the portrait sits above the name instead of squeezing the text */
+@media (max-width: 480px) { .dhead.haspic { grid-template-columns: 1fr; justify-items: center; } .dhead.haspic .dtext { justify-self: stretch; margin-top: 8px; } } /* on a phone the portrait sits above the name instead of squeezing the text */
