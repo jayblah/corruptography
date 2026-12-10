@@ -400,7 +400,7 @@ dialog:not(#card, #overview) > .x { position: sticky; top: calc(var(--xin) - 20p
 .hint { color: var(--mute); }
 .cat { display: inline-block; font-size: .78rem; padding: 2px 10px; border-radius: 999px; margin-bottom: 8px; color: var(--t); background: color-mix(in srgb, var(--c) 20%, var(--panel)); border: 2px solid var(--c); font-weight: 700; }
 
-.dsec { margin: 14px 0; padding-left: 10px; border-left: 2px solid var(--line); }
+.dsec { margin: 16px 0; } /* a section is its heading (arrow, icon, name) and the text under it; no rail beside it, so the text keeps its width */
 .dsec > summary.h { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; cursor: pointer; list-style: none; }
 .dsec > summary.h::-webkit-details-marker { display: none; }
 .dsec > summary.h::before { content: "\25BE"; flex: none; width: 1em; font-size: .9rem; } /* a small down arrow, turned right when the section is closed */
