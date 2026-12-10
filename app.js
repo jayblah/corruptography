@@ -413,9 +413,11 @@
   const showCount = (k, ids = []) => {
     const named = ids.filter(id => id !== HUB);
     $('#scount').textContent = countPhrase(k === null ? TOTAL - 1 : named.length);
-    $('#count').innerHTML = k === null || named.length > MAX_NAMES ? ''
+    // the result line: the matches by name (a few), or none; a Reset link ends it whenever a filter or a search is on
+    const list = named.length > MAX_NAMES ? ''
       : !named.length ? '<span>No matches. Choose anything in a blank, or change the search.</span>'
       : LIST.format(named.map(id => `<button type="button" class="linkbtn" data-go="${esc(id)}">${esc(N[id].name)}</button>`));
+    $('#count').innerHTML = k === null ? '' : `${list}${list ? ' ' : ''}<button type="button" class="linkbtn rst" data-resetfilter>Reset</button>`;
   };
   const filterActive = () => sel.size > 0 || !!term.trim();
   function applyFilter() {
@@ -557,12 +559,13 @@
   }
   // ---------- overview: every card and link on one page ----------
   // One dot per card on a ring, grouped by category, with every link as a thin line (the hub's own links are fainter, there are dozens).
-  // Hovering or focusing a dot draws its links bold and names its neighbours; selecting it opens the card. Dots the filters or the search leave out are faded.
+  // Hovering or focusing a dot draws its links bold and names its neighbours; clicking it selects it, and its balloon opens the card. Dots the filters or the search leave out are faded.
   const overview = $('#overview'), ovMap = $('#ovMap'), ovCap = $('#ovCap');
   const OV = { size: 720, cx: 360, cy: 360, ring: 262, inner: 214 };
   const OV_BASE = { x: -40, y: 40, w: OV.size + 80, h: OV.size - 80 }, OV_ZMAX = 4; // the whole drawing in its own units, and the most the reader can zoom in
   let ovPos = {}, ovRank = {}, ovView = { z: 1, x: OV_BASE.x + OV_BASE.w / 2, y: OV_BASE.y + OV_BASE.h / 2 }, ovFrame = 0, ovDrag = null, ovSuppress = false;
-  let ovHeld = null; // a person whose links stay lit while nothing is hovered (opened from a card's Connections)
+  let ovHeld = null; // a person whose links stay lit while nothing is hovered (selected, or opened from a card's Connections)
+  let ovSel = null; // the selected dot: it wears a ring and keeps its balloon until another dot, empty space or Reset is chosen
   const OV_IDLE = ''; // the caption names the dot under the pointer, and is empty otherwise (the how-to is in the folded help)
   const f1 = x => x.toFixed(1);
   function renderOverview() {
@@ -598,7 +601,7 @@
     ovView = { z: 1, x: OV_BASE.x + OV_BASE.w / 2, y: OV_BASE.y + OV_BASE.h / 2 };
     ovApply();
     $('#ovKey').innerHTML = ovKeyHtml();
-    ovHeld = null; ovMap.classList.remove('focus'); ovCap.textContent = OV_IDLE;
+    ovHeld = null; ovSel = null; ovMap.classList.remove('focus'); ovCap.textContent = OV_IDLE;
   }
   // Zoom and pan: the view is a window on the drawing (its centre and a zoom from 1 to 8). Dots, names and lines keep a steady size on the screen,
   // and the more the reader zooms in, the more names are shown.
@@ -636,6 +639,7 @@
       g.classList.toggle('lbl', keep.has(g));
     });
     ovZoomEl.value = v.z; ovZoomEl.setAttribute('aria-valuetext', `${Math.round(v.z * 100)} percent`);
+    if (ovSel) ovRestore(); // the selected dot's balloon follows it as the view moves
   }
   const ovLater = () => { cancelAnimationFrame(ovFrame); ovFrame = requestAnimationFrame(ovApply); };
   const ovToDrawing = (cx, cy) => new DOMPoint(cx, cy).matrixTransform(ovSvg().getScreenCTM().inverse());
@@ -651,7 +655,7 @@
   ovZoomEl.addEventListener('input', () => ovSetZoom(+ovZoomEl.value));
   $('#ovIn').addEventListener('click', () => ovSetZoom(ovView.z + .75));
   $('#ovOut').addEventListener('click', () => ovSetZoom(ovView.z - .75));
-  $('#ovReset').addEventListener('click', () => { ovView = { z: 1, x: OV_BASE.x + OV_BASE.w / 2, y: OV_BASE.y + OV_BASE.h / 2 }; ovHeld = null; ovFocus(null); ovHideBalloon(); ovApply(); });
+  $('#ovReset').addEventListener('click', () => { ovView = { z: 1, x: OV_BASE.x + OV_BASE.w / 2, y: OV_BASE.y + OV_BASE.h / 2 }; ovClear(); ovApply(); });
   // dragging moves a zoomed view; a drag that ends on a dot must not open it
   // a finger or a mouse drags a zoomed view; two fingers pinch it. A drag that ends on a dot must not open it.
   const ovPtrs = new Map();
@@ -693,7 +697,22 @@
   const ovBalloon = $('#ovBalloon'), BALLOON = 96, TIP = 13;
   let ovHideTimer = 0;
   const ovHideBalloon = () => { clearTimeout(ovHideTimer); ovBalloon.hidden = true; };
-  const ovHideSoon = () => { clearTimeout(ovHideTimer); ovHideTimer = setTimeout(() => { ovFocus(ovHeld); ovHideBalloon(); }, 150); }; // a short grace, so the pointer can cross the gap from the dot to the balloon
+  const ovHideSoon = () => { clearTimeout(ovHideTimer); ovHideTimer = setTimeout(() => { ovFocus(ovHeld); ovRestore(); }, 150); }; // a short grace, so the pointer can cross the gap from the dot to the balloon; then the selected dot's balloon is back, or none
+  // the selected dot's balloon, if the dot is in view; otherwise none
+  function ovRestore() {
+    clearTimeout(ovHideTimer);
+    const g = ovSel && ovMap.querySelector(`.ovn[data-id="${CSS.escape(ovSel)}"]`), svg = ovSvg();
+    if (g && svg) { const c = g.querySelector('circle').getBoundingClientRect(), r = svg.getBoundingClientRect(); if (c.left >= r.left && c.right <= r.right && c.top >= r.top && c.bottom <= r.bottom) { ovShowBalloon(g); return; } }
+    ovHideBalloon();
+  }
+  // choosing a dot rings it, keeps its links lit and keeps its balloon; the balloon opens the card
+  function ovSelect(id) {
+    ovSel = id; ovHeld = id;
+    ovMap.querySelectorAll('.ovn.sel').forEach(x => x.classList.remove('sel'));
+    const g = ovMap.querySelector(`.ovn[data-id="${CSS.escape(id)}"]`); if (g) g.classList.add('sel');
+    ovFocus(id); ovRestore();
+  }
+  function ovClear() { ovSel = null; ovHeld = null; ovMap.querySelectorAll('.ovn.sel').forEach(x => x.classList.remove('sel')); ovFocus(null); ovHideBalloon(); }
   const ovShowBalloon = g => {
     clearTimeout(ovHideTimer);
     const id = g.dataset.id, c = g.querySelector('circle').getBoundingClientRect(), w = ovBalloon.parentElement.getBoundingClientRect();
@@ -709,25 +728,23 @@
   };
   ['mouseover', 'focusin'].forEach(t => ovMap.addEventListener(t, e => { const g = ovNode(e.target); if (g) { ovFocus(g.dataset.id); ovShowBalloon(g); } }));
   ['mouseout', 'focusout'].forEach(t => ovMap.addEventListener(t, e => { if (ovNode(e.target) && !ovNode(e.relatedTarget)) ovHideSoon(); }));
-  // a touch clears a balloon the touch itself raised; the tap on a dot opens its card
-  ovMap.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') ovHideBalloon(); }, { passive: true });
   // the balloon is a way into the card: it stays while the pointer crosses from the dot to it, and a click on it opens the card
   ovBalloon.addEventListener('mouseenter', () => clearTimeout(ovHideTimer));
   ovBalloon.addEventListener('mouseleave', () => ovHideSoon());
   ovBalloon.addEventListener('click', () => { const id = ovBalloon.dataset.id; if (id) ovOpen({ dataset: { id } }); });
   // A card chosen on the Corruptograph opens over it (as a modal, so it sits above it); closing the card leaves it open.
   const ovOpen = g => {
-    const id = g.dataset.id;
-    ovHideBalloon();
+    const id = g.dataset.id; // the balloon stays under the card, so closing the card returns to the selected dot
     if (cardDlg.open && !cardDlg.matches(':modal')) { cardDlg.addEventListener('close', () => pin(id), { once: true }); cardDlg.close(); } // a card open beside the map is closed first, to reopen as a modal
     else pin(id);
   };
-  ovMap.addEventListener('click', e => { const g = ovNode(e.target); if (g && !ovSuppress) ovOpen(g); });
-  ovMap.addEventListener('keydown', e => { const g = ovNode(e.target); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ovOpen(g); } });
+  // a click on a dot selects it; a click on empty space lets go. The card opens from the balloon (or from Enter on a dot that is already selected).
+  ovMap.addEventListener('click', e => { if (ovSuppress) return; const g = ovNode(e.target); if (g) ovSelect(g.dataset.id); else ovClear(); });
+  ovMap.addEventListener('keydown', e => { const g = ovNode(e.target); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (ovSel === g.dataset.id) ovOpen(g); else ovSelect(g.dataset.id); } });
   // open the Corruptograph, with one person's links held lit when a card's Connections asked for them
   function openOverview(id) {
     if (overview.open) { if (cardDlg.open) cardDlg.close(); } else { renderOverview(); openModal(overview); }
-    if (id) { ovHeld = id; ovFocus(id); }
+    if (id) ovSelect(id);
   }
   const toggleOverview = () => { if (overview.open) overview.close(); else openOverview(); };
   $('#overviewBtn').addEventListener('click', toggleOverview);
@@ -787,6 +804,7 @@
   document.addEventListener('click', e => {
     if (e.target.closest('#overviewBtn')) return; // the Corruptograph button opens the overview and nothing else, though it sits on the hub card
     if (e.target.closest('.sentence')) return; // choosing in a blank does not open the card
+    if (e.target.closest('[data-resetfilter]')) { sel.clear(); setTerm(''); syncButtons(); clearSelection(); return; } // every blank back to anything, the search cleared
     if (e.target.closest('[data-toggleall]')) { const open = !sections().some(d => d.open); sections().forEach(d => { d.open = open; }); syncToggleAll(); return; }
     const onOv = e.target.closest('[data-ov]');
     if (onOv) { openOverview(onOv.dataset.ov); return; } // a card's Connections: light them on the Corruptograph

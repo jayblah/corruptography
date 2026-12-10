@@ -67,7 +67,10 @@ frame.addEventListener('load', async () => {
       check('Money choice spotlights the cards that carry it', shown() === moneyExpected, `${shown()} shown, expected ${moneyExpected}`);
       const found = moneyExpected - 1; // the hub is always shown and is not counted
       check('the sentence counts the people who match', $('#scount').textContent === (found === 0 ? 'no one got' : found === 1 ? 'this person got' : `these ${found} people each got`), $('#scount').textContent);
-      check('the result line names the matches when there are a few and is empty for many', ($('#count').textContent === '') === (found > 8), $('#count').textContent);
+      check('the result line names the matches when there are a few and ends with a Reset link', ($$('#count [data-go]').length > 0) === (found > 0 && found <= 8) && !!$('#count [data-resetfilter]') && $('#count').lastElementChild.hasAttribute('data-resetfilter'), $('#count').textContent);
+      $('#count [data-resetfilter]').click();
+      check('the Reset link puts every blank back to anything', dimmed() === 0 && $('#count').textContent === '' && [...$$('.sentence select.slot:not(.who)')].every(m => m.value === ''));
+      pick('fund').click();
       clearAll();
       check('anything in every blank leaves no status line', dimmed() === 0 && $('#count').textContent === '');
       pick('fund').click();
@@ -266,20 +269,27 @@ frame.addEventListener('load', async () => {
     await wait(250);
     check('moving from the dot onto its balloon keeps the balloon', !$('#ovBalloon').hidden);
     check('the balloon takes the pointer and shows it', win.getComputedStyle($('#ovBalloon')).pointerEvents !== 'none' && win.getComputedStyle($('#ovBalloon')).cursor === 'pointer');
+    ovDot.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+    check('clicking a dot selects it: a ring, its links lit, its balloon up, and no card yet', ovDot.classList.contains('sel') && !$('#ovBalloon').hidden && $('#ovMap').classList.contains('focus') && !$('#card').open);
+    ovDot.dispatchEvent(new win.MouseEvent('mouseout', { bubbles: true, relatedTarget: $('#ovMap') }));
+    await wait(250);
+    check('the selected dot keeps its balloon and ring when the pointer leaves', !$('#ovBalloon').hidden && ovDot.classList.contains('sel') && $('#ovBalloon').dataset.id === ovId);
     $('#ovBalloon').click();
-    check('clicking the balloon opens that card over the Corruptograph, and the balloon goes', $('#overview').open && $('#card').open && $('#card').matches(':modal') && $('#cardTitle').textContent === N[ovId].name && $('#ovBalloon').hidden);
+    check('clicking the balloon opens that card over the Corruptograph', $('#overview').open && $('#card').open && $('#card').matches(':modal') && $('#cardTitle').textContent === N[ovId].name);
     $('#card').close();
-    check('closing the card returns to the Corruptograph', $('#overview').open && !$('#card').open);
-    ovDot.dispatchEvent(new win.MouseEvent('mouseover', { bubbles: true }));
-    ovDot.dispatchEvent(new win.PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 11, clientX: 5, clientY: 5 }));
-    check('a touch clears the balloon', $('#ovBalloon').hidden);
-    ovDot.dispatchEvent(new win.PointerEvent('pointerup', { bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 11, clientX: 5, clientY: 5 }));
+    check('closing the card returns to the Corruptograph, the dot still selected', $('#overview').open && !$('#card').open && ovDot.classList.contains('sel') && !$('#ovBalloon').hidden);
+    $('#ovMap svg').dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+    check('a click on empty space lets go of the selection', !ovDot.classList.contains('sel') && $('#ovBalloon').hidden && !$('#ovMap').classList.contains('focus'));
     ovDot.dispatchEvent(new win.Event('focusin', { bubbles: true }));
     check('focusing a dot draws its links bold', $$('#ovMap .ovedge.hot').length > 0 && $('#ovMap').classList.contains('focus'));
-    ovDot.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
-    check('selecting a dot opens that card over the overview', $('#overview').open && $('#card').open && $('#card').matches(':modal') && $('#cardTitle').textContent === N[ovDot.dataset.id].name);
+    ovDot.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    check('Enter on a dot selects it first', ovDot.classList.contains('sel') && !$('#card').open);
+    ovDot.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    check('Enter on the selected dot opens its card over the overview', $('#overview').open && $('#card').open && $('#card').matches(':modal') && $('#cardTitle').textContent === N[ovId].name);
     $('#card').close();
     check('closing the card leaves the overview open', $('#overview').open && !$('#card').open);
+    $('#ovReset').click();
+    check('Reset lets go of the selection too', !ovDot.classList.contains('sel') && $('#ovBalloon').hidden);
     $('#overview').close(); // the overview is done with; the last test walks every card's details
     // no bullet in any card's details is cut at an abbreviation ("Corp." then "II") or starts with a Roman numeral
     const cutBullets = [];
