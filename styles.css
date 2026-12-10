@@ -318,13 +318,14 @@ dialog:not(#card, #overview) > .x { position: sticky; top: calc(var(--xin) - 20p
 .ovn.sel circle { stroke: var(--ink); stroke-width: 3.5; vector-effect: non-scaling-stroke; } /* the selected dot wears a ring */
 .ovlbl { display: none; font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: var(--panel); stroke-linejoin: round; cursor: pointer; } /* the name is part of its dot: it takes the click and the pointer cursor; size and halo are set from script, so a name stays the same size as the view zooms */
 #ovMap.focus .ovn { opacity: .25; }
-#ovMap.focus .ovn.nb, #ovMap.focus .ovn.hot { opacity: 1; }
+#ovMap.focus .ovn.nb, #ovMap.focus .ovn.hot, #ovMap.focus .ovn.sel { opacity: 1; } /* the selected dot stays whole while another is hovered */
 #ovMap.focus .ovedge { opacity: .06; }
 #ovMap.focus .ovedge.hot { opacity: .95; stroke: var(--ink); stroke-width: 2; }
 #ovMap.focus .ovedge.flow.hot { stroke: var(--flow); }
 .ovn.hot .ovlbl, .ovn.nb .ovlbl, .ovn.lbl .ovlbl { display: block; }
 .ovn.off .ovlbl, #ovMap.focus .ovn:not(.hot):not(.nb) .ovlbl { display: none; } /* a dimmed dot keeps no name: it would be too faint to read */
 .ovn.nb .ovlbl { font-weight: 400; }
+#ovMap .ovn.ballooned .ovlbl { display: none; }
 .ovkey { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
 @media (max-width: 640px) { .ovkey { flex-direction: row; flex-wrap: wrap; gap: 4px 14px; } }
 .ovkey i { display: inline-block; width: .8em; height: .8em; margin-right: 5px; border-radius: 50%; background: var(--c); vertical-align: -1px; }
@@ -400,6 +401,9 @@ dialog:not(#card, #overview) > .x { position: sticky; top: calc(var(--xin) - 20p
 .ovballoon .pic { display: flex; width: 100%; height: 100%; margin: 0; border: 0; border-radius: 50%; font-size: 2rem; }
 .ovballoon::after { content: ""; position: absolute; left: var(--tip, 50%); bottom: -16px; margin-left: -10px; border: 10px solid transparent; border-top: 13px solid var(--c); border-bottom: 0; }
 .ovballoon.below::after { bottom: auto; top: -16px; border-top: 0; border-bottom: 13px solid var(--c); }
+.ovballoon.left::after, .ovballoon.right::after { bottom: auto; top: var(--tip, 50%); margin: -10px 0 0; } /* beside the dot: the tip is on the side facing it */
+.ovballoon.right::after { left: -16px; border: 10px solid transparent; border-left: 0; border-right: 13px solid var(--c); }
+.ovballoon.left::after { left: auto; right: -16px; border: 10px solid transparent; border-right: 0; border-left: 13px solid var(--c); }
 .groups { display: grid; gap: 14px; }
 .grp h3 { margin: 0 0 6px; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink); }
 .grp h3 .n { color: var(--mute); font-weight: 400; }
