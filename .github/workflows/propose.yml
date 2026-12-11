@@ -1,0 +1,57 @@
+name: Propose cards from the decision log
+
+# When a change to ingest-log/ reaches main (or someone presses Run workflow), read the leads marked `add`, pair each pardon with the person's FEC gifts under the rules in
+# ingest/propose.js, and open a DRAFT pull request with the proposed card, connection and sources. It never merges: the owner reviews and merges, as with any pull request.
+# One-time setup by the owner: Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests". The FEC_API_KEY repository secret is used if set.
+on:
+  push:
+    branches: [main]
+    paths: ['ingest-log/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write        # push the proposal branch
+  pull-requests: write   # open the draft pull request
+  actions: write         # a pull request opened by this token does not start the checks by itself, so this job starts them
+  issues: write          # when no lead can be proposed, say why in an issue instead of staying silent
+
+concurrency:
+  group: propose
+  cancel-in-progress: false
+
+jobs:
+  propose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: 22 }
+      - name: Pair the leads marked add
+        run: node ingest/propose.js --apply
+        env:
+          FEC_API_KEY: ${{ secrets.FEC_API_KEY }}
+      - name: The result must pass the same data check as any change
+        run: node tools/check.js
+      - name: Open a draft pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Nothing to propose."
+            if grep -q "Not proposed" ingest/proposal.md; then
+              gh label create proposal --color 0e8a16 --description "The proposal job's findings" 2>/dev/null || true
+              gh issue create --label proposal --title "Proposal job: no lead could be proposed, $(date -u +%F)" --body-file ingest/proposal.md
+            fi
+            exit 0
+          fi
+          branch="proposal/$(date -u +%Y%m%d-%H%M)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add -A
+          git commit -m "Proposal from the decision log: pardons paired with FEC gifts"
+          git push origin "$branch"
+          gh pr create --draft --base main --head "$branch" --title "Proposal from the decision log, $(date -u +%F)" --body-file ingest/proposal.md
+          # the checks do not start on a pull request this token opened: start them on the branch (they report on the same commit)
+          gh workflow run checks.yml --ref "$branch"

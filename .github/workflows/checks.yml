@@ -20,6 +20,8 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version: 20 }
       - run: node tools/check.js
+      - name: The proposal engine's rules and a whole run in a scratch copy
+        run: node tests/propose.js
 
   page:
     name: Page works in a browser
