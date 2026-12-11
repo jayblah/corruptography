@@ -374,6 +374,16 @@
   };
   // a strip fades only at an end that has more pills beyond it, so the fade says which way to swipe (the CSS reads --fl and --fr)
   const fadeEnds = box => { const x = box.scrollLeft; box.style.setProperty('--fl', x > 2 ? '22px' : '0px'); box.style.setProperty('--fr', x + box.clientWidth < box.scrollWidth - 2 ? '22px' : '0px'); };
+  // The Back to top button: it shows after about two screens of scrolling. Where the bottom strip is a full-width row to swipe (a phone), the button steps aside while it is up;
+  // on a wide screen the pills are centred and the button sits in the corner, so it stays.
+  const toTop = $('#toTop'), STRIP_ROW = matchMedia('(pointer: coarse), (max-width: 700px)');
+  function syncToTop() { toTop.classList.toggle('show', viewEl.scrollTop > viewEl.clientHeight * 1.5 && !(STRIP_ROW.matches && !offDown.hidden)); }
+  viewEl.addEventListener('scroll', syncToTop, { passive: true });
+  toTop.addEventListener('click', () => {
+    const calm = on('motion') || matchMedia('(prefers-reduced-motion: reduce)').matches; // Options: reduce motion
+    viewEl.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+    const first = viewEl.querySelector('.card .n'); if (first) first.focus({ preventScroll: true }); // the button hides, so focus moves to the first card
+  });
   function showOffscreen() {
     const up = [], down = [];
     if (offFor && !pinned) { // a pinned card has its dialog open: no strips behind it
@@ -393,6 +403,7 @@
       fadeEnds(box);
     };
     fill(offUp, up, true); fill(offDown, down, false);
+    syncToTop();
     const pills = {};
     [offUp, offDown].forEach(box => box.querySelectorAll('[data-pill]').forEach(p => { pills[p.dataset.pill] = p; }));
     return pills;
