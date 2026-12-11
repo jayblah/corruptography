@@ -13,7 +13,7 @@ const path = require('path');
   await page.evaluate(() => document.getElementById('overviewBtn').click()); // the page draws the Corruptograph when it opens
   await page.waitForSelector('#ovMap svg .ovn');
   await page.waitForTimeout(300);
-  await page.evaluate(() => { // script may set styles; the page's policy only blocks inline style attributes in the markup
+  const rects = await page.evaluate(() => { // script may set styles; the page's policy only blocks inline style attributes in the markup
     const set = (el, css) => { Object.assign(el.style, css); return el; };
     const tagline = document.querySelector('.tagline').textContent.trim();
 
@@ -31,7 +31,7 @@ const path = require('path');
       const flow = p.classList.contains('flow');
       set(p, { strokeWidth: flow ? '2.4px' : '1.3px', opacity: flow ? '.95' : p.classList.contains('hub') ? '.2' : '.45' });
     });
-    set(svg, { width: '640px', height: '512px', display: 'block' });
+    set(svg, { width: '696px', height: '557px', display: 'block', marginLeft: '-7px' }); // sized and nudged so the dots end the same 64px from the right edge as the text starts from the left
 
     const side = (tag, css, text) => set(Object.assign(document.createElement(tag), { textContent: text }), css);
     // the name, with the Corruptograph's icon (three joined dots, which reads as an A) in place of the "a"
@@ -59,7 +59,11 @@ const path = require('path');
     set(document.body, { margin: '0', overflow: 'hidden' });
     document.body.replaceChildren(root);
     document.documentElement.style.overflow = 'hidden';
+    const box = el => { const r = el.getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom) }; };
+    const dots = [...svg.querySelectorAll('circle')].map(box), ink = { l: Math.min(...dots.map(d => d.l)), r: Math.max(...dots.map(d => d.r)), t: Math.min(...dots.map(d => d.t)), b: Math.max(...dots.map(d => d.b)) };
+    return { children: [...left.children].map(box), ring: box(svg), ink }; // for SOCIAL_DEBUG: where everything sits
   });
+  if (process.env.SOCIAL_DEBUG) console.log(JSON.stringify(rects));
   await page.waitForTimeout(300);
   await page.screenshot({ path: path.resolve(__dirname, '..', 'static', 'social.png') });
   await browser.close();
