@@ -181,6 +181,8 @@ for (const f of fs.readdirSync('maps')) if (!DIRECTORY.some(p => p.href === `./m
 // the source audit trail: every source on a card has a row in sources-log/, and none comes from an aggregator (see sources-log.js)
 const sourcesLog = require('./sources-log');
 sourcesLog.check().forEach(m => problems.push(m));
+// the decision log: every map has an ingest-log/<map>.txt and every line in it is well formed (see ingest/log.js)
+require('../ingest/log.js').problems(PAGES).forEach(m => problems.push(m));
 const syndicated = sourcesLog.syndicationCount();
 // the owner wants the money line in the hook: a card whose details carry a dollar figure should have one in its hook too (a note, not a failure)
 const hookNoMoney = PAGES.flatMap(pg => { const D = loadData(pg.data); return Object.entries(D.nodes).filter(([id, n]) => id !== D.hub && /\$\d/.test([n.fund, n.settle, n.foreign, n.gov && n.gov.text, n.story].filter(Boolean).join(' ')) && !/\$\d|\d+%/.test(n.hook || '')).map(([id]) => `${pg.data.slice(5, -3)}:${id}`); });

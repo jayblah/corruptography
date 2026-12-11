@@ -19,6 +19,7 @@ const { loadData, PAGES } = require('../tools/data-loader.js');
 
 process.chdir(path.resolve(__dirname, '..'));
 const { get } = require('./common.js');
+const declog = require('./log.js');
 const SNAPSHOT = process.env.SNAPSHOT || path.join(__dirname, 'snapshot.json');
 const out = [];
 const say = (...lines) => out.push(...lines);
@@ -39,6 +40,16 @@ const cycles = [...new Set([cycleOf(new Date(cutoff)), cycleOf(new Date())])];
 // The shared DEMO_KEY allows about 30 requests an hour, so wait and retry once when the FEC says 429.
 const fecJson = async url => { try { return await json(url); } catch (e) { if (!/^429/.test(e.message)) throw e; await new Promise(r => setTimeout(r, 40000)); return json(url); } };
 const row = cells => `| ${cells.join(' | ')} |`;
+// The decision log (ingest-log/<map>.txt, see log.js): a lead with a decision is not listed again, and every lead listed is printed at the end as a line to paste into the log.
+const TODAY = new Date().toISOString().slice(0, 10);
+const LOG = { decided: new Set(), leads: new Map() };
+const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const lead = (key, date, summary) => { // false when the owner has already decided it; a record with no id of its own cannot be logged and is always listed
+  if (/undefined|null/.test(key)) return true;
+  if (LOG.decided.has(key)) return false;
+  if (!LOG.leads.has(key)) LOG.leads.set(key, { date: TODAY, key, summary: `${summary} (${date})` });
+  return true;
+};
 
 // ---------- USAspending: contracts ----------
 async function contracts(DATA, cfg) {
@@ -75,7 +86,7 @@ async function donors(DATA, list) {
           if (!re.test(r.contributor_name || '')) continue; // the name search also returns similar names
           if (who.employer && !new RegExp(who.employer, 'i').test(r.contributor_employer || '')) continue;
           if (who.min && r.contribution_receipt_amount < who.min) continue; // a common name draws many small gifts from other people
-          if (r.contribution_receipt_date >= cutoff) rows.push(row([r.contribution_receipt_date, who.name, `${r.contribution_receipt_amount < 0 ? '-' : ''}${usd(Math.abs(r.contribution_receipt_amount))}${memoNote(r)}`, r.committee.name, r.contributor_employer || '']));
+          if (r.contribution_receipt_date >= cutoff && lead(`fec:${r.sub_id}`, r.contribution_receipt_date, `${who.name} gave ${usd(Math.abs(r.contribution_receipt_amount))} to ${r.committee.name}`)) rows.push(row([r.contribution_receipt_date, who.name, `${r.contribution_receipt_amount < 0 ? '-' : ''}${usd(Math.abs(r.contribution_receipt_amount))}${memoNote(r)}`, r.committee.name, r.contributor_employer || '']));
         }
       }
     } catch (e) { failed.push(`${who.name}: ${e.message}`); } // one failed lookup does not drop the others
@@ -105,6 +116,7 @@ async function lobbying(DATA, list) {
       for (const f of d.results) {
         if (f.dt_posted.slice(0, 10) < cutoff || seen.has(f.filing_uuid)) continue;
         seen.add(f.filing_uuid);
+        if (!lead(`lda:${f.filing_uuid}`, f.dt_posted.slice(0, 10), `${f.registrant.name} filed for ${f.client.name}, ${f.filing_type_display}`)) continue;
         const money = f.income ? `income ${usd(+f.income)}` : f.expenses ? `expenses ${usd(+f.expenses)}` : '';
         const issues = [...new Set((f.lobbying_activities || []).map(a => a.general_issue_code_display))].join('; ');
         rows.push(row([f.dt_posted.slice(0, 10), f.registrant.name, f.client.name, `${f.filing_type_display}, ${f.filing_period_display}`, money, issues, `[filing](${f.filing_document_url})`]));
@@ -135,7 +147,7 @@ async function filings(DATA, list) {
     const r = (await sec(`https://data.sec.gov/submissions/CIK${String(t.cik_str).padStart(10, '0')}.json`)).filings.recent;
     const mine = [];
     r.form.forEach((form, i) => {
-      if (r.filingDate[i] >= cutoff && SEC_FORMS.test(form)) mine.push(row([r.filingDate[i], `${t.title} (${t.ticker})`, form, `[filing](https://www.sec.gov/Archives/edgar/data/${t.cik_str}/${r.accessionNumber[i].replace(/-/g, '')}/${r.primaryDocument[i]})`]));
+      if (r.filingDate[i] >= cutoff && SEC_FORMS.test(form) && lead(`sec:${r.accessionNumber[i]}`, r.filingDate[i], `${t.title} (${t.ticker}) filing, Form ${form}`)) mine.push(row([r.filingDate[i], `${t.title} (${t.ticker})`, form, `[filing](https://www.sec.gov/Archives/edgar/data/${t.cik_str}/${r.accessionNumber[i].replace(/-/g, '')}/${r.primaryDocument[i]})`]));
     });
     rows.push(...mine.slice(0, 25));
     if (mine.length > 25) extra.push(row([`${mine.length - 25} more for ${t.ticker} not shown`, '', '', ''])); // after the dated rows, not sorted in among them
@@ -156,7 +168,8 @@ async function clemency(DATA) {
     const date = new Date(m[1] + ' 12:00:00 UTC').toISOString().slice(0, 10);
     if (date < cutoff) continue;
     for (const t of m[3].matchAll(/<tr><td[^>]*>(?:<a[^>]*>)?([^<]+)/g)) {
-      const name = t[1].trim();
+      const name = t[1].replace(/&nbsp;|&#160;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim().replace(/,? (?:fka|aka|a\/k\/a|f\/k\/a) .*$/i, ''); // the page's own spacing and "also known as" notes are not part of the name
+      if (!lead(`doj:${date}:${slug(name)}`, date, `${name}, ${m[2].trim()}`)) continue;
       rows.push(row([date, m[2].trim(), name, known.has(nameKey(nameWords(name))) ? 'on the map' : 'not on the map']));
     }
   }
@@ -179,6 +192,7 @@ async function committees(DATA, list) {
         d.results.forEach(r => got.set(r.sub_id || `${cy}:${r.contribution_receipt_date}:${r.contributor_name}:${r.contribution_receipt_amount}`, r));
       }
       const rows = [...got.values()].sort((x, y) => y.contribution_receipt_date.localeCompare(x.contribution_receipt_date))
+        .filter(r => lead(`fec:${r.sub_id}`, r.contribution_receipt_date, `${r.contributor_name} gave ${usd(r.contribution_receipt_amount)} to ${c.name}`))
         .map(r => row([r.contribution_receipt_date, r.contributor_name, usd(r.contribution_receipt_amount) + memoNote(r), r.contributor_employer || '', onMap(r.contributor_name || '') ? 'on the map' : 'not on the map']));
       say(rows.length ? ['Last 90 days:', '', '| Date | Donor | Amount | Employer on filing | |', '|---|---|---|---|---|', ...rows].join('\n') : 'No gifts that size in the last 90 days.', '',
         'Look at the names that are not on the map: a donor with a pending government decision may belong on it.', '');
@@ -259,6 +273,7 @@ function coverage(DATA) {
   const next = {};
   for (const page of PAGES) {
     const DATA = loadData(page.data), cfg = DATA.ingest || {}, after = {};
+    LOG.decided = declog.decidedKeys(declog.load(page.data)); LOG.leads = new Map();
     say(`## ${DATA.nodes[DATA.hub].name}`, '');
     const steps = [];
     if (cfg.contracts) steps.push(['contracts', () => contracts(DATA, cfg.contracts)]);
@@ -270,6 +285,10 @@ function coverage(DATA) {
     steps.push(['wikipedia', () => wikipedia(DATA, saved[page.data], after)], ['sourceLinks', () => sourceLinks(DATA)], ['coverage', () => coverage(DATA)]);
     for (const [name, run] of steps) {
       try { await run(); } catch (e) { say(`_${name} could not run: ${e.message}_`, ''); }
+    }
+    if (LOG.leads.size) {
+      const lines = [...LOG.leads.values()].map(declog.newLine), shown = lines.slice(0, 60);
+      say('### New leads to decide', '', `Paste the lines you decide on into ingest-log/${path.basename(page.data, '.js')}.txt, with a decision (add, fold, skip or later) and a few words of reason. A lead with no line there is listed again next week.`, '', '```', ...shown, '```', ...(lines.length > 60 ? [`${lines.length - 60} more leads are in the tables above.`] : []), '');
     }
     next[page.data] = after.snapshot || saved[page.data] || {};
   }
