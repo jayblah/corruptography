@@ -106,6 +106,10 @@ header { background: var(--panel); border-bottom: 1px solid var(--line); padding
 h1 { font-size: 1.9rem; line-height: 1.1; margin: 0; }
 .vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; } /* read by screen readers and search engines, not shown */
 h1 a { color: inherit; text-decoration: none; }
+.la { display: inline-block; } /* the "a" of the name is the Corruptograph icon; the letter itself stays in the page, hidden, so screen readers, search and the link's name still say Corruptography */
+.ica { width: .78em; height: .78em; margin: 0 .03em; vertical-align: baseline; overflow: visible; fill: currentColor; transform: rotate(-9deg); transform-origin: 50% 85%; }
+.ica path { fill: none; stroke: currentColor; stroke-width: 3.3; stroke-linecap: round; }
+.tm { font-size: .44em; font-weight: 500; vertical-align: 1em; margin-left: .16em; }
 .tagline { margin: 0; color: var(--mute); font-size: .85rem; }
 .ver { font: inherit; font-size: .75rem; font-weight: 700; padding: 2px 8px; border: 0; border-radius: 99px; background: var(--accent); color: var(--on-accent); align-self: center; cursor: pointer; }
 #updatesBody h3 { margin: 14px 0 4px; font-size: .95rem; }
