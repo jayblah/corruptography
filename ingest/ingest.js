@@ -168,7 +168,7 @@ async function clemency(DATA) {
     const date = new Date(m[1] + ' 12:00:00 UTC').toISOString().slice(0, 10);
     if (date < cutoff) continue;
     for (const t of m[3].matchAll(/<tr><td[^>]*>(?:<a[^>]*>)?([^<]+)/g)) {
-      const name = t[1].trim();
+      const name = t[1].replace(/&nbsp;|&#160;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim().replace(/,? (?:fka|aka|a\/k\/a|f\/k\/a) .*$/i, ''); // the page's own spacing and "also known as" notes are not part of the name
       if (!lead(`doj:${date}:${slug(name)}`, date, `${name}, ${m[2].trim()}`)) continue;
       rows.push(row([date, m[2].trim(), name, known.has(nameKey(nameWords(name))) ? 'on the map' : 'not on the map']));
     }
