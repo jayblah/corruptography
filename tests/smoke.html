@@ -191,10 +191,11 @@ frame.addEventListener('load', async () => {
     await until(() => $('#cardBody h2').textContent === N[DATA.hub].name);
     const hubCons = E.filter(e => e.a === DATA.hub || e.b === DATA.hub).length;
     check('the hub card lists its connections as tiles, grouped by kind of tie', $$('#cardBody .tile').length === hubCons && $$('#cardBody .grp').length >= 1 && !$('#cardBody svg.graph'), `${$$('#cardBody .tile').length} tiles, ${hubCons} connections`);
+    const oldCardClosed = new Promise(done => { $('#card').addEventListener('close', done, { once: true }); setTimeout(done, 1500); }); // the hub card is open: changing the address closes it for a moment, and its close event arrives later
     win.location.hash = '#card=' + pinId;
     await until(() => $('#cardBody h2').textContent === N[pinId].name);
     check('any other card lists its connections as tiles too, with a Show on the Corruptograph button', $$('#cardBody .tile').length === deg(pinId) && !!$('#cardBody [data-ov]'), `${$$('#cardBody .tile').length} tiles, ${deg(pinId)} connections`);
-    await wait(200); // the old card's close event arrives about now
+    await oldCardClosed; await wait(0); // wait for the old card's close event itself, and for the page's handler for it, before looking
     check('a card chosen by changing the address while another is open stays open', $('#card').open && $('#cardBody h2').textContent === N[pinId].name);
     check('the button is the hub\'s own style, in the stack of actions under the name, not folded inside Connections', !!$('#cardBody .dtext > .dactions > .netbtn[data-ov]') && !$('#cardBody details [data-ov]'));
     $('#cardBody [data-ov]').click();
