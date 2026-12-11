@@ -51,9 +51,8 @@ add(T.NEWS, [
   ['kqed.org', 'KQED (public media)'], ['claimsjournal.com', 'Claims Journal (carries the AP)', 'Used for an AP story.'], ['buzzfeednews.com', 'BuzzFeed News (closed 2023)'],
   ['bylinetimes.com', 'Byline Times', 'UK investigative outlet with a clear editorial line.'], ['meduza.io', 'Meduza'], ['legrandcontinent.eu', 'Le Grand Continent'], ['notesfrompoland.com', 'Notes from Poland'],
   ['arabnews.pk', 'Arab News Pakistan', 'Saudi-owned; check anything about Saudi Arabia.'], ['asiatimes.com', 'Asia Times'], ['middleeasteye.net', 'Middle East Eye', 'Editorial line on the region; check each.'],
-  ['cnbc.com', 'CNBC'], ['dlnews.com', 'DL News'],
+  ['cnbc.com', 'CNBC'],
 ]);
-D['dlnews.com'] = [T.TRADE, 'DL News', 'Crypto trade press.'];
 
 add(T.INV, [
   ['donation.watch', 'Donation Watch', "Campaign-finance database built on FEC filings. Ruled reputable by the owner (2026-12-09) and the first place to look for a political gift; it is a database, not an aggregator of outlets. Our bot gets 403, so it is flagged blocked. Cite the FEC record alongside it."],
@@ -65,14 +64,21 @@ add(T.INV, [
   ['insidedefense.com', 'Inside Defense'], ['govciomedia.com', 'GovCIO Media'], ['news.bgov.com', 'Bloomberg Government'], ['executivegov.com', 'ExecutiveGov'], ['bankingdive.com', 'Banking Dive'],
   ['technologyreview.com', 'MIT Technology Review'], ['techpolicy.press', 'Tech Policy Press', 'Nonprofit outlet; used here for a hearing transcript.'], ['theconversation.com', 'The Conversation', 'Academic authors; signed pieces.'],
   ['aip.org', 'American Institute of Physics (FYI)'], ['themarkup.org', 'The Markup'], ['platformer.news', 'Platformer', 'Independent newsletter by a veteran tech reporter.'],
+  // Moved up from advocacy and trade press on 2026-12-10 (the owner's decision after the purge dry run): newsrooms that do their own reporting in a field. Tier 3 already holds CyberScoop, STAT and Breaking Defense.
+  ['motherjones.com', 'Mother Jones', 'Reporting magazine with a progressive line; does original investigations.'], ['theintercept.com', 'The Intercept', 'Investigative outlet with a progressive line.'],
+  ['talkingpointsmemo.com', 'Talking Points Memo', 'Progressive outlet with original reporting.'],
+  ['coindesk.com', 'CoinDesk', 'Crypto news desk with its own reporting.'], ['theblock.co', 'The Block', 'Crypto news desk with its own reporting.'], ['decrypt.co', 'Decrypt', 'Crypto news desk with its own reporting.'],
+  ['dlnews.com', 'DL News', 'Crypto and finance news desk with its own reporting.'],
+  ['deadline.com', 'Deadline', 'Entertainment business news (Penske Media); breaks deal and merger stories.'], ['thewrap.com', 'TheWrap', 'Entertainment business news with its own reporting.'],
+  ['sportico.com', 'Sportico', 'Sports business news (Penske Media).'], ['therealdeal.com', 'The Real Deal', 'Real estate news with its own reporting.'],
 ]);
 
 add(T.TRADE, [
-  ['coindesk.com', 'CoinDesk'], ['theblock.co', 'The Block'], ['decrypt.co', 'Decrypt'], ['cointelegraph.com', 'Cointelegraph', 'Crypto trade press; promotional pieces exist.'],
+  ['cointelegraph.com', 'Cointelegraph', 'Crypto trade press; promotional pieces exist.'],
   ['cryptobriefing.com', 'Crypto Briefing', 'Crypto trade press; lower tier.'], ['beincrypto.com', 'BeInCrypto', 'Crypto trade press; lower tier.'], ['bitcoinist.com', 'Bitcoinist', 'Crypto trade press; lower tier.'],
   ['cryptotimes.io', 'The Crypto Times', 'Crypto trade press; lower tier.'], ['news.bitcoin.com', 'Bitcoin.com News', 'Crypto trade press; owned by Roger Ver\'s former company.'], ['crypto.news', 'Crypto.news', 'Lower tier.'],
   ['coininsider.org', 'CoinInsider', 'Lower tier.'], ['fintechweekly.com', 'FinTech Weekly'], ['benzinga.com', 'Benzinga', 'Market news aggregator; prefer the original report.'],
-  ['therealdeal.com', 'The Real Deal'], ['bisnow.com', 'Bisnow'], ['deadline.com', 'Deadline'], ['thewrap.com', 'TheWrap'], ['dealroom.co', 'Dealroom', 'Deals data and news.'], ['pitchbook.com', 'PitchBook'],
+  ['bisnow.com', 'Bisnow'], ['dealroom.co', 'Dealroom', 'Deals data and news.'], ['pitchbook.com', 'PitchBook'],
   ['investmentnews.com', 'InvestmentNews'], ['pionline.com', 'Pensions & Investments'], ['calcalistech.com', 'Calcalist / CTech'], ['technode.global', 'TechNode Global'], ['theregister.com', 'The Register'],
   ['fastcompany.com', 'Fast Company'], ['athletechnews.com', 'Athletech News'], ['publishersweekly.com', 'Publishers Weekly'], ['kirkusreviews.com', 'Kirkus Reviews'], ['stocktitan.net', 'Stock Titan', 'Aggregates SEC filings; check the filing itself.'],
   ['hoteliermiddleeast.com', 'Hotelier Middle East'], ['tribalbusinessnews.com', 'Tribal Business News'], ['connectingregion.com', 'Connecting Region'], ['sfstandard.com', 'The San Francisco Standard'],
@@ -84,9 +90,9 @@ add(T.ADV, [
   ['citizensforethics.org', 'CREW (Citizens for Responsibility and Ethics in Washington)', 'Nonpartisan-branded ethics watchdog. Documents its findings; one-sided by mission. On your approved list.'],
   ['campaignlegal.org', 'Campaign Legal Center', 'Nonpartisan-branded campaign-finance watchdog. One-sided by mission.'], ['citizen.org', 'Public Citizen', 'Progressive advocacy group; its data work is sourced to USAspending.'],
   ['therevolvingdoorproject.org', 'Revolving Door Project', 'Progressive watchdog.'], ['democracynow.org', 'Democracy Now!', 'Independent progressive news program. Original interviews and reporting, with a clear editorial line. On your approved list.'],
-  ['motherjones.com', 'Mother Jones', 'Reporting magazine with a progressive line; does original investigations.'], ['theintercept.com', 'The Intercept', 'Investigative outlet with a progressive line.'],
+  
   ['commondreams.org', 'Common Dreams', 'Progressive advocacy site that mostly republishes; prefer the original.'], ['jacobin.com', 'Jacobin', 'Socialist magazine; opinion-led.'],
-  ['thedailybeast.com', 'The Daily Beast', 'Mixed reporting and opinion.'], ['huffpost.com', 'HuffPost', 'Mixed reporting and opinion.'], ['talkingpointsmemo.com', 'Talking Points Memo', 'Progressive outlet with original reporting.'],
+  ['thedailybeast.com', 'The Daily Beast', 'Mixed reporting and opinion.'], ['huffpost.com', 'HuffPost', 'Mixed reporting and opinion.'], 
   ['thebulwark.com', 'The Bulwark', 'Anti-Trump conservative outlet; opinion-led.'], ['newrepublic.com', 'The New Republic', 'Opinion magazine.'], ['foxnews.com', 'Fox News', 'Conservative; news desk and opinion differ. Used for reporting on events.'],
   ['washingtontimes.com', 'The Washington Times', 'Conservative paper; news desk reliable on events.'], ['townhall.com', 'Townhall', 'Conservative opinion site.'], ['christianitytoday.com', 'Christianity Today'], ['ncronline.org', 'National Catholic Reporter'],
   ['interfaithamerica.org', 'Interfaith America'], ['reason.com', 'Reason', 'Libertarian magazine.'], ['cato-unbound.org', 'Cato Unbound', 'Think-tank essays.'], ['mercatus.org', 'Mercatus Center', 'Think tank.'],
@@ -143,7 +149,6 @@ D['globenewswire.com'] = [T.ORG, 'GlobeNewswire (company press release)', "A com
 D['blog.newlimit.com'] = [T.ORG, 'NewLimit (company blog)', "The company's own announcement."];
 D['cryptoinamerica.com'] = [T.REVIEW, 'Crypto In America (Substack newsletter by journalist Eleanor Terrett)', "A reporter's own newsletter with original reporting (the White House confirmed to it). Not a newsroom, so I flag it for you."];
 D['democracydefendersfund.org'] = [T.ADV, 'Democracy Defenders Fund', 'A litigant: it files cases against the administration on corruption and ethics. Cite its own filings (a complaint, a memo) as the record of what it alleged, and the court record or the outlet for any fact.'];
-D['sportico.com'] = [T.TRADE, 'Sportico', 'Sports business news (Penske Media).'];
 D['independent.co.uk'] = [T.NEWS, 'The Independent', 'UK national newspaper.'];
 D['nypost.com'] = [T.NEWS, 'New York Post', 'A tabloid with a conservative line; news desk reporting.'];
 D['gvwire.com'] = [T.SYN, 'GV Wire (carrying a New York Times article)', 'A local site carrying the Times article with its byline. Prefer nytimes.com if it opens.'];
