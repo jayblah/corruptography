@@ -1,7 +1,7 @@
 // Usage: node tools/make-social.js        (set CHROME_PATH to use a different browser binary)
-// Rewrites static/social.png, the 1200 x 630 preview shown when the site is shared: the name and what the site is, the Trump map's headline figure,
-// and the Corruptograph itself (the ring of dots and the lines between them), drawn by the page's own code from the Trump map's data, with the money lines in green.
-// Run it when the Trump map's headline or the Corruptograph's design changes, so the preview does not go out of date.
+// Rewrites static/social.png, the 1200 x 630 preview shown when the site is shared: the name and what the site is, "Trump has made billions since the start of his second term"
+// (billions, not a figure, so it does not go stale as the headline's number moves; the Trump map's headline says at least $2.3B), and the Corruptograph itself (the ring of dots and the lines between them), drawn by the page's own code from the Trump map's data, with the money lines in green.
+// Run it when the Corruptograph's design changes. If the Trump map's headline ever fell below two billion, the line here would need to change too.
 const { chromium } = require('playwright-core');
 const path = require('path');
 
@@ -16,9 +16,6 @@ const path = require('path');
   await page.evaluate(() => { // script may set styles; the page's policy only blocks inline style attributes in the markup
     const set = (el, css) => { Object.assign(el.style, css); return el; };
     const tagline = document.querySelector('.tagline').textContent.trim();
-    const headline = DATA.nodes[DATA.hub].totals[0]; // "... {$2.3B} since the start ..." the figure the owner picked out
-    const sentence = (headline.match(/[^.]*\{[^}]+\}[^.]*\./) || [headline])[0].trim();
-    const [before, figure, after] = (sentence.match(/^(.*?)\{([^}]+)\}(.*)$/) || [, '', sentence, '']).slice(1).map(t => t.replace(/\s+/g, ' ').trim()); // the words either side of the figure
 
     // the drawing: the page's own, without names, with heavier dots and lines
     const svg = document.querySelector('#ovMap svg').cloneNode(true);
@@ -42,10 +39,10 @@ const path = require('path');
       side('div', { fontSize: '60px', fontWeight: '800', lineHeight: '1.05' }, 'Corruptography™'),
       side('div', { fontSize: '22px', lineHeight: '1.35', color: 'var(--mute)', margin: '12px 0 24px', maxWidth: '450px' }, tagline),
     );
-    const fig = side('div', { fontSize: '112px', fontWeight: '800', lineHeight: '1', letterSpacing: '-2px' }, figure); fig.className = 'money';
+    const fig = side('div', { fontSize: '104px', fontWeight: '800', lineHeight: '1.05', letterSpacing: '-2px' }, 'billions'); fig.className = 'money'; // the figure's green, as on the cards
     left.append(
-      side('div', { fontSize: '25px', lineHeight: '1.3', margin: '0 0 2px', maxWidth: '450px' }, before), fig,
-      side('div', { fontSize: '25px', lineHeight: '1.3', margin: '10px 0 0', maxWidth: '450px' }, after),
+      side('div', { fontSize: '25px', lineHeight: '1.3', margin: '0 0 2px', maxWidth: '450px' }, 'Trump has made'), fig,
+      side('div', { fontSize: '25px', lineHeight: '1.3', margin: '10px 0 0', maxWidth: '450px' }, 'since the start of his second term.'),
       side('div', { fontSize: '19px', color: 'var(--mute)', marginTop: '34px' }, 'Every figure sourced · jayblah.github.io/corruptography'),
     );
     const right = set(document.createElement('div'), { display: 'grid', placeItems: 'center' }); right.append(svg);
