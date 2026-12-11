@@ -835,7 +835,7 @@
     d.querySelector('.x').addEventListener('click', () => d.close());
   });
   addEventListener('click', e => { if (e.target === document.body && cardDlg.open && !cardDlg.matches(':modal')) cardDlg.close(); }); // a click on the scrim behind the card
-  overview.addEventListener('close', () => { ovPtrs.clear(); ovPinch = null; ovDrag = null; ovSuppress = false; ovHideBalloon(); }); // a gesture cut short by closing leaves nothing behind
+  overview.addEventListener('close', () => { if (overview.open) return; ovPtrs.clear(); ovPinch = null; ovDrag = null; ovSuppress = false; ovHideBalloon(); }); // a gesture cut short by closing leaves nothing behind
   cardDlg.addEventListener('close', () => { if (pinned && !cardDlg.open) clearSelection(); }); // closed by the reader, not reopened for another card (the event arrives after the new card is already open when the address changes)
   $('#helpBody').innerHTML = $('#howto').innerHTML.replace(/{hub}/g, esc(HUB_SHORT)); // the how-to text names this map's person
   $('#helpBtn').addEventListener('click', toggleHelp);
