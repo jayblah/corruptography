@@ -826,6 +826,7 @@
   [cardDlg, $('#updates'), $('#options'), helpPanel, overview].forEach(d => {
     d.addEventListener('keydown', e => trapTab(e, d));
     d.addEventListener('close', () => { // focus returns to where it was, unless the reader has moved it elsewhere (a blank in the sentence, say)
+      if (d.open) return; // closed and reopened at once (the address changed to another card): this event is the old close, and the new opening keeps its own opener
       const o = openers.get(d), at = document.activeElement;
       openers.delete(d);
       if (o && o.isConnected && (at === document.body || d.contains(at))) o.focus({ preventScroll: true });
@@ -906,9 +907,11 @@
   const savedTheme = storage.get(STORE.theme);
   if (THEMES.includes(savedTheme)) root.dataset.theme = savedTheme;
   // The display choices are saved on this device and applied as attributes on the page, which the stylesheet reads.
-  // The on/off checkboxes in Options: the input's name and the saved choice it sets (STORE). One line here adds an option; flags that the stylesheet reads are applied in applyPrefs.
+  // The on/off checkboxes in Options: the input's name and the saved choice it sets (STORE). One line here adds an option, and it shows on the page as a data-<flag> attribute for the
+  // stylesheet to read, unless the script alone uses it (NOT_ON_PAGE) or applyPrefs handles it by hand (palette).
   const OPTION_FLAGS = { optCompact: 'compact', optContrast: 'contrast', optMotion: 'motion', optNames: 'names', optPlain: 'plain', optPalette: 'palette', optReadable: 'readable', optRemember: 'remember' };
-  const PAGE_FLAGS = ['compact', 'contrast', 'motion', 'plain', 'readable']; // each becomes a data-<flag> attribute on the page
+  const NOT_ON_PAGE = ['names', 'remember', 'palette'];
+  const PAGE_FLAGS = Object.values(OPTION_FLAGS).filter(f => !NOT_ON_PAGE.includes(f));
   const applyPrefs = () => {
     if (textSize() === 'normal') delete root.dataset.text; else root.dataset.text = textSize();
     PAGE_FLAGS.forEach(f => root.toggleAttribute('data-' + f, on(f)));
