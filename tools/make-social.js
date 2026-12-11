@@ -20,18 +20,20 @@ const path = require('path');
     // the drawing: the page's own, without names, with heavier dots and lines
     const svg = document.querySelector('#ovMap svg').cloneNode(true);
     svg.setAttribute('viewBox', '-40 40 800 640');
-    svg.querySelectorAll('text').forEach(t => t.remove());
+    svg.querySelectorAll('.ovlbl').forEach(t => t.remove()); // the names go; the $ on a paying dot stays
     svg.querySelectorAll('.ovn').forEach(g => {
       g.classList.remove('off', 'lbl', 'hot', 'nb', 'sel');
       const hub = g.classList.contains('cat-center'), c = g.querySelector('circle');
-      c.setAttribute('r', hub ? 17 : 9);
+      const pay = g.classList.contains('pay'), rr = hub ? 17 : pay ? 14 : 9;
+      c.setAttribute('r', rr);
       set(c, { strokeWidth: '2px' });
+      const u = g.querySelector('.ovusd'); if (u) { u.setAttribute('font-size', rr * 1.35); u.setAttribute('y', +c.getAttribute('cy') + rr * .47); }
     });
     svg.querySelectorAll('.ovedge').forEach(p => {
       const flow = p.classList.contains('flow');
-      set(p, { strokeWidth: flow ? '2.4px' : '1.3px', opacity: flow ? '.95' : p.classList.contains('hub') ? '.2' : '.45' });
+      set(p, { strokeWidth: flow ? '3px' : '1.3px', opacity: flow ? '.95' : p.classList.contains('hub') ? '.2' : '.45' });
     });
-    set(svg, { width: '696px', height: '557px', display: 'block', marginLeft: '-2px', marginTop: '-8px' }); // sized and nudged so the dots end the same 64px from the right edge as the text starts from the left
+    set(svg, { width: '696px', height: '557px', display: 'block', marginLeft: '-15px', marginTop: '-41px' }); // sized and nudged so the dots end the same 64px from the right edge as the text starts from the left
 
     const side = (tag, css, text) => set(Object.assign(document.createElement(tag), { textContent: text }), css);
     // the name, with the Corruptograph's icon (three joined dots, which reads as an A) in place of the "a"

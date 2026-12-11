@@ -123,6 +123,7 @@ E.forEach((e, i) => {
     if (e.flow !== 'in' && e.flow !== 'via') bad(`${at}: flow must be "in" or "via"`);
     else if (payees.length !== 1) bad(`${at}: flow needs exactly one end that is the hub or a card marked family`);
   }
+  if (e.amount !== undefined && (e.flow === undefined || !(e.amount > 0))) bad(`${at}: amount is the dollars the label says were paid, a positive number, and only on a money (flow) connection`);
   if ((e.a === HUB || e.b === HUB) && !EDGE_TYPES.has(e.type)) bad(`${at}: a connection to the hub needs a type from edgeTypes`);
   else if (e.type && !EDGE_TYPES.has(e.type)) bad(`${at}: unknown type "${e.type}"`);
   if (!e.label) bad(`${at}: no label`);
