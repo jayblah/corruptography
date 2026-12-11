@@ -49,6 +49,8 @@ jobs:
         with: { node-version: 20 }
       - run: npm ci
       - run: node tests/a11y.js
+      - name: The header lays out cleanly at every window width, text size and panel state
+        run: node tests/layout.js
 
   speed:
     name: Lighthouse scores and size budget
