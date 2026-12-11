@@ -64,6 +64,7 @@ const DATA={
   "Trump":["Daniel Torok","Public domain","https://commons.wikimedia.org/wiki/File:Official_Presidential_Portrait_of_President_Donald_J._Trump_(2025).jpg"],
   "Witkoff":["U.S. Embassy Jerusalem","CC BY 2.0","https://commons.wikimedia.org/wiki/File:Steve_Witkoff_(2025)_(cropped).jpg"],
   "Tamim":["Khamenei.ir","CC BY 4.0","https://commons.wikimedia.org/wiki/File:Emir_of_Qatar_on_February_19,_2025_(cropped).jpg"],
+  "MBS":["Saudi Press Agency","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:%D8%A7%D9%84%D8%B5%D9%88%D8%B1%D8%A9_%D8%A7%D9%84%D8%B1%D8%B3%D9%85%D9%8A%D8%A9_%D9%84%D9%84%D8%A3%D9%85%D9%8A%D8%B1_%D9%85%D8%AD%D9%85%D8%AF_%D8%A8%D9%86_%D8%B3%D9%84%D9%85%D8%A7%D9%86_%D8%A8%D9%86_%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B2%D9%8A%D8%B2_%D8%A2%D9%84_%D8%B3%D8%B9%D9%88%D8%AF_(%D9%85%D9%82%D8%B5%D9%88%D8%B5%D8%A9).jpg"]
  },
  ent:{
   "Affinity Partners": "https://en.wikipedia.org/wiki/Affinity_Partners",

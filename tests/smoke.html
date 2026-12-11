@@ -117,7 +117,7 @@ frame.addEventListener('load', async () => {
     if (pick('family')) {
       pick('family').click();
       const fam = expected(n => n.cat === 'fam');
-      check('the family choice finds the Family group', shown() === fam && $('#scount').textContent.includes(String(fam - 1)), `${shown()} shown, expected ${fam}`);
+      check('the family choice finds the Family group', shown() === fam && $('#scount').textContent.includes(fam - 1 === 1 ? 'this person' : String(fam - 1)), `${shown()} shown, expected ${fam}`);
       clearAll();
     }
     // choosing a second option in the same blank replaces the first
