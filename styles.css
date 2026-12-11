@@ -14,7 +14,7 @@
   --panel: light-dark(#ffffff, #181d2b);
   --ink: light-dark(#1c2230, #e8ebf3);
   --mute: light-dark(#4b5565, #9aa4bb);      /* >= 4.5:1 on every card tint */
-  --flow: light-dark(#13803f, #3ddc84);        /* money to the central figure on the Corruptograph: green on both themes */
+  --flow: light-dark(#0d6a30, #1f9a52);        /* money to the central figure on the Corruptograph: a green darker than the money dots, on both themes */
   --ctl: light-dark(#767f91, #7d889f);       /* borders of buttons and inputs: >= 3:1 (WCAG 1.4.11) */
   --line: light-dark(#d9dde6, #2b3350);
   --accent: light-dark(#4338ca, #9995ff);
@@ -232,7 +232,6 @@ button.pill:hover { filter: brightness(1.12); }
 .dsec .h .ic { vertical-align: -.17em; margin-right: 4px; }
 .dsec > summary.h .pill { align-self: center; }
 .dsec .h .pill .ic { margin: 0; vertical-align: baseline; } /* the badge beside a heading keeps its own spacing */
-.dhook { margin: 10px 0 6px; font-size: 1.05rem; font-weight: 600; line-height: 1.4; } /* the card's one-line hook, first in the details */
 .story { margin: 8px 0; }
 
 /* group tabs and cards */
@@ -507,4 +506,4 @@ marker.line path, marker.hollow path { fill: none; stroke: var(--c); stroke-widt
 footer .opts { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 2px 10px; font-size: .78rem; }
 footer .opts .ic { width: 1.15em; height: 1.15em; }
 @media (max-width: 27.5em) { footer .opts .lbl { display: none; } } /* too narrow for the word beside the icon (in em, so a larger text size switches sooner); the button keeps its name from aria-label */
-@media (max-width: 480px) { .dhead.haspic { grid-template-columns: 1fr; justify-items: center; } .dhead.haspic .dtext { justify-self: stretch; margin-top: 8px; text-align: center; } .dhead.haspic .dtitle { justify-content: center; margin-right: 0; } .dhead.haspic .dactions { align-items: center; } .dhead.haspic .dlinks { justify-content: center; } .dhead.haspic .dhook { text-align: left; } } /* on a phone the portrait sits above the name instead of squeezing the text */
+@media (max-width: 480px) { .dhead.haspic { grid-template-columns: 1fr; justify-items: center; } .dhead.haspic .dtext { justify-self: stretch; margin-top: 8px; text-align: center; } .dhead.haspic .dtitle { justify-content: center; margin-right: 0; } .dhead.haspic .dactions { align-items: center; } .dhead.haspic .dlinks { justify-content: center; } } /* on a phone the portrait sits above the name instead of squeezing the text */
