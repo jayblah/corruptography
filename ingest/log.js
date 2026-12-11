@@ -5,13 +5,14 @@
 //
 // date: when the lead was read. key: a stable id from the official record (fec:<transaction>, lda:<filing>, sec:<accession>, doj:<date>:<name>), so the same record is never listed twice.
 // decision: add (propose a card or connection), fold (into a card's details), skip (not worth a place), later (look again; it is listed again next time). A line with no decision yet is not decided.
+// added is set by the proposal job (propose.js) when it has put an `add` lead into a pull request.
 // Lines starting with # are comments. The digest hides every lead whose key has a decision other than "later" (ingest.js), and check.js rejects a malformed line.
 // There is one file per map, named like its data file (data/thiel.js -> ingest-log/thiel.txt), so a branch that touches one map's log does not conflict with another's.
 const fs = require('fs');
 const path = require('path');
 
 const DIR = path.join(__dirname, '..', 'ingest-log');
-const DECISIONS = ['add', 'fold', 'skip', 'later'];
+const DECISIONS = ['add', 'fold', 'skip', 'later', 'added'];
 const KEY = /^(fec|lda|sec|doj):\S+$/;
 
 const fileFor = dataFile => path.join(DIR, path.basename(dataFile, '.js') + '.txt');
@@ -29,7 +30,7 @@ const newLine = ({ date, key, summary }) => `${date} | ${key} | ${clean(summary)
 // the comment lines that open a new map's file
 const header = name => `# Decisions on the leads the weekly digest shows for the ${name} map. One line per lead:
 # date | key | the lead in one sentence | decision | a few words of reason
-# decision: add (propose a card or connection), fold (into a card's details), skip (not worth a place), later (look again; it is listed again next time).
+# decision: add (propose a card or connection), fold (into a card's details), skip (not worth a place), later (look again; it is listed again next time). The proposal job sets added.
 # The digest hides every lead that has a decision other than later. It prints each new lead as a line to paste here. Lines starting with # are comments. See ingest/log.js.
 `;
 
