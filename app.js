@@ -210,7 +210,7 @@
   const ovKeyHtml = () => {
     const cats = Object.keys(CAT).filter(c => c !== 'center');
     return [...cats, 'center'].filter(c => CAT[c]).map(c => `<span class="cat-${c}"><i></i>${esc(CAT[c])}</span>`).join('')
-      + (E.some(e => e.flow === 'in') ? '<span class="flowkey"><svg viewBox="0 0 26 10" aria-hidden="true"><path d="M1,5 H22"/></svg>Money paid to the central figure or their children</span>' : '')
+      + (E.some(e => e.flow === 'in') ? '<span class="flowkey"><svg viewBox="0 0 26 10" aria-hidden="true"><path d="M1,5 H22"/></svg>Money paid to the central figure or their children (a $ dot: the farther out, the more)</span>' : '')
       + (E.some(e => e.flow === 'via') ? '<span class="flowkey"><svg viewBox="0 0 26 10" aria-hidden="true"><path class="dash" d="M1,5 H22"/></svg>Money that reached them through a third party</span>' : '');
   };
   function renderLegend() {
@@ -594,6 +594,7 @@
   // Hovering or focusing a dot draws its links bold and names its neighbours; clicking it selects it, and its balloon opens the card. Dots the filters or the search leave out are faded.
   const overview = $('#overview'), ovMap = $('#ovMap'), ovCap = $('#ovCap');
   const OV = { size: 720, cx: 360, cy: 360, ring: 262 };
+  const PAY_R = 1.5; // a dot that paid the central figure is drawn this much larger, to hold its $
   const OV_BASE = { x: -40, y: 40, w: OV.size + 80, h: OV.size - 80 }, OV_ZMAX = 4; // the whole drawing in its own units, and the most the reader can zoom in
   let ovPos = {}, ovRank = {}, ovView = { z: 1, x: OV_BASE.x + OV_BASE.w / 2, y: OV_BASE.y + OV_BASE.h / 2 }, ovFrame = 0, ovDrag = null, ovSuppress = false;
   let ovHeld = null; // a person whose links stay lit while nothing is hovered (selected, or opened from a card's Connections)
@@ -604,12 +605,14 @@
     const cats = Object.keys(CAT).filter(c => c !== 'center'), ids = Object.keys(N).filter(id => !isHub(id));
     const order = cats.flatMap(c => ids.filter(id => N[id].cat === c)).concat(ids.filter(id => !cats.includes(N[id].cat)));
     const payers = new Set(E.filter(e => e.flow).map(e => { const p = [e.a, e.b].find(isHub) || [e.a, e.b].find(x => N[x].family); return p === e.b ? e.a : e.b; })); // who pays the central figure or a child
+    const paid = {}; E.forEach(e => { if (e.flow) { const p = [e.a, e.b].find(isHub) || [e.a, e.b].find(x => N[x].family), q = p === e.b ? e.a : e.b; paid[q] = Math.max(paid[q] || 0, e.amount || 0); } }); // the most each payer is documented to have paid (0 where the label states no figure)
+    const reach = id => { const a = paid[id]; return !a ? OV.ring - 8 : OV.ring - 38 + 70 * Math.min(1, Math.max(0, (Math.log10(a) - 5.4) / 3.9)); }; // a payer sits farther out the more it paid: $250,000 or less at 224, $2 billion or more at 294 (a payer with no figure, 254)
     const gap = 1.6, step = 2 * Math.PI / (order.length + gap * cats.length);
     const pos = { [HUB]: { x: OV.cx, y: OV.cy, a: 0 } };
     let slot = 0, last = null;
     order.forEach((id, i) => {
       if (N[id].cat !== last) { if (last !== null) slot += gap; last = N[id].cat; }
-      const a = -Math.PI / 2 + (slot++) * step, r = (payers.has(id) ? OV.ring : OV.ring - 30) - (order.length > 36 && i % 2 ? 48 : 0); // the dots that pay sit on the outer ring and the rest 30 inside it, so the money lines are the long ones and the drawing bursts outward; a crowded ring alternates between two radii
+      const a = -Math.PI / 2 + (slot++) * step, r = payers.has(id) ? reach(id) : (payers.size ? OV.ring - 66 : OV.ring - 30) - (order.length > 36 && i % 2 ? 40 : 0); // the dots that pay sit out where their money puts them, so the money lines are the long ones and the drawing bursts outward; the rest sit inside (a map with no money lines keeps one ring), and a crowded ring alternates between two radii
       pos[id] = { x: OV.cx + r * Math.cos(a), y: OV.cy + r * Math.sin(a), a };
     });
     const t = term.trim().toLowerCase(), active = sel.size > 0 || !!t;
@@ -628,7 +631,7 @@
     const dot = id => {
       const n = N[id], p = pos[id], right = Math.cos(p.a) >= 0, hubDot = isHub(id), k = mapConsOf(id).length;
       const label = `<text class="ovlbl" x="${f1(p.x)}" y="${f1(p.y)}" text-anchor="${hubDot ? 'middle' : right ? 'start' : 'end'}">${esc(n.name)}</text>`;
-      return `<g class="ovn cat-${n.cat}${hit(n) ? '' : ' off'}" data-id="${esc(id)}" tabindex="0" role="button" aria-label="${esc(n.name)}, ${k} connection${k === 1 ? '' : 's'}"><circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="8"/>${label}</g>`;
+      return `<g class="ovn cat-${n.cat}${payers.has(id) ? ' pay' : ''}${hit(n) ? '' : ' off'}" data-id="${esc(id)}" tabindex="0" role="button" aria-label="${esc(n.name)}, ${k} connection${k === 1 ? '' : 's'}"><circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="8"/>${payers.has(id) ? `<text class="ovusd" aria-hidden="true" x="${f1(p.x)}" y="${f1(p.y)}">$</text>` : ''}${label}</g>`; // a dot that paid the central figure wears a $
     };
     ovMap.innerHTML = `<svg role="group" aria-label="Every card and link on the map"><g>${edges}</g>${[HUB, ...order].map(dot).join('')}</svg>`;
     ovView = { z: 1, x: OV_BASE.x + OV_BASE.w / 2, y: OV_BASE.y + OV_BASE.h / 2 };
@@ -657,15 +660,16 @@
     const clash = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
     const byRank = [...nodes].sort((a, b) => ovRank[a.dataset.id] - ovRank[b.dataset.id]), keep = new Set();
     byRank.forEach(g => {
-      const id = g.dataset.id, p = ovPos[id], s = scr(p), hubDot = isHub(id), rr = (hubDot ? 1.7 : 1) * rpx, wd = g.querySelector('text').textContent.length * 7 + 6;
+      const id = g.dataset.id, p = ovPos[id], s = scr(p), hubDot = isHub(id), rr = (hubDot ? 1.7 : g.classList.contains('pay') ? PAY_R : 1) * rpx, wd = g.querySelector('.ovlbl').textContent.length * 7 + 6;
       const right = Math.cos(p.a) >= 0, box = hubDot ? { x0: s.x - wd / 2, x1: s.x + wd / 2, y0: s.y + rr, y1: s.y + rr + 14 }
         : { x0: right ? s.x + rr + 3 : s.x - rr - 3 - wd, x1: right ? s.x + rr + 3 + wd : s.x - rr - 3, y0: s.y - 7, y1: s.y + 7 };
       const onScreen = box.x0 >= 2 && box.x1 <= rect.width - 2 && box.y0 >= 0 && box.y1 <= rect.height; // a name shows whole or not at all: no half names at the edges
       if (hubDot || (onScreen && keep.size < allowed && (everyName || !taken.some((o, i) => nodes[i] !== g && clash(box, o))))) { keep.add(g); taken.push(box); }
     });
     nodes.forEach(g => {
-      const id = g.dataset.id, p = ovPos[id], hubDot = isHub(id), rr = hubDot ? r * 1.7 : r, t = g.querySelector('text');
+      const id = g.dataset.id, p = ovPos[id], hubDot = isHub(id), pay = g.classList.contains('pay'), rr = hubDot ? r * 1.7 : pay ? r * PAY_R : r, t = g.querySelector('.ovlbl');
       g.querySelector('circle').setAttribute('r', f1(rr));
+      if (pay) { const u = g.querySelector('.ovusd'); u.setAttribute('font-size', f1(rr * 1.35)); u.setAttribute('y', f1(p.y + rr * .47)); } // the $ sits in the middle of its dot
       t.setAttribute('font-size', f1(fs)); t.setAttribute('stroke-width', f1(3 / k));
       if (hubDot) { t.setAttribute('x', f1(p.x)); t.setAttribute('y', f1(p.y + rr + fs * 1.1)); }
       else { const right = Math.cos(p.a) >= 0; t.setAttribute('x', f1(p.x + (right ? 1 : -1) * (rr + 4 / k))); t.setAttribute('y', f1(p.y + fs * .35)); }
