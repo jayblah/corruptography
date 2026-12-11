@@ -22,6 +22,8 @@ jobs:
       - run: node tools/check.js
       - name: The proposal engine's rules and a whole run in a scratch copy
         run: node tests/propose.js
+      - name: The claim checker's rules, against a fake network
+        run: node tests/verify-claims.js
 
   page:
     name: Page works in a browser
