@@ -1,0 +1,4 @@
+# Decisions on the leads the weekly digest shows for the Trump map. One line per lead:
+# date | key | the lead in one sentence | decision | a few words of reason
+# decision: add (propose a card or connection), fold (into a card's details), skip (not worth a place), later (look again; it is listed again next time).
+# The digest hides every lead that has a decision other than later. It prints each new lead as a line to paste here. Lines starting with # are comments. See ingest/log.js.
