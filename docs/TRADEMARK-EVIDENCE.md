@@ -8,7 +8,7 @@ Compiled 2026-12-07 from the GitHub repository `jayblah/corruptography` and its 
 
 | Mark | Used for | Where it appears |
 |---|---|---|
-| Corruptography™ | The site: sourced maps of the money, power and relationships around powerful people | The page header, every page title, the share image |
+| Corruptography™ | The site: sourced maps of the money, power and relationships around powerful people | The page header, every page title, the share image (where the icon stands in for the "a") |
 | Corruptograph™ | The site's whole-map view of every card and link, a dot-and-line chart | The button on each map's first card, the chart's title, the help panel |
 
 Live site: https://jayblah.github.io/corruptography/ (GitHub Pages, public). The repository is public: https://github.com/jayblah/corruptography
@@ -30,6 +30,18 @@ Times are UTC. GitHub's own timestamps (pull requests and Actions runs) are the 
 | **Corruptograph™ first live on the site** | 2026-12-08 02:21 | "Deploy site" run for pull request #257, success |
 
 The visible feature that became the Corruptograph existed earlier under a plain name (the Network graph). The name Corruptograph dates from 2026-12-07.
+
+## The icon
+
+The Corruptograph icon is a small drawing of three dots joined by lines: one dot above two, with a line from the top dot to each of the others and a line between those two. It marks the Corruptograph button and, from the share image onward, stands in for the letter "a" in the name Corruptography™ (tilted a little to the left).
+
+| Event | Date and time | Evidence |
+|---|---|---|
+| Icon first appears in the code | 2026-12-02 22:14 CST (2026-12-03 04:14 UTC) | commit `1021916f5db403633028d6a8235b8d9320efb55e`, "add an overview of the whole network (every card as a dot, every link as a line)", author Jay R. |
+| Icon on the Corruptograph button of each hub card | 2026-12-05 22:25 CST (2026-12-06 04:25 UTC) | commit `68c869a255b5446357f62c6c9140f7c43306c02a` |
+| Icon used as the "a" in the name Corruptography™ (the share image) | Not yet live. Record the deploy date here when pull request #311 is merged. | Pull request #311 on `jayblah/corruptography` |
+
+Origin: the repository records no outside icon library, licence or credit for this drawing, and no source for it is recorded. The owner should confirm that it was drawn for this project (or name its source, and whether that source's licence needs a notice). This is a record of dates and provenance, not legal advice. Before filing for a mark that includes the icon, include the icon in the trademark search: three-dot network symbols are common.
 
 ## How to check it
 
