@@ -250,7 +250,8 @@ const DATA={
   "Stone":["Gage Skidmore","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Roger_Stone_(54671195403)_(cropped).jpg"],
   "Patel":["Federal Bureau of Investigation","Public domain","https://commons.wikimedia.org/wiki/File:Official_Portrait_of_FBI_Director_Kash_Patel_(cropped).jpg"],
   "Gowdy":["United States Congress","Public domain","https://commons.wikimedia.org/wiki/File:Trey_Gowdy_official_congressional_photo.jpg"],
-  "Fiore":["Eric Jamison","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Las_Vegas_City_Councilwoman_Michele_Fiore.jpg"]
+  "Fiore":["Eric Jamison","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Las_Vegas_City_Councilwoman_Michele_Fiore.jpg"],
+  "LarryEllison":["Oracle PR Hartmann Studios","CC BY 2.0","https://commons.wikimedia.org/wiki/File:Larry_Ellison_2016.png"]
  },
  ent:{
   "World Liberty Financial":"https://en.wikipedia.org/wiki/World_Liberty_Financial",
