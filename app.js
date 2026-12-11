@@ -25,6 +25,8 @@
     set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage blocked: ignore */ } },
     remove: k => { try { localStorage.removeItem(k); } catch { /* storage blocked: ignore */ } },
   };
+  const on = key => storage.get(STORE[key]) === 'on'; // a saved on/off choice from the Options dialog
+  const textSize = () => ['small', 'large'].includes(storage.get(STORE.text)) ? storage.get(STORE.text) : 'normal';
   const PICS = storage.get(STORE.photos) === 'off' ? {} : DATA.portraits; // Options: hide photos shows initials everywhere
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const other = (e, id) => e.a === id ? e.b : e.a;
@@ -494,11 +496,11 @@
   function applyHash() {
     const p = new URLSearchParams(location.hash.slice(1)), card = p.get('card');
     sel.clear();
-    (p.get('filter') || '').split(',').filter(k => FILTERS[k]).forEach(k => sel.add(k));
+    (p.get('filter') || '').split(',').filter(k => Object.hasOwn(FILTERS, k)).forEach(k => sel.add(k)); // own keys only: an address with __proto__ or constructor in it names nothing
     setTerm(p.get('q') || '');
     syncButtons();
     clearSelection();
-    if (card && els[card]) pin(card);
+    if (card && Object.hasOwn(els, card)) pin(card);
   }
 
   // ---------- card dialog ----------
@@ -824,6 +826,7 @@
   [cardDlg, $('#updates'), $('#options'), helpPanel, overview].forEach(d => {
     d.addEventListener('keydown', e => trapTab(e, d));
     d.addEventListener('close', () => { // focus returns to where it was, unless the reader has moved it elsewhere (a blank in the sentence, say)
+      if (d.open) return; // closed and reopened at once (the address changed to another card): this event is the old close, and the new opening keeps its own opener
       const o = openers.get(d), at = document.activeElement;
       openers.delete(d);
       if (o && o.isConnected && (at === document.body || d.contains(at))) o.focus({ preventScroll: true });
@@ -832,8 +835,8 @@
     d.querySelector('.x').addEventListener('click', () => d.close());
   });
   addEventListener('click', e => { if (e.target === document.body && cardDlg.open && !cardDlg.matches(':modal')) cardDlg.close(); }); // a click on the scrim behind the card
-  overview.addEventListener('close', () => { ovPtrs.clear(); ovPinch = null; ovDrag = null; ovSuppress = false; ovHideBalloon(); }); // a gesture cut short by closing leaves nothing behind
-  cardDlg.addEventListener('close', () => { if (pinned) clearSelection(); }); // closed by the reader (not reopened for another card)
+  overview.addEventListener('close', () => { if (overview.open) return; ovPtrs.clear(); ovPinch = null; ovDrag = null; ovSuppress = false; ovHideBalloon(); }); // a gesture cut short by closing leaves nothing behind
+  cardDlg.addEventListener('close', () => { if (pinned && !cardDlg.open) clearSelection(); }); // closed by the reader, not reopened for another card (the event arrives after the new card is already open when the address changes)
   $('#helpBody').innerHTML = $('#howto').innerHTML.replace(/{hub}/g, esc(HUB_SHORT)); // the how-to text names this map's person
   $('#helpBtn').addEventListener('click', toggleHelp);
   $('#ovHelp').addEventListener('click', () => { toggleHelp(); if (helpPanel.open) $('#helpOv').scrollIntoView({ block: 'start' }); }); // on a phone the Corruptograph's key is in the help, so open it there
@@ -904,15 +907,14 @@
   const savedTheme = storage.get(STORE.theme);
   if (THEMES.includes(savedTheme)) root.dataset.theme = savedTheme;
   // The display choices are saved on this device and applied as attributes on the page, which the stylesheet reads.
-  const on = key => storage.get(STORE[key]) === 'on';
-  const textSize = () => ['small', 'large'].includes(storage.get(STORE.text)) ? storage.get(STORE.text) : 'normal';
+  // The on/off checkboxes in Options: the input's name and the saved choice it sets (STORE). One line here adds an option, and it shows on the page as a data-<flag> attribute for the
+  // stylesheet to read, unless the script alone uses it (NOT_ON_PAGE) or applyPrefs handles it by hand (palette).
+  const OPTION_FLAGS = { optCompact: 'compact', optContrast: 'contrast', optMotion: 'motion', optNames: 'names', optPlain: 'plain', optPalette: 'palette', optReadable: 'readable', optRemember: 'remember' };
+  const NOT_ON_PAGE = ['names', 'remember', 'palette'];
+  const PAGE_FLAGS = Object.values(OPTION_FLAGS).filter(f => !NOT_ON_PAGE.includes(f));
   const applyPrefs = () => {
     if (textSize() === 'normal') delete root.dataset.text; else root.dataset.text = textSize();
-    root.toggleAttribute('data-compact', on('compact'));
-    root.toggleAttribute('data-contrast', on('contrast'));
-    root.toggleAttribute('data-motion', on('motion'));
-    root.toggleAttribute('data-plain', on('plain'));
-    root.toggleAttribute('data-readable', on('readable'));
+    PAGE_FLAGS.forEach(f => root.toggleAttribute('data-' + f, on(f)));
     if (on('palette')) root.dataset.palette = 'cb'; else delete root.dataset.palette;
   };
   applyPrefs();
@@ -921,20 +923,14 @@
     optionsDlg.querySelector(`[name=optPanel][value=${storage.get(STORE.panel) === 'window' ? 'window' : 'side'}]`).checked = true;
     optionsDlg.querySelector(`[name=optDetails][value=${detailsOpen() ? 'open' : 'closed'}]`).checked = true;
     optionsDlg.querySelector(`[name=optText][value=${textSize()}]`).checked = true;
-    optionsDlg.querySelector('[name=optCompact]').checked = on('compact');
-    optionsDlg.querySelector('[name=optContrast]').checked = on('contrast');
-    optionsDlg.querySelector('[name=optMotion]').checked = on('motion') || matchMedia('(prefers-reduced-motion: reduce)').matches;
-    optionsDlg.querySelector('[name=optNames]').checked = on('names');
-    optionsDlg.querySelector('[name=optPlain]').checked = on('plain');
-    optionsDlg.querySelector('[name=optPalette]').checked = on('palette');
-    optionsDlg.querySelector('[name=optReadable]').checked = on('readable');
+    Object.entries(OPTION_FLAGS).forEach(([name, key]) => { optionsDlg.querySelector(`[name=${name}]`).checked = on(key); });
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) optionsDlg.querySelector('[name=optMotion]').checked = true; // the device asks for less motion: the box shows it
     optionsDlg.querySelector('[name=optPhotos]').checked = storage.get(STORE.photos) === 'off';
-    optionsDlg.querySelector('[name=optRemember]').checked = on('remember');
   };
   $('#optionsBtn').addEventListener('click', () => { syncOptions(); openModal(optionsDlg); });
   optionsDlg.addEventListener('change', e => {
     if (e.target.name === 'optTheme') { root.dataset.theme = e.target.value; storage.set(STORE.theme, e.target.value); }
-    const flag = { optCompact: 'compact', optContrast: 'contrast', optMotion: 'motion', optNames: 'names', optPlain: 'plain', optPalette: 'palette', optReadable: 'readable', optRemember: 'remember' }[e.target.name];
+    const flag = OPTION_FLAGS[e.target.name];
     if (flag) { storage.set(STORE[flag], e.target.checked ? 'on' : 'off'); applyPrefs(); }
     if (e.target.name === 'optRemember') { if (e.target.checked) syncUrl(); else storage.remove(STORE.filter); }
     if (e.target.name === 'optPanel') storage.set(STORE.panel, e.target.value);

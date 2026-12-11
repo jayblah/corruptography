@@ -14,10 +14,10 @@ for (const page of PAGES) {
 async function check(url) {
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      const res = await fetch(url, { redirect: 'follow', headers: { 'user-agent': 'corruptography-link-check (github.com/jayblah/corruptography)' } });
+      const res = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(15000), headers: { 'user-agent': 'corruptography-link-check (github.com/jayblah/corruptography)' } });
       if (res.ok) return null;
       if (res.status !== 429 && res.status < 500) return `HTTP ${res.status}`;
-    } catch { /* retry */ }
+    } catch { /* a refusal or a stalled request (aborted after 15 seconds): try again */ }
     await new Promise(r => setTimeout(r, 1500 * (attempt + 1)));
   }
   return 'no response';

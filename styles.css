@@ -1,6 +1,10 @@
 /* Corruptography styles.
    Theming: every colour that changes between light and dark is defined ONCE with light-dark().
    The Options dialog sets data-theme on <html>, which pins color-scheme; with no choice the page is dark. */
+/* Stacking (z-index), lowest to highest: 1 small overlays inside a card or the Corruptograph (the sentence, the count, the caption) · 2 cards, and the close button of a scrolling dialog ·
+   3 connection lines, the round buttons on a card, the close buttons, the Corruptograph balloon · 4 Back to top · 5 the strips of off-screen pills · 15 the badge key bar · 20 the side panels (help, card).
+   Breakpoints: width 480 (the card dialog stacks its portrait over the name) · 640 (phone: the Corruptograph's legend drops, the hub card stacks) · 700 and (pointer: coarse) (touch: swipeable pill strips, phone padding) ·
+   900 (the hub card's two layouts) · 1000 (room for a side panel) · 1200 (the hub's text centres on the whole card) · height 520 (a phone on its side). Text sizes scale with rem, so sizes are not breakpoints. */
 
 :root {
   color-scheme: dark; /* dark unless the reader chose light */
