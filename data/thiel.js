@@ -96,7 +96,7 @@ const DATA={
   {"a":"T","b":"Karp","label":"Karp is the CEO of Palantir, which Thiel cofounded, and Palantir has a strategic partnership with Israel's Ministry of Defense.","kind":"plain","type":"co"},
   {"a":"T","b":"Armstrong","label":"Armstrong cofounded NewLimit, and Founders Fund led its $435 million Series C in June 2026.","kind":"normal","type":"fund"},
   {"a":"T","b":"Cowen","label":"The Thiel Foundation seeded Cowen's Emergent Ventures with $1 million.","kind":"normal","type":"fund"},
-  {"a":"Epstein","b":"T","label":"Epstein invested $40 million in two Valar Ventures funds in 2015 and 2016, and the two exchanged emails in 2016.","kind":"plain","type":"fund","flow":"in","amount":40000000},
+  {"a":"Epstein","b":"T","label":"Epstein invested $40 million in two Valar Ventures funds in 2015 and 2016, and the two exchanged emails in 2016.","kind":"plain","type":"fund","flow":"in"},
   {"a":"Trump","b":"Vance","label":"chose him as running mate; Vance once called him \"America's Hitler\"","kind":"strong"},
   {"a":"Musk","b":"Trump","label":"top donor ($291M in 2024); ran DOGE","kind":"strong"},
   {"a":"Trump","b":"Sacks","label":"named him AI and Crypto Czar (Dec 2024); he stepped down in Mar 2026 to co-chair PCAST","kind":"normal"},
