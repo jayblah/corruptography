@@ -634,7 +634,7 @@
     $('#ovKey').innerHTML = ovKeyHtml();
     ovHeld = null; ovSel = null; ovMap.classList.remove('focus'); ovCap.textContent = OV_IDLE;
   }
-  // Zoom and pan: the view is a window on the drawing (its centre and a zoom from 1 to 8). Dots, names and lines keep a steady size on the screen,
+  // Zoom and pan: the view is a window on the drawing (its centre and a zoom from 1 to 4). Dots, names and lines keep a steady size on the screen,
   // and the more the reader zooms in, the more names are shown.
   const ovZoomEl = $('#ovZoom');
   const ovSvg = () => ovMap.querySelector('svg');
@@ -655,10 +655,10 @@
     const clash = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
     const byRank = [...nodes].sort((a, b) => ovRank[a.dataset.id] - ovRank[b.dataset.id]), keep = new Set();
     byRank.forEach(g => {
-      const id = g.dataset.id, p = ovPos[id], s = scr(p), hubDot = isHub(id), rr = (hubDot ? 1.7 : 1) * rpx, wd = g.querySelector('text').textContent.length * 6.6 + 6;
+      const id = g.dataset.id, p = ovPos[id], s = scr(p), hubDot = isHub(id), rr = (hubDot ? 1.7 : 1) * rpx, wd = g.querySelector('text').textContent.length * 7 + 6;
       const right = Math.cos(p.a) >= 0, box = hubDot ? { x0: s.x - wd / 2, x1: s.x + wd / 2, y0: s.y + rr, y1: s.y + rr + 14 }
         : { x0: right ? s.x + rr + 3 : s.x - rr - 3 - wd, x1: right ? s.x + rr + 3 + wd : s.x - rr - 3, y0: s.y - 7, y1: s.y + 7 };
-      const onScreen = box.x1 > 0 && box.x0 < rect.width && box.y1 > 0 && box.y0 < rect.height;
+      const onScreen = box.x0 >= 2 && box.x1 <= rect.width - 2 && box.y0 >= 0 && box.y1 <= rect.height; // a name shows whole or not at all: no half names at the edges
       if (hubDot || (onScreen && keep.size < allowed && (everyName || !taken.some((o, i) => nodes[i] !== g && clash(box, o))))) { keep.add(g); taken.push(box); }
     });
     nodes.forEach(g => {
@@ -682,7 +682,7 @@
     ovView.z = z; ovApply();
     if (at) { const now = ovToDrawing(cx, cy); ovView.x += at.x - now.x; ovView.y += at.y - now.y; ovApply(); }
   }
-  ovMap.addEventListener('wheel', e => { e.preventDefault(); ovSetZoom(ovView.z * Math.exp(-e.deltaY * (e.deltaMode === 1 ? .05 : .0015)), e.clientX, e.clientY); }, { passive: false });
+  ovMap.addEventListener('wheel', e => { e.preventDefault(); ovSetZoom(ovView.z * Math.exp(-e.deltaY * (e.deltaMode === 1 ? .05 : e.ctrlKey ? .01 : .0015)), e.clientX, e.clientY); }, { passive: false }); // a trackpad pinch arrives as ctrl + wheel with small steps
   ovZoomEl.addEventListener('input', () => ovSetZoom(+ovZoomEl.value));
   $('#ovIn').addEventListener('click', () => ovSetZoom(ovView.z + .75));
   $('#ovOut').addEventListener('click', () => ovSetZoom(ovView.z - .75));
@@ -690,18 +690,24 @@
   // dragging moves a zoomed view; a drag that ends on a dot must not open it
   // a finger or a mouse drags a zoomed view; two fingers pinch it. A drag that ends on a dot must not open it.
   const ovPtrs = new Map();
-  let ovPinch = null;
+  let ovPinch = null, ovType = 'mouse'; // ovType: what the last press was made with (a mouse, a finger or a pen)
   const ovPair = () => { const [a, b] = [...ovPtrs.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
   ovMap.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    ovType = e.pointerType;
     ovPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (ovPtrs.size === 2) { ovDrag = null; ovPinch = { d: ovPair().d, z: ovView.z }; ovSuppress = true; }
+    if (ovPtrs.size === 2) { const m = ovPair(); ovDrag = null; ovPinch = { d: m.d, z: ovView.z, at: ovToDrawing(m.x, m.y) }; ovSuppress = true; ovMap.classList.remove('drag'); } // the point of the drawing between the fingers stays between them
     else if (ovPtrs.size === 1 && ovView.z > 1) ovDrag = { x: e.clientX, y: e.clientY, vx: ovView.x, vy: ovView.y, id: e.pointerId, moved: false };
   });
   ovMap.addEventListener('pointermove', e => {
     if (!ovPtrs.has(e.pointerId)) return;
     ovPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (ovPinch && ovPtrs.size === 2) { const p = ovPair(); ovSetZoom(ovPinch.z * p.d / ovPinch.d, p.x, p.y); return; }
+    if (ovPinch && ovPtrs.size === 2) { // zoom by the change in the fingers' distance, and move with the point between them, so a pinch can also pan
+      const m = ovPair();
+      ovHideBalloon(); ovView.z = Math.min(OV_ZMAX, Math.max(1, ovPinch.z * m.d / ovPinch.d)); ovApply();
+      const now = ovToDrawing(m.x, m.y); ovView.x += ovPinch.at.x - now.x; ovView.y += ovPinch.at.y - now.y; ovApply();
+      return;
+    }
     if (!ovDrag) return;
     const dx = e.clientX - ovDrag.x, dy = e.clientY - ovDrag.y;
     if (!ovDrag.moved) { if (Math.hypot(dx, dy) < 5) return; ovDrag.moved = true; ovHideBalloon(); ovMap.setPointerCapture(ovDrag.id); ovMap.classList.add('drag'); }
@@ -709,9 +715,12 @@
   });
   const ovDragEnd = e => {
     ovPtrs.delete(e.pointerId);
-    if (ovPinch && ovPtrs.size < 2) { ovPinch = null; setTimeout(() => { ovSuppress = false; }, 0); }
-    if (ovDrag && ovDrag.moved) { ovSuppress = true; setTimeout(() => { ovSuppress = false; }, 0); }
+    const wasPinch = !!ovPinch;
+    if (ovPinch && ovPtrs.size < 2) ovPinch = null;
+    if (ovDrag && ovDrag.moved) ovSuppress = true;
     ovDrag = null; ovMap.classList.remove('drag');
+    if (wasPinch && ovPtrs.size === 1 && ovView.z > 1) { const [id, pt] = [...ovPtrs][0]; ovDrag = { x: pt.x, y: pt.y, vx: ovView.x, vy: ovView.y, id, moved: false }; } // the finger left after a pinch carries on as a drag
+    if (!ovPtrs.size) setTimeout(() => { ovSuppress = false; }, 0); // the click that follows a drag or a pinch is not a tap
   };
   ['pointerup', 'pointercancel'].forEach(t => ovMap.addEventListener(t, ovDragEnd));
   new ResizeObserver(ovLater).observe(ovMap);
@@ -789,7 +798,20 @@
     else pin(id);
   };
   // a click on a dot selects it; a click on empty space lets go. The card opens from the balloon (or from Enter on a dot that is already selected).
-  ovMap.addEventListener('click', e => { if (ovSuppress) return; const g = ovNode(e.target); if (g) ovSelect(g.dataset.id); else ovClear(); });
+  // A fingertip covers several dots at once (they are 12px across and often 15px apart), so a tap with a finger or a pen picks the dot nearest the tap, within a fingertip's reach,
+  // unless the tap is on a name, which belongs to its own dot. A mouse click must hit the dot.
+  const TAP_REACH = 22;
+  function ovNearest(x, y) {
+    let best = null, bd = TAP_REACH;
+    ovMap.querySelectorAll('.ovn').forEach(g => { const c = g.querySelector('circle').getBoundingClientRect(), d = Math.hypot(c.left + c.width / 2 - x, c.top + c.height / 2 - y); if (d < bd) { bd = d; best = g; } });
+    return best;
+  }
+  ovMap.addEventListener('click', e => {
+    if (ovSuppress) return;
+    let g = ovNode(e.target);
+    if (ovType !== 'mouse' && !(e.target.closest && e.target.closest('.ovlbl'))) g = ovNearest(e.clientX, e.clientY);
+    if (g) ovSelect(g.dataset.id); else ovClear();
+  });
   ovMap.addEventListener('keydown', e => { const g = ovNode(e.target); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (ovSel === g.dataset.id) ovOpen(g); else ovSelect(g.dataset.id); } });
   // open the Corruptograph, with one person's links held lit when a card's Connections asked for them
   function openOverview(id) {
@@ -810,6 +832,7 @@
     d.querySelector('.x').addEventListener('click', () => d.close());
   });
   addEventListener('click', e => { if (e.target === document.body && cardDlg.open && !cardDlg.matches(':modal')) cardDlg.close(); }); // a click on the scrim behind the card
+  overview.addEventListener('close', () => { ovPtrs.clear(); ovPinch = null; ovDrag = null; ovSuppress = false; ovHideBalloon(); }); // a gesture cut short by closing leaves nothing behind
   cardDlg.addEventListener('close', () => { if (pinned) clearSelection(); }); // closed by the reader (not reopened for another card)
   $('#helpBody').innerHTML = $('#howto').innerHTML.replace(/{hub}/g, esc(HUB_SHORT)); // the how-to text names this map's person
   $('#helpBtn').addEventListener('click', toggleHelp);
