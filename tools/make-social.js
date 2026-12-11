@@ -34,9 +34,16 @@ const path = require('path');
     set(svg, { width: '640px', height: '512px', display: 'block' });
 
     const side = (tag, css, text) => set(Object.assign(document.createElement(tag), { textContent: text }), css);
+    // the name, with the Corruptograph's icon (three joined dots, which reads as an A) in place of the "a"
+    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    icon.setAttribute('viewBox', '1.5 1.5 21 21');
+    icon.innerHTML = '<circle cx="12" cy="5.5" r="3.5" fill="currentColor"/><circle cx="5.5" cy="18" r="3.5" fill="currentColor"/><circle cx="18.5" cy="18" r="3.5" fill="currentColor"/><path d="M12 8l-6.5 10M12 8l6.5 10M8.5 18h7" stroke="currentColor" stroke-width="3.3" fill="none" stroke-linecap="round"/>';
+    set(icon, { width: '0.78em', height: '0.78em', margin: '0 0.03em', verticalAlign: 'baseline', overflow: 'visible' });
+    const title = set(document.createElement('div'), { fontSize: '60px', fontWeight: '800', lineHeight: '1.05', whiteSpace: 'nowrap' });
+    title.append('Corruptogr', icon, 'phy™');
     const left = set(document.createElement('div'), { display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '0 0 0 64px' });
     left.append(
-      side('div', { fontSize: '60px', fontWeight: '800', lineHeight: '1.05' }, 'Corruptography™'),
+      title,
       side('div', { fontSize: '22px', lineHeight: '1.35', color: 'var(--mute)', margin: '12px 0 24px', maxWidth: '450px' }, tagline),
     );
     const fig = side('div', { fontSize: '104px', fontWeight: '800', lineHeight: '1.05', letterSpacing: '-2px' }, 'billions'); fig.className = 'money'; // the figure's green, as on the cards
