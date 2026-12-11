@@ -548,10 +548,9 @@
     const pic = (detailPic(id) || `<figure class="dpic cat-${n.cat}"><span class="pic mono big" aria-hidden="true">${esc(initials(n.name))}</span></figure>`).replace('</figure>', `${links}</figure>`); // no freely licensed photo: the initials in a circle, as on the card; the round links sit on the portrait's lower corners
     cardBody.innerHTML = `<div class="dhead${pic ? ' haspic' : ''}">${pic}<div class="dtext"><div class="dtitle"><h2 id="cardTitle">${esc(n.name)}</h2>${n.id === HUB ? '' : facetHtml.pills(n, f => f.partyBadge)}</div>`
       + (line ? `<div class="hint">${line}</div>` : '') // the group, in its colour, then the relationship and title
-      + (n.hook && !n.story ? `<p class="dhook">${fmt(n.hook)}</p>` : '') // the hook is the card's own text, so the details repeat it only when there is no story to read instead
       + ((cons.length || alsoLink(n)) ? `<div class="dactions">${cons.length ? `<button type="button" class="netbtn ovbtn" data-ov="${esc(id)}">${NET_ICON}Show on the Corruptograph™</button>` : ''}${alsoLink(n) ? `<div class="dlinks">${alsoLink(n)}</div>` : ''}</div>` : '') // under the name, beside the portrait: the Corruptograph button, then the links to the person's other maps
       + '</div></div>'
-      + (n.story ? `<p class="story">${fmt(n.story)}</p>` : '')
+      + ((n.story || n.hook) ? `<p class="story">${fmt(n.story || n.hook)}</p>` : '') // the story; a card without one reads its hook there instead, and a card with one does not repeat the hook
       + '<div class="dtools"><span class="dlabel">Details</span><button type="button" class="linkbtn" data-toggleall>Collapse all</button></div>'
       + facetHtml.panel(n)
       + block('mute', `Connections (${cons.length})`, connectionsHtml(id))
@@ -594,7 +593,7 @@
   // One dot per card on a ring, grouped by category, with every link as a thin line (the hub's own links are fainter, there are dozens).
   // Hovering or focusing a dot draws its links bold and names its neighbours; clicking it selects it, and its balloon opens the card. Dots the filters or the search leave out are faded.
   const overview = $('#overview'), ovMap = $('#ovMap'), ovCap = $('#ovCap');
-  const OV = { size: 720, cx: 360, cy: 360, ring: 262, inner: 214 };
+  const OV = { size: 720, cx: 360, cy: 360, ring: 262 };
   const OV_BASE = { x: -40, y: 40, w: OV.size + 80, h: OV.size - 80 }, OV_ZMAX = 4; // the whole drawing in its own units, and the most the reader can zoom in
   let ovPos = {}, ovRank = {}, ovView = { z: 1, x: OV_BASE.x + OV_BASE.w / 2, y: OV_BASE.y + OV_BASE.h / 2 }, ovFrame = 0, ovDrag = null, ovSuppress = false;
   let ovHeld = null; // a person whose links stay lit while nothing is hovered (selected, or opened from a card's Connections)
@@ -604,12 +603,13 @@
   function renderOverview() {
     const cats = Object.keys(CAT).filter(c => c !== 'center'), ids = Object.keys(N).filter(id => !isHub(id));
     const order = cats.flatMap(c => ids.filter(id => N[id].cat === c)).concat(ids.filter(id => !cats.includes(N[id].cat)));
+    const payers = new Set(E.filter(e => e.flow).map(e => { const p = [e.a, e.b].find(isHub) || [e.a, e.b].find(x => N[x].family); return p === e.b ? e.a : e.b; })); // who pays the central figure or a child
     const gap = 1.6, step = 2 * Math.PI / (order.length + gap * cats.length);
     const pos = { [HUB]: { x: OV.cx, y: OV.cy, a: 0 } };
     let slot = 0, last = null;
     order.forEach((id, i) => {
       if (N[id].cat !== last) { if (last !== null) slot += gap; last = N[id].cat; }
-      const a = -Math.PI / 2 + (slot++) * step, r = order.length > 36 && i % 2 ? OV.inner : OV.ring; // a crowded ring alternates between two radii
+      const a = -Math.PI / 2 + (slot++) * step, r = (payers.has(id) ? OV.ring : OV.ring - 30) - (order.length > 36 && i % 2 ? 48 : 0); // the dots that pay sit on the outer ring and the rest 30 inside it, so the money lines are the long ones and the drawing bursts outward; a crowded ring alternates between two radii
       pos[id] = { x: OV.cx + r * Math.cos(a), y: OV.cy + r * Math.sin(a), a };
     });
     const t = term.trim().toLowerCase(), active = sel.size > 0 || !!t;
