@@ -66,6 +66,9 @@ const DATA={
 for (const [id, n] of Object.entries(DATA.nodes)) { n.id = id; n.sub ||= []; }
 `;
 fs.writeFileSync(dataFile, body);
+const declog = require('../ingest/log.js'); // the map's decision log, where the leads the weekly digest shows are decided
+fs.mkdirSync(declog.DIR, { recursive: true });
+fs.writeFileSync(declog.fileFor(dataFile), declog.header(short || name));
 
 // the person list (people.js may use either kind of line ending)
 let people = fs.readFileSync('people.js', 'utf8');
