@@ -9,6 +9,8 @@
 //   node tools/sources-log.js check      fails if the data files and the log disagree, if an added row has no claim or no verification, or if a source is from an aggregator.
 //   node tools/sources-log.js diff       prints what changed since the last log row, as JSON (to build a --notes file).
 //   node tools/sources-log.js report     rebuilds notes/SOURCES-AUDIT.md and notes/sources-audit.csv (the owner's readable audit) from the data files.
+//   node tools/sources-log.js purge      a dry run, changes nothing: prints (markdown) every source below the top three tiers, grouped by map and card, the cards that would be left with no source and the
+//        connections that go with them. The real purge is a later, separate change that removes these and logs each removal.
 //   node tools/sources-log.js baseline   writes the first log from the data files (only when the sources-log folder does not exist).
 //
 // check.js runs `check`, so a pull request that changes a card's sources without a log row fails the Data check.
@@ -167,13 +169,38 @@ function report() {
   console.log(`Wrote notes/SOURCES-AUDIT.md and notes/sources-audit.csv (${rows.length} entries).`);
 }
 
+// ---------- a dry run of dropping everything below the top three tiers ----------
+function purgePreview() {
+  const rows = dataRows(), lines = [];
+  const low = r => !OK_TIERS.has(r.tier);
+  const byTier = {}; rows.filter(low).forEach(r => { byTier[r.tier] = (byTier[r.tier] || 0) + 1; });
+  lines.push(`# Purge dry run: sources below the top three tiers`, '', `${rows.filter(low).length} of ${rows.length} source entries are in tiers 4 to 9. Nothing has been changed.`, '', '| Tier | Entries |', '|---|---|', ...Object.entries(byTier).sort().map(([t, n]) => `| ${t} | ${n} |`), '');
+  for (const page of PAGES) {
+    const D = loadData(path.join(ROOT, page.data)), map = D.nodes[D.hub].name;
+    const mine = rows.filter(r => r.map === map), cards = {};
+    mine.forEach(r => (cards[r.card_id] ||= []).push(r));
+    const lost = Object.keys(D.nodes).filter(id => id !== D.hub && !(cards[id] || []).some(r => !low(r)));
+    const lowRows = mine.filter(low);
+    lines.push(`## ${map} map`, '', `${lowRows.length} sources would go, from ${new Set(lowRows.map(r => r.card_id)).size} of ${Object.keys(D.nodes).length} cards (the central card included). ${lost.length ? `${lost.length} card${lost.length === 1 ? '' : 's'} would be left with no source.` : 'Every card keeps at least one top-tier source.'}`, '');
+    if (lost.length) {
+      lines.push('Cards left with no source (their connections would go too):', '');
+      lost.forEach(id => { const cons = D.edges.filter(e => e.a === id || e.b === id); lines.push(`- **${D.nodes[id].name}** (${(cards[id] || []).map(r => r.outlet).join(', ') || 'no sources'}), ${cons.length} connection${cons.length === 1 ? '' : 's'}: ${cons.map(e => `${e.a === id ? D.nodes[e.b].name : D.nodes[e.a].name} (${e.kind})`).join(', ')}`); });
+      lines.push('');
+    }
+    Object.entries(cards).forEach(([id, rs]) => { const gone = rs.filter(low); if (!gone.length) return; lines.push(`- ${D.nodes[id].name}: ` + gone.map(r => `${r.outlet} [${r.tier[0]}]`).join('; ') + (rs.length === gone.length ? '  **(all of its sources)**' : '')); });
+    lines.push('');
+  }
+  console.log(lines.join('\n'));
+}
+
 module.exports = { check, syndicationCount };
 if (require.main === module) {
   const cmd = process.argv[2];
   if (cmd === 'sync') sync();
   else if (cmd === 'baseline') baseline();
   else if (cmd === 'report') report();
+  else if (cmd === 'purge') purgePreview();
   else if (cmd === 'diff') { const d = diff(); console.log(JSON.stringify({ added: d.added.map(r => ({ url: r.url, map: r.map, card: r.card_name, flag: r.flag })), removed: d.removed.map(r => ({ url: r.url, map: r.map, card: r.card_name })), changed: d.changed.map(c => ({ url: c.r.url })) }, null, 1)); }
   else if (cmd === 'check') { const b = check(); b.forEach(m => console.error(m)); if (b.length) process.exit(1); console.log('sources-log/ matches the data files.'); }
-  else console.error('Usage: node tools/sources-log.js sync|check|report|baseline');
+  else console.error('Usage: node tools/sources-log.js sync|check|report|purge|baseline');
 }
