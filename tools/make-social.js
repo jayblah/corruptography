@@ -1,5 +1,5 @@
 // Usage: node tools/make-social.js        (set CHROME_PATH to use a different browser binary)
-// Rewrites static/social.png, the 1200 x 630 preview shown when the site is shared: the name and what the site is, "The corrupt and powerful have made billions since the start of Trump's second term"
+// Rewrites static/social.png, the 1200 x 630 preview shown when the site is shared: the name and what the site is, "The corrupt and powerful have made billions since Trump took office"
 // (billions, not a figure, so it does not go stale as a headline's number moves; the Trump map's headline says at least $2.3B on its own), and the Corruptograph itself (the ring of dots and the lines between them), drawn by the page's own code from the Trump map's data, with the money lines in green.
 // Run it when the Corruptograph's design changes. If the documented total ever fell below two billion, the line here would need to change too.
 const { chromium } = require('playwright-core');
@@ -51,7 +51,7 @@ const path = require('path');
     const fig = side('div', { fontSize: '104px', fontWeight: '800', lineHeight: '1.05', letterSpacing: '-2px' }, 'billions'); fig.className = 'money'; // the figure's green, as on the cards
     left.append(
       side('div', { fontSize: '25px', lineHeight: '1.3', margin: '0 0 2px', maxWidth: '450px' }, 'The corrupt and powerful have made'), fig,
-      side('div', { fontSize: '25px', lineHeight: '1.3', margin: '10px 0 0', maxWidth: '450px' }, 'since the start of Trump\'s second term.'),
+      side('div', { fontSize: '25px', lineHeight: '1.3', margin: '10px 0 0', maxWidth: '450px' }, 'since Trump took office.'),
     );
     const right = set(document.createElement('div'), { display: 'grid', placeItems: 'center' }); right.append(svg);
     const root = set(document.createElement('div'), { position: 'fixed', inset: '0', display: 'grid', gridTemplateColumns: '560px 1fr', background: 'var(--bg)', color: 'var(--ink)' });
