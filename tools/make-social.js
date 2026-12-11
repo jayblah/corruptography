@@ -1,7 +1,7 @@
 // Usage: node tools/make-social.js        (set CHROME_PATH to use a different browser binary)
-// Rewrites static/social.png, the 1200 x 630 preview shown when the site is shared: the name and what the site is, "The corrupt and powerful have made billions since Trump took office"
-// (billions, not a figure, so it does not go stale as a headline's number moves; the Trump map's headline says at least $2.3B on its own), and the Corruptograph itself (the ring of dots and the lines between them), drawn by the page's own code from the Trump map's data, with the money lines in green.
-// Run it when the Corruptograph's design changes. If the documented total ever fell below two billion, the line here would need to change too.
+// Rewrites static/social.png, the 1200 x 630 preview shown when the site is shared: the name and what the site is, "They get billions. We get the bill."
+// (billions, not a figure, so it does not go stale as a headline's number moves, and no name or date, so it covers every map; the documented totals are well past two billion), and the Corruptograph itself (the ring of dots and the lines between them), drawn by the page's own code from the Trump map's data, with the money lines in green.
+// Run it when the Corruptograph's design changes. If the documented totals ever fell below two billion, the line here would need to change too.
 const { chromium } = require('playwright-core');
 const path = require('path');
 
@@ -13,7 +13,7 @@ const path = require('path');
   await page.evaluate(() => document.getElementById('overviewBtn').click()); // the page draws the Corruptograph when it opens
   await page.waitForSelector('#ovMap svg .ovn');
   await page.waitForTimeout(300);
-  await page.evaluate(() => { // script may set styles; the page's policy only blocks inline style attributes in the markup
+  const rects = await page.evaluate(() => { // script may set styles; the page's policy only blocks inline style attributes in the markup
     const set = (el, css) => { Object.assign(el.style, css); return el; };
     const tagline = document.querySelector('.tagline').textContent.trim();
 
@@ -31,7 +31,7 @@ const path = require('path');
       const flow = p.classList.contains('flow');
       set(p, { strokeWidth: flow ? '2.4px' : '1.3px', opacity: flow ? '.95' : p.classList.contains('hub') ? '.2' : '.45' });
     });
-    set(svg, { width: '640px', height: '512px', display: 'block' });
+    set(svg, { width: '696px', height: '557px', display: 'block', marginLeft: '-7px' }); // sized and nudged so the dots end the same 64px from the right edge as the text starts from the left
 
     const side = (tag, css, text) => set(Object.assign(document.createElement(tag), { textContent: text }), css);
     // the name, with the Corruptograph's icon (three joined dots, which reads as an A) in place of the "a"
@@ -46,12 +46,12 @@ const path = require('path');
     const left = set(document.createElement('div'), { display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '0 0 0 64px' });
     left.append(
       title,
-      side('div', { fontSize: '22px', lineHeight: '1.35', color: 'var(--mute)', margin: '12px 0 24px', maxWidth: '450px' }, tagline),
+      side('div', { fontSize: '22px', lineHeight: '1.35', color: 'var(--mute)', margin: '12px 0 24px', width: '545px' }, tagline),
     );
-    const fig = side('div', { fontSize: '104px', fontWeight: '800', lineHeight: '1.05', letterSpacing: '-2px' }, 'billions'); fig.className = 'money'; // the figure's green, as on the cards
+    const fig = side('div', { fontSize: '104px', fontWeight: '800', lineHeight: '1.05', letterSpacing: '-2px' }, 'billions.'); fig.className = 'money'; // the figure's green, as on the cards
     left.append(
-      side('div', { fontSize: '25px', lineHeight: '1.3', margin: '0 0 2px', maxWidth: '450px' }, 'The corrupt and powerful have made'), fig,
-      side('div', { fontSize: '25px', lineHeight: '1.3', margin: '10px 0 0', maxWidth: '450px' }, 'since Trump took office.'),
+      side('div', { fontSize: '25px', lineHeight: '1.3', margin: '0 0 2px', maxWidth: '450px' }, 'They get'), fig,
+      side('div', { fontSize: '25px', lineHeight: '1.3', margin: '10px 0 0', maxWidth: '450px' }, 'We get the bill.'),
     );
     const right = set(document.createElement('div'), { display: 'grid', placeItems: 'center' }); right.append(svg);
     const root = set(document.createElement('div'), { position: 'fixed', inset: '0', display: 'grid', gridTemplateColumns: '560px 1fr', background: 'var(--bg)', color: 'var(--ink)' });
@@ -59,7 +59,11 @@ const path = require('path');
     set(document.body, { margin: '0', overflow: 'hidden' });
     document.body.replaceChildren(root);
     document.documentElement.style.overflow = 'hidden';
+    const box = el => { const r = el.getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom) }; };
+    const dots = [...svg.querySelectorAll('circle')].map(box), ink = { l: Math.min(...dots.map(d => d.l)), r: Math.max(...dots.map(d => d.r)), t: Math.min(...dots.map(d => d.t)), b: Math.max(...dots.map(d => d.b)) };
+    return { children: [...left.children].map(box), ring: box(svg), ink }; // for SOCIAL_DEBUG: where everything sits
   });
+  if (process.env.SOCIAL_DEBUG) console.log(JSON.stringify(rects));
   await page.waitForTimeout(300);
   await page.screenshot({ path: path.resolve(__dirname, '..', 'static', 'social.png') });
   await browser.close();
