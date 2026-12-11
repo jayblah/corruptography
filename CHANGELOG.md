@@ -6,6 +6,12 @@ Changes before 0.53.0 were not recorded in this format.
 
 ## [Unreleased]
 
+## [0.53.1] - 2026-12-11
+
+### Added
+
+- An all-rights-reserved LICENSE and a License section in the README. The repository is public to read but is not open source.
+
 ## [0.53.0] - 2026-12-11
 
 ### Changed

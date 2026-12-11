@@ -68,3 +68,7 @@ Expect change. Cards are added, merged and removed, badges and groups are rename
 
 `index.html` carries a Content-Security-Policy: scripts and styles may come only from the site's own files plus the single inline script (allowed by its hash), and nothing may be fetched from elsewhere. `node tools/check.js` verifies that hash, so changing that inline script means updating the hash in the meta tag. Inline `style="…"` attributes are not allowed; set properties from script instead.
 
+
+## License
+
+All rights reserved. The code is public to read, but it is not open source and no license is granted. See [LICENSE](LICENSE).
