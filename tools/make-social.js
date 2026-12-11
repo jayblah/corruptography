@@ -31,7 +31,7 @@ const path = require('path');
       const flow = p.classList.contains('flow');
       set(p, { strokeWidth: flow ? '2.4px' : '1.3px', opacity: flow ? '.95' : p.classList.contains('hub') ? '.2' : '.45' });
     });
-    set(svg, { width: '696px', height: '557px', display: 'block', marginLeft: '-7px' }); // sized and nudged so the dots end the same 64px from the right edge as the text starts from the left
+    set(svg, { width: '696px', height: '557px', display: 'block', marginLeft: '-2px', marginTop: '-8px' }); // sized and nudged so the dots end the same 64px from the right edge as the text starts from the left
 
     const side = (tag, css, text) => set(Object.assign(document.createElement(tag), { textContent: text }), css);
     // the name, with the Corruptograph's icon (three joined dots, which reads as an A) in place of the "a"
