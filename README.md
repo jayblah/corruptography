@@ -33,6 +33,7 @@ Expect change. Cards are added, merged and removed, badges and groups are rename
 - `tools/data-loader.js`: how the Node tools (`check.js`, `check-links.js`, `build-static.js`) read the data files.
 - `img/`: portraits of the people on the maps (Wikimedia Commons, freely licensed; credits live in each data file under `portraits`). People without a free photo show initials.
 - `tools/build-static.js`: `node tools/build-static.js` writes a plain-text copy of the whole map into `index.html` (inside `<noscript>`) for search engines, social-media crawlers and visitors with JavaScript off. Rerun it after changing a data file; `node tools/check.js` fails if the copy is stale.
+- `CHANGELOG.md`: every notable change, by version, in the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format. Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `docs/TRADEMARK-EVIDENCE.md`: a dated record of when the names Corruptography and Corruptograph first appeared in the code and on the live site, with commits, pull requests and deploy times.
 - `static/social.png`: the preview image shown when the site is shared. `node tools/make-social.js` redraws it: the name, "They get billions. We get the bill." and the Corruptograph.
 - `static/robots.txt` and `static/sitemap.xml`: let search engines index every map. `node tools/build-static.js` writes the sitemap from the maps and the date of each one's latest update, and `node tools/check.js` fails if it is out of date. Every page also carries a canonical link and structured data (JSON-LD), built from its data file.
@@ -67,3 +68,7 @@ Expect change. Cards are added, merged and removed, badges and groups are rename
 
 `index.html` carries a Content-Security-Policy: scripts and styles may come only from the site's own files plus the single inline script (allowed by its hash), and nothing may be fetched from elsewhere. `node tools/check.js` verifies that hash, so changing that inline script means updating the hash in the meta tag. Inline `style="…"` attributes are not allowed; set properties from script instead.
 
+
+## License
+
+All rights reserved. The code is public to read, but it is not open source and no license is granted. See [LICENSE](LICENSE).
