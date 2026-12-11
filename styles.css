@@ -123,7 +123,7 @@ h1 a { color: inherit; text-decoration: none; }
 input[type=search] { box-sizing: border-box; height: 2.4rem; padding: 0 12px; border: 1px solid var(--ctl); border-radius: 999px; background: var(--bg); color: var(--ink); width: 18rem; max-width: 100%; padding-right: 32px; font: inherit; }
 @container (max-width: 56rem) { .tagline { display: none; } } /* less room: the title and the tools share one row */
 @container (max-width: 40rem) { /* little room (a phone, or a window with a panel open): the title and the help button, then the search box across the full width (squeezed beside the buttons it showed only "Sea") */
-  h1 { font-size: 1.3rem; }
+  h1 { font-size: 1.3rem; } .tm { font-size: .62em; vertical-align: .7em; font-weight: 600; }
   .tools { display: contents; }
   .brand { order: 1; flex: 1; }
   #helpBtn { order: 2; }
