@@ -14,6 +14,7 @@
   --panel: light-dark(#ffffff, #181d2b);
   --ink: light-dark(#1c2230, #e8ebf3);
   --mute: light-dark(#4b5565, #9aa4bb);      /* >= 4.5:1 on every card tint */
+  --flow: light-dark(#0d6a30, #1f9a52);        /* money to the central figure on the Corruptograph: a green darker than the money dots, on both themes */
   --ctl: light-dark(#767f91, #7d889f);       /* borders of buttons and inputs: >= 3:1 (WCAG 1.4.11) */
   --line: light-dark(#d9dde6, #2b3350);
   --accent: light-dark(#4338ca, #9995ff);
@@ -329,12 +330,11 @@ dialog:not(#card, #overview) > .x { position: sticky; top: calc(var(--xin) - 20p
 #ovMap svg { display: block; width: 100%; height: 100%; }
 .ovedge { fill: none; stroke: var(--ctl); stroke-width: 1; opacity: .5; vector-effect: non-scaling-stroke; } /* lines keep their width on the screen as the view zooms */
 .ovedge.hub { opacity: .12; }
-.ovedge.flow { stroke: var(--ink); opacity: .9; stroke-width: 2; } /* money to the central figure: a bright, thicker line, and the payer's dot wears a $ (the legend says what it means) */
-.ovusd { fill: #0b0e17; font-weight: 800; text-anchor: middle; pointer-events: none; user-select: none; } /* the $ on a dot that paid: dark on every group colour */
+.ovedge.flow { stroke: var(--flow); opacity: .75; stroke-width: 1.4; } /* money to the central figure: a green line (the legend says what it means) */
 .ovedge.flow.via { stroke-dasharray: 6 4; } /* money that reached the payee through a third party: the same green, dashed */
 .flowkey path.dash { stroke-dasharray: 3 2; }
 .flowkey svg { width: 26px; height: 10px; margin-right: 6px; vertical-align: -1px; }
-.flowkey path { fill: none; stroke: var(--ink); stroke-width: 2; }
+.flowkey path { fill: none; stroke: var(--flow); stroke-width: 1.6; }
 .ovedge.strong { stroke-width: 1.8; }
 .ovn { cursor: pointer; }
 .ovn circle { fill: var(--c); stroke: var(--panel); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
@@ -348,6 +348,7 @@ dialog:not(#card, #overview) > .x { position: sticky; top: calc(var(--xin) - 20p
 #ovMap.focus .ovn.nb, #ovMap.focus .ovn.hot, #ovMap.focus .ovn.sel { opacity: 1; } /* the selected dot stays whole while another is hovered */
 #ovMap.focus .ovedge { opacity: .06; }
 #ovMap.focus .ovedge.hot { opacity: .95; stroke: var(--ink); stroke-width: 2; }
+#ovMap.focus .ovedge.flow.hot { stroke: var(--flow); }
 .ovn.hot .ovlbl, .ovn.nb .ovlbl, .ovn.lbl .ovlbl { display: block; }
 .ovn.off .ovlbl, #ovMap.focus .ovn:not(.hot):not(.nb) .ovlbl { display: none; } /* a dimmed dot keeps no name: it would be too faint to read */
 .ovn.nb .ovlbl { font-weight: 400; }
