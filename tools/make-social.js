@@ -38,9 +38,11 @@ const path = require('path');
     const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     icon.setAttribute('viewBox', '1.5 1.5 21 21');
     icon.innerHTML = '<circle cx="12" cy="5.5" r="3.5" fill="currentColor"/><circle cx="5.5" cy="18" r="3.5" fill="currentColor"/><circle cx="18.5" cy="18" r="3.5" fill="currentColor"/><path d="M12 8l-6.5 10M12 8l6.5 10M8.5 18h7" stroke="currentColor" stroke-width="3.3" fill="none" stroke-linecap="round"/>';
-    set(icon, { width: '0.78em', height: '0.78em', margin: '0 0.03em', verticalAlign: 'baseline', overflow: 'visible' });
+    set(icon, { width: '0.78em', height: '0.78em', margin: '0 0.03em', verticalAlign: 'baseline', overflow: 'visible', transform: 'rotate(-9deg)', transformOrigin: '50% 85%' }); // tilted a little to the left, like a hand-set letter
     const title = set(document.createElement('div'), { fontSize: '60px', fontWeight: '800', lineHeight: '1.05', whiteSpace: 'nowrap' });
-    title.append('Corruptogr', icon, 'phy™');
+    const tm = set(document.createElement('span'), { fontSize: '0.36em', fontWeight: '500', verticalAlign: '1.25em', marginLeft: '0.18em', color: 'var(--mute)' }); // a small, light mark, not a heavy letter
+    tm.textContent = '™';
+    title.append('Corruptogr', icon, 'phy', tm);
     const left = set(document.createElement('div'), { display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '0 0 0 64px' });
     left.append(
       title,
