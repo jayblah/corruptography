@@ -23,6 +23,7 @@ const until = async (done, ms = 2000) => { const t = Date.now(); while (!(() => 
 frame.addEventListener('load', async () => {
   try {
     const win = frame.contentWindow, doc = win.document;
+    const pageErrors = []; win.addEventListener('error', e => pageErrors.push(e.message)); // anything the page throws while the test runs
     await wait(300);
     const $ = s => doc.querySelector(s), $$ = s => [...doc.querySelectorAll(s)];
     const N = DATA.nodes, E = DATA.edges; // the page's own data, loaded below (the page's policy forbids reading it with eval)
@@ -183,6 +184,9 @@ frame.addEventListener('load', async () => {
     check('unpinning leaves no stale pressed state on card names', !$$('.card .n[aria-pressed]').length);
 
     // every card's connections are tiles (the hub's grouped by kind of tie), with a button that lights them on the Corruptograph
+    win.location.hash = '#card=constructor&filter=__proto__'; // names of built-in properties are not cards or filters
+    await new Promise(r => setTimeout(r, 150));
+    check('an address that names a built-in property opens no card and sets no filter', !$('#card').open && $$('.card.sel').length === 0 && !$('#q').value);
     win.location.hash = '#card=' + DATA.hub;
     await until(() => $('#cardBody h2').textContent === N[DATA.hub].name);
     const hubCons = E.filter(e => e.a === DATA.hub || e.b === DATA.hub).length;
@@ -190,6 +194,8 @@ frame.addEventListener('load', async () => {
     win.location.hash = '#card=' + pinId;
     await until(() => $('#cardBody h2').textContent === N[pinId].name);
     check('any other card lists its connections as tiles too, with a Show on the Corruptograph button', $$('#cardBody .tile').length === deg(pinId) && !!$('#cardBody [data-ov]'), `${$$('#cardBody .tile').length} tiles, ${deg(pinId)} connections`);
+    await wait(200); // the old card's close event arrives about now
+    check('a card chosen by changing the address while another is open stays open', $('#card').open && $('#cardBody h2').textContent === N[pinId].name);
     check('the button is the hub\'s own style, in the stack of actions under the name, not folded inside Connections', !!$('#cardBody .dtext > .dactions > .netbtn[data-ov]') && !$('#cardBody details [data-ov]'));
     $('#cardBody [data-ov]').click();
     await wait(100);
@@ -335,6 +341,7 @@ frame.addEventListener('load', async () => {
     check('Reset to defaults puts every choice back', !root.dataset.theme && !root.hasAttribute('data-plain') && !root.hasAttribute('data-readable') && !root.dataset.palette
       && !['Theme', 'Plain', 'Readable', 'Palette', 'Panel', 'Remember', 'Filter'].some(k => store.getItem('corruptography' + k)));
     optsDlg.close();
+    check('the page threw no script errors during the run', !pageErrors.length, pageErrors.slice(0, 3).join(' | '));
   } catch (e) {
     check('test ran without an exception', false, String(e && e.stack || e));
   }
