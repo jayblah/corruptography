@@ -29,8 +29,9 @@ const decode = s => s.replace(/<!\[CDATA\[|\]\]>/g, '').replace(/&lt;/g, '<').re
 const tag = (xml, name) => { const m = xml.match(new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${name}>`)); return m ? m[1] : ''; };
 const clean = u => { try { const x = new URL(u); [...x.searchParams.keys()].forEach(k => { if (/^(utm_|link_source|taid|si$|fbclid|gclid|mc_|ref$|cmpid|smid|source$)/i.test(k)) x.searchParams.delete(k); }); x.hash = ''; return x.toString().replace(/\/$/, ''); } catch { return u; } };
 const text = html => html.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
+const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } }; // an address that does not parse has no host: it is dropped, and the feed's other links are kept
 const linksIn = (feed, html) => [...new Set([...html.matchAll(/href=["']([^"']+)["']/g)].map(m => clean(decode(m[1]))))]
-  .filter(u => /^https?:/.test(u) && !NOISE.test(new URL(u).hostname.replace(/^www\./, '')) && !u.includes(feed.own));
+  .filter(u => /^https?:/.test(u) && hostOf(u) && !NOISE.test(hostOf(u)) && !u.includes(feed.own));
 
 // every source URL a map already cites, and every card name with the maps it is on
 const cited = new Set(), names = new Map(), hubs = new Set();
@@ -43,7 +44,7 @@ for (const page of PAGES) {
   }
 }
 const seen = fs.existsSync('ingest/leads-seen.txt') ? fs.readFileSync('ingest/leads-seen.txt', 'utf8') : '';
-const fresh = p => p.link && !isNaN(p.when) && Date.now() - p.when < LOOKBACK_HOURS * 36e5 && !seen.includes(p.link);
+const fresh = p => p.link && !isNaN(p.when) && Date.now() - p.when < LOOKBACK_HOURS * 36e5 && !seen.includes(`](${p.link})`); // the exact link as an earlier comment wrote it, so a link that starts like another is not taken for it
 
 const short = tier => tier === T.GOV ? 'official' : tier === T.NEWS ? 'news' : tier === T.INV ? 'investigative' : tier === T.AGG ? 'aggregator' : tier === T.REVIEW ? 'unclassified' : tier.replace(/^\d+ /, '').toLowerCase();
 // a feed: each <item> with its link, date and full text (content:encoded, or the description)
@@ -69,14 +70,15 @@ const fromPage = async (feed, html) => {
 };
 
 (async () => {
-  const lines = [];
+  const blocks = []; // a feed's heading, or one whole post: the comment is cut between blocks, never inside a table
   for (const feed of FEEDS) {
     let posts;
     try { const r = await get(feed.url); if (!r.ok) throw new Error(r.status); posts = feed.page ? await fromPage(feed, await r.text()) : fromFeed(feed, await r.text()); }
-    catch (e) { lines.push(`### ${feed.name}`, '', `Could not be read (${e.message}).`, ''); continue; }
+    catch (e) { blocks.push({ text: `### ${feed.name}\n\nCould not be read (${e.message}).\n` }); continue; }
     if (!posts.length) continue;
-    lines.push(`### ${feed.name}`, '');
+    blocks.push({ text: `### ${feed.name}\n` });
     for (const p of posts.sort((a, b) => b.when - a.when)) {
+      const lines = [];
       lines.push(`**[${p.title}](${p.link})** (${p.when.toISOString().slice(0, 10)})`, '');
       const hay = (p.title + ' ' + p.text).toLowerCase();
       const on = [...names.entries()].filter(([k]) => !hubs.has(k) && hay.includes(k)).map(([, v]) => `${v.name} (${[...v.maps].join(', ')})`);
@@ -88,10 +90,14 @@ const fromPage = async (feed, html) => {
         if (rows.length > 25) lines.push(`| and ${rows.length - 25} more | | |`);
         lines.push('');
       }
+      blocks.push({ text: lines.join('\n'), post: true });
     }
   }
-  const body = lines.join('\n').trim();
-  const report = body ? `Leads to read, not facts. Aggregators here are read for what they link and are never cited.\n\n${body}`.slice(0, MAX_CHARS) + '\n' : '';
+  const head = 'Leads to read, not facts. Aggregators here are read for what they link and are never cited.\n\n';
+  const kept = []; let used = head.length, dropped = 0;
+  for (const b of blocks) { if (used + b.text.length + 1 > MAX_CHARS - 300) { if (b.post) dropped++; continue; } kept.push(b.text); used += b.text.length + 1; }
+  if (dropped) kept.push(`_${dropped} more post${dropped === 1 ? '' : 's'} did not fit in this comment. Read the feeds for them._`);
+  const report = blocks.length ? head + kept.join('\n').trim() + '\n' : '';
   fs.writeFileSync(path.join(__dirname, 'leads.md'), report);
   console.log(report ? `wrote ingest/leads.md (${report.length} characters)` : 'nothing new');
 })();
