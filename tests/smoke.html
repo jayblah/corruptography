@@ -250,6 +250,8 @@ frame.addEventListener('load', async () => {
     };
     $('#ovReset').click(); // the dialog has just opened: take the starting point once it has its size
     const w0 = vbw(), n0 = named();
+    { const r = $('#ovMap svg').getBoundingClientRect(), cut = $$('#ovMap .ovn.lbl text').filter(t => { const b = t.getBoundingClientRect(); return b.left < r.left - 1 || b.right > r.right + 1 || b.top < r.top - 1 || b.bottom > r.bottom + 1; }).length;
+      check('a name on the Corruptograph shows whole or not at all, never cut off at the edge', cut === 0, cut + ' cut off'); }
     const dotAt = $('#ovMap .ovn:not(.cat-center) circle').getBoundingClientRect(); // zoom in on a dot, so there are dots in view to name
     $('#ovMap').dispatchEvent(new win.WheelEvent('wheel', { deltaY: -600, clientX: dotAt.left + dotAt.width / 2, clientY: dotAt.top + dotAt.height / 2, bubbles: true, cancelable: true }));
     check('the wheel zooms the overview in (the view gets narrower)', vbw() < w0 * .8, w0 + ' to ' + vbw());
