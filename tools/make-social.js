@@ -43,7 +43,6 @@ const path = require('path');
     left.append(
       side('div', { fontSize: '25px', lineHeight: '1.3', margin: '0 0 2px', maxWidth: '450px' }, 'The corrupt and powerful have made'), fig,
       side('div', { fontSize: '25px', lineHeight: '1.3', margin: '10px 0 0', maxWidth: '450px' }, 'since the start of Trump\'s second term.'),
-      side('div', { fontSize: '19px', color: 'var(--mute)', marginTop: '34px' }, 'Every figure sourced · jayblah.github.io/corruptography'),
     );
     const right = set(document.createElement('div'), { display: 'grid', placeItems: 'center' }); right.append(svg);
     const root = set(document.createElement('div'), { position: 'fixed', inset: '0', display: 'grid', gridTemplateColumns: '560px 1fr', background: 'var(--bg)', color: 'var(--ink)' });
