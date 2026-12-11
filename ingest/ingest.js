@@ -18,27 +18,19 @@ const path = require('path');
 const { loadData, PAGES } = require('../tools/data-loader.js');
 
 process.chdir(path.resolve(__dirname, '..'));
-const { get } = require('./common.js');
+const { get, json, localEnv, FEC_KEY, fecJson, CLEMENCY_URL, parseClemency } = require('./common.js');
 const declog = require('./log.js');
 const SNAPSHOT = process.env.SNAPSHOT || path.join(__dirname, 'snapshot.json');
 const out = [];
 const say = (...lines) => out.push(...lines);
 const usd = n => n >= 1e9 ? `$${(n / 1e9).toFixed(2)}B` : n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : `$${Math.round(n).toLocaleString('en-US')}`;
-// an address as the report may show it: the FEC key sits in the query string, and the report is posted as a public issue
-const shown = url => url.replace(/([?&]api_key=)[^&]*/gi, '$1REDACTED');
-const json = async (url, opts) => { const r = await get(url, opts); if (!r.ok) throw new Error(`${r.status} ${shown(url)}`); return r.json(); };
 // a gift the FEC marks as a memo item is reported for information and already counted on another line (an earmark through a conduit, say): the table says so, so it is not read twice
 const memoNote = r => r.memo_code === 'X' || r.memoed_subtotal ? ' (memo item, counted elsewhere)' : '';
-// the key: the FEC_API_KEY variable (the workflow sets it from a repository secret), else FEC_API_KEY or FEC_KEY in .env.local (git-ignored) for a local run, else the shared DEMO_KEY
-const localEnv = names => { try { const m = fs.readFileSync(path.join(__dirname, '..', '.env.local'), 'utf8').match(new RegExp(`^(?:${names})=(.+)$`, 'm')); return m && m[1].trim(); } catch { return ''; } };
-const FEC_KEY = process.env.FEC_API_KEY || localEnv('FEC_API_KEY|FEC_KEY') || 'DEMO_KEY';
 // the SEC asks automated visitors to name themselves with a contact address (the SEC_CONTACT repository secret, or SEC_CONTACT in .env.local); it is never written to the report
 const SEC_CONTACT = process.env.SEC_CONTACT || localEnv('SEC_CONTACT') || '';
 const cutoff = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
 const cycleOf = d => d.getFullYear() % 2 ? d.getFullYear() + 1 : d.getFullYear(); // FEC two-year periods end in even years
 const cycles = [...new Set([cycleOf(new Date(cutoff)), cycleOf(new Date())])];
-// The shared DEMO_KEY allows about 30 requests an hour, so wait and retry once when the FEC says 429.
-const fecJson = async url => { try { return await json(url); } catch (e) { if (!/^429/.test(e.message)) throw e; await new Promise(r => setTimeout(r, 40000)); return json(url); } };
 const row = cells => `| ${cells.join(' | ')} |`;
 // The decision log (ingest-log/<map>.txt, see log.js): a lead with a decision is not listed again, and every lead listed is printed at the end as a line to paste into the log.
 const TODAY = new Date().toISOString().slice(0, 10);
@@ -161,17 +153,13 @@ async function filings(DATA, list) {
 // ---------- Justice Department: pardons and commutations ----------
 async function clemency(DATA) {
   say('### Pardons and commutations listed by the Justice Department', '');
-  const r = await get('https://www.justice.gov/pardon/clemency-grants-president-donald-j-trump-2025-present');
+  const r = await get(CLEMENCY_URL);
   if (!r.ok) throw new Error(`${r.status} on the clemency page`);
-  const html = await r.text(), known = onMapFinder(DATA), rows = [];
-  for (const m of html.matchAll(/<h3>(?:<a[^>]*><\/a>)?([A-Z][a-z]+ \d{1,2}, \d{4})\s*-\s*([^<]*)<\/h3>([\s\S]*?)(?=<h3>|<\/main>|$)/g)) {
-    const date = new Date(m[1] + ' 12:00:00 UTC').toISOString().slice(0, 10);
-    if (date < cutoff) continue;
-    for (const t of m[3].matchAll(/<tr><td[^>]*>(?:<a[^>]*>)?([^<]+)/g)) {
-      const name = t[1].replace(/&nbsp;|&#160;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim().replace(/,? (?:fka|aka|a\/k\/a|f\/k\/a) .*$/i, ''); // the page's own spacing and "also known as" notes are not part of the name
-      if (!lead(`doj:${date}:${slug(name)}`, date, `${name}, ${m[2].trim()}`)) continue;
-      rows.push(row([date, m[2].trim(), name, known.has(nameKey(nameWords(name))) ? 'on the map' : 'not on the map']));
-    }
+  const known = onMapFinder(DATA), rows = [];
+  for (const g of parseClemency(await r.text())) {
+    if (g.date < cutoff) continue;
+    if (!lead(`doj:${g.date}:${slug(g.name)}`, g.date, `${g.name}, ${g.grant}`)) continue;
+    rows.push(row([g.date, g.grant, g.name, known.has(nameKey(nameWords(g.name))) ? 'on the map' : 'not on the map']));
   }
   rows.sort().reverse();
   say(rows.length ? ['Last 90 days:', '', '| Date | Grant | Name | |', '|---|---|---|---|', ...rows].join('\n') : 'No grants listed in the last 90 days.', '',
