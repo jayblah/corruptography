@@ -23,7 +23,11 @@ const SNAPSHOT = process.env.SNAPSHOT || path.join(__dirname, 'snapshot.json');
 const out = [];
 const say = (...lines) => out.push(...lines);
 const usd = n => n >= 1e9 ? `$${(n / 1e9).toFixed(2)}B` : n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : `$${Math.round(n).toLocaleString('en-US')}`;
-const json = async (url, opts) => { const r = await get(url, opts); if (!r.ok) throw new Error(`${r.status} ${url}`); return r.json(); };
+// an address as the report may show it: the FEC key sits in the query string, and the report is posted as a public issue
+const shown = url => url.replace(/([?&]api_key=)[^&]*/gi, '$1REDACTED');
+const json = async (url, opts) => { const r = await get(url, opts); if (!r.ok) throw new Error(`${r.status} ${shown(url)}`); return r.json(); };
+// a gift the FEC marks as a memo item is reported for information and already counted on another line (an earmark through a conduit, say): the table says so, so it is not read twice
+const memoNote = r => r.memo_code === 'X' || r.memoed_subtotal ? ' (memo item, counted elsewhere)' : '';
 // the key: the FEC_API_KEY variable (the workflow sets it from a repository secret), else FEC_API_KEY or FEC_KEY in .env.local (git-ignored) for a local run, else the shared DEMO_KEY
 const localEnv = names => { try { const m = fs.readFileSync(path.join(__dirname, '..', '.env.local'), 'utf8').match(new RegExp(`^(?:${names})=(.+)$`, 'm')); return m && m[1].trim(); } catch { return ''; } };
 const FEC_KEY = process.env.FEC_API_KEY || localEnv('FEC_API_KEY|FEC_KEY') || 'DEMO_KEY';
@@ -60,20 +64,25 @@ async function contracts(DATA, cfg) {
 // ---------- FEC: gifts by people on the map ----------
 async function donors(DATA, list) {
   say('### Political contributions by people on the map (FEC)', '');
-  const rows = [];
+  const rows = [], failed = [], truncated = [];
   for (const who of list) {
-    const re = new RegExp(who.match || `^${who.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( |$)`, 'i');
-    for (const c of cycles) {
-      const d = await fecJson(`https://api.open.fec.gov/v1/schedules/schedule_a/?api_key=${FEC_KEY}&contributor_name=${encodeURIComponent(who.name)}&two_year_transaction_period=${c}&sort=-contribution_receipt_date&per_page=100`);
-      for (const r of d.results) {
-        if (!re.test(r.contributor_name || '')) continue; // the name search also returns similar names
-        if (who.employer && !new RegExp(who.employer, 'i').test(r.contributor_employer || '')) continue;
-        if (who.min && r.contribution_receipt_amount < who.min) continue; // a common name draws many small gifts from other people
-        if (r.contribution_receipt_date >= cutoff) rows.push(row([r.contribution_receipt_date, who.name, `${r.contribution_receipt_amount < 0 ? '-' : ''}${usd(Math.abs(r.contribution_receipt_amount))}`, r.committee.name, r.contributor_employer || '']));
+    try {
+      const re = new RegExp(who.match || `^${who.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( |$)`, 'i');
+      for (const c of cycles) {
+        const d = await fecJson(`https://api.open.fec.gov/v1/schedules/schedule_a/?api_key=${FEC_KEY}&contributor_name=${encodeURIComponent(who.name)}&two_year_transaction_period=${c}&min_date=${cutoff}${who.min ? `&min_amount=${who.min}` : ''}&sort=-contribution_receipt_date&per_page=100`); // the window and the floor are asked of the FEC, so a common name's older and smaller gifts do not fill the one page
+        if (d.pagination && d.pagination.count > d.results.length) truncated.push(who.name);
+        for (const r of d.results) {
+          if (!re.test(r.contributor_name || '')) continue; // the name search also returns similar names
+          if (who.employer && !new RegExp(who.employer, 'i').test(r.contributor_employer || '')) continue;
+          if (who.min && r.contribution_receipt_amount < who.min) continue; // a common name draws many small gifts from other people
+          if (r.contribution_receipt_date >= cutoff) rows.push(row([r.contribution_receipt_date, who.name, `${r.contribution_receipt_amount < 0 ? '-' : ''}${usd(Math.abs(r.contribution_receipt_amount))}${memoNote(r)}`, r.committee.name, r.contributor_employer || '']));
+        }
       }
-    }
+    } catch (e) { failed.push(`${who.name}: ${e.message}`); } // one failed lookup does not drop the others
   }
   rows.sort().reverse();
+  if (failed.length) say(`Could not look up: ${failed.join('; ')}`, '');
+  if (truncated.length) say(`More gifts than one page holds for ${[...new Set(truncated)].join(', ')}: look them up on the FEC site.`, '');
   say(rows.length ? ['Last 90 days:', '', '| Date | Donor | Amount | Recipient | Employer on filing |', '|---|---|---|---|---|', ...rows].join('\n') : `No contributions by ${list.map(w => w.name).join(', ')} in the last 90 days.`, '',
     'Large gifts to super PACs usually appear in the filings of the receiving committee as well, so check those by hand.', '');
 }
@@ -87,8 +96,9 @@ const onMapFinder = DATA => { const known = new Set(Object.values(DATA.nodes).ma
 async function lobbying(DATA, list) {
   say('### New lobbying filings (Senate Lobbying Disclosure Act database)', '');
   const years = [...new Set([new Date(cutoff).getFullYear(), new Date().getFullYear()])];
-  const rows = [], seen = new Set();
+  const rows = [], seen = new Set(), failed = [];
   for (const who of list) {
+    try {
     for (const y of years) {
       const param = who.registrant ? `registrant_name=${encodeURIComponent(who.registrant)}` : `client_name=${encodeURIComponent(who.client)}`;
       const d = await json(`https://lda.gov/api/v1/filings/?${param}&filing_year=${y}&ordering=-dt_posted&page_size=25`);
@@ -100,8 +110,10 @@ async function lobbying(DATA, list) {
         rows.push(row([f.dt_posted.slice(0, 10), f.registrant.name, f.client.name, `${f.filing_type_display}, ${f.filing_period_display}`, money, issues, `[filing](${f.filing_document_url})`]));
       }
     }
+    } catch (e) { failed.push(`${who.registrant || who.client}: ${e.message}`); } // one failed lookup does not drop the others
   }
   rows.sort().reverse();
+  if (failed.length) say(`Could not look up: ${failed.join('; ')}`, '');
   // a big lobbying firm files dozens a quarter: show the newest 30
   say(rows.length ? ['Last 90 days:', '', '| Posted | Lobbyist | Client | Filing | Money | Issues | |', '|---|---|---|---|---|---|---|', ...rows.slice(0, 30), ...(rows.length > 30 ? [`| ${rows.length - 30} more filings not shown | | | | | | |`] : [])].join('\n') : 'No new filings in the last 90 days.', '',
     'A new client or issue is a lead. Read the filing before adding anything to a card.', '');
@@ -115,7 +127,7 @@ async function filings(DATA, list) {
   const sec = async url => { const r = await get(url, { headers: { 'User-Agent': `corruptography-research ${SEC_CONTACT}` } }); if (!r.ok) throw new Error(`${r.status} ${url.replace(/\?.*/, '')}`); return r.json(); };
   const pause = () => new Promise(r => setTimeout(r, 200)); // the SEC allows 10 requests a second
   const tickers = Object.values(await sec('https://www.sec.gov/files/company_tickers.json'));
-  const rows = [], missing = [];
+  const rows = [], extra = [], missing = [];
   for (const co of list) {
     const t = tickers.find(x => x.ticker === co.ticker.toUpperCase());
     if (!t) { missing.push(co.ticker); continue; }
@@ -125,10 +137,11 @@ async function filings(DATA, list) {
     r.form.forEach((form, i) => {
       if (r.filingDate[i] >= cutoff && SEC_FORMS.test(form)) mine.push(row([r.filingDate[i], `${t.title} (${t.ticker})`, form, `[filing](https://www.sec.gov/Archives/edgar/data/${t.cik_str}/${r.accessionNumber[i].replace(/-/g, '')}/${r.primaryDocument[i]})`]));
     });
-    rows.push(...mine.slice(0, 25), ...(mine.length > 25 ? [row([`${mine.length - 25} more for ${t.ticker} not shown`, '', '', ''])] : []));
+    rows.push(...mine.slice(0, 25));
+    if (mine.length > 25) extra.push(row([`${mine.length - 25} more for ${t.ticker} not shown`, '', '', ''])); // after the dated rows, not sorted in among them
   }
   rows.sort().reverse();
-  say(rows.length ? ['Last 90 days:', '', '| Filed | Company | Form | |', '|---|---|---|---|', ...rows].join('\n') : 'No insider or large-holder filings in the last 90 days.', '',
+  say(rows.length ? ['Last 90 days:', '', '| Filed | Company | Form | |', '|---|---|---|---|', ...rows, ...extra].join('\n') : 'No insider or large-holder filings in the last 90 days.', '',
     ...(missing.length ? [`No EDGAR record found for: ${missing.join(', ')}.`, ''] : []),
     'Forms 3, 4 and 5 show what an officer, director or 10% owner holds, buys or sells. Schedules 13D and 13G show who holds more than 5%. Read the filing before adding anything to a card.', '');
 }
@@ -154,15 +167,22 @@ async function clemency(DATA) {
 
 // ---------- FEC: large gifts to a committee ----------
 async function committees(DATA, list) {
+  const known = onMapFinder(DATA);
+  // FEC names read "LAST, FIRST MIDDLE"; a card reads "First Last". Compare first and last names only.
+  const onMap = name => { const [last, rest = ''] = name.split(','); return known.has(nameKey([...nameWords(rest).slice(0, 1), ...nameWords(last).slice(-1)])); };
   for (const c of list) {
     say(`### Gifts of ${usd(c.min)} or more to ${c.name} (FEC)`, '');
-    const d = await fecJson(`https://api.open.fec.gov/v1/schedules/schedule_a/?api_key=${FEC_KEY}&committee_id=${c.id}&two_year_transaction_period=${cycleOf(new Date())}&min_amount=${c.min}&min_date=${cutoff}&sort=-contribution_receipt_date&per_page=50`);
-    // FEC names read "LAST, FIRST MIDDLE"; a card reads "First Last". Compare first and last names only.
-    const known = onMapFinder(DATA);
-    const onMap = name => { const [last, rest = ''] = name.split(','); return known.has(nameKey([...nameWords(rest).slice(0, 1), ...nameWords(last).slice(-1)])); };
-    const rows = d.results.map(r => row([r.contribution_receipt_date, r.contributor_name, usd(r.contribution_receipt_amount), r.contributor_employer || '', onMap(r.contributor_name || '') ? 'on the map' : 'not on the map']));
-    say(rows.length ? ['Last 90 days:', '', '| Date | Donor | Amount | Employer on filing | |', '|---|---|---|---|---|', ...rows].join('\n') : 'No gifts that size in the last 90 days.', '',
-      'Look at the names that are not on the map: a donor with a pending government decision may belong on it.', '');
+    try {
+      const got = new Map(); // by the FEC's own transaction number: the 90 days can reach back into the last two-year period
+      for (const cy of cycles) {
+        const d = await fecJson(`https://api.open.fec.gov/v1/schedules/schedule_a/?api_key=${FEC_KEY}&committee_id=${c.id}&two_year_transaction_period=${cy}&min_amount=${c.min}&min_date=${cutoff}&sort=-contribution_receipt_date&per_page=50`);
+        d.results.forEach(r => got.set(r.sub_id || `${cy}:${r.contribution_receipt_date}:${r.contributor_name}:${r.contribution_receipt_amount}`, r));
+      }
+      const rows = [...got.values()].sort((x, y) => y.contribution_receipt_date.localeCompare(x.contribution_receipt_date))
+        .map(r => row([r.contribution_receipt_date, r.contributor_name, usd(r.contribution_receipt_amount) + memoNote(r), r.contributor_employer || '', onMap(r.contributor_name || '') ? 'on the map' : 'not on the map']));
+      say(rows.length ? ['Last 90 days:', '', '| Date | Donor | Amount | Employer on filing | |', '|---|---|---|---|---|', ...rows].join('\n') : 'No gifts that size in the last 90 days.', '',
+        'Look at the names that are not on the map: a donor with a pending government decision may belong on it.', '');
+    } catch (e) { say(`_Could not look up ${c.name}: ${e.message}_`, ''); } // one committee failing does not drop the rest
   }
 }
 
@@ -206,7 +226,8 @@ async function sourceLinks(DATA) {
       const item = urls[next++];
       try {
         let r = await get(item.url, { method: 'HEAD', redirect: 'follow' });
-        if (r.status === 405 || r.status === 400) r = await get(item.url, { redirect: 'follow' });
+        if ([400, 404, 405, 501].includes(r.status)) r = await get(item.url, { redirect: 'follow' }); // some servers refuse or mishandle HEAD: ask again with GET before calling a link dead
+        if (r.body) r.body.cancel().catch(() => {}); // the page itself is not needed: do not hold the connection open
         // 401, 403 and 429 mean a publisher blocks automated visitors; they are not counted as dead
         if (r.status === 404 || r.status === 410) bad.push({ ...item, why: String(r.status) });
       } catch (e) {
