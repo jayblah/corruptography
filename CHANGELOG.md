@@ -6,6 +6,17 @@ Changes before 0.53.0 were not recorded in this format.
 
 ## [Unreleased]
 
+## [0.53.2] - 2026-12-11
+
+### Changed
+
+- Removed outlet and source names from the Musk, Eric Trump, Lutnick and Ellison hub headlines, Melania Trump's hook and one hook on the Thiel map. The sources stay in the details.
+- The Trump hub headline now says the figure counts only the money visible in public records.
+
+### Fixed
+
+- A typo in the Trump hub headline.
+
 ## [0.53.1] - 2026-12-11
 
 ### Added
