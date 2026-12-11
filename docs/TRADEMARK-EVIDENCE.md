@@ -39,7 +39,8 @@ The Corruptograph icon is a small drawing of three dots joined by lines: one dot
 |---|---|---|
 | Icon first appears in the code | 2026-12-02 22:14 CST (2026-12-03 04:14 UTC) | commit `1021916f5db403633028d6a8235b8d9320efb55e`, "add an overview of the whole network (every card as a dot, every link as a line)", author Jay R. |
 | Icon on the Corruptograph button of each hub card | 2026-12-05 22:25 CST (2026-12-06 04:25 UTC) | commit `68c869a255b5446357f62c6c9140f7c43306c02a` |
-| Icon used as the "a" in the name Corruptography™ (the share image) | Not yet live. Record the deploy date here when pull request #311 is merged. | Pull request #311 on `jayblah/corruptography` |
+| Icon used as the "a" in the name Corruptography™ (the share image) | 2026-12-11 04:35 UTC (merged 04:33) | "Deploy site" run for pull request #311, success |
+| Icon used as the "a" in the name Corruptography™ in the site's header | Not yet live. Record the deploy date here when the header pull request is merged. | The pull request that adds it to `index.html` and `styles.css` |
 
 Origin: the repository records no outside icon library, licence or credit for this drawing, and no source for it is recorded. The owner should confirm that it was drawn for this project (or name its source, and whether that source's licence needs a notice). This is a record of dates and provenance, not legal advice. Before filing for a mark that includes the icon, include the icon in the trademark search: three-dot network symbols are common.
 

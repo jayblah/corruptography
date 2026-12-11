@@ -1,6 +1,6 @@
 # Corruptography
 
-Sourced maps of the money, power and relationships around powerful people ruining American democracy. The aim is to tie people to corruption in politics and government, so money and the influence it buys come first: campaign giving, federal contracts, appointments and lobbying.
+Sourced maps of the money, power, and relationships around the people ruining our democracy. The aim is to tie people to corruption in politics and government, so money and the influence it buys come first: campaign giving, federal contracts, appointments and lobbying.
 
 Live site: https://jayblah.github.io/corruptography/
 
@@ -34,7 +34,7 @@ Expect change. Cards are added, merged and removed, badges and groups are rename
 - `img/`: portraits of the people on the maps (Wikimedia Commons, freely licensed; credits live in each data file under `portraits`). People without a free photo show initials.
 - `tools/build-static.js`: `node tools/build-static.js` writes a plain-text copy of the whole map into `index.html` (inside `<noscript>`) for search engines, social-media crawlers and visitors with JavaScript off. Rerun it after changing a data file; `node tools/check.js` fails if the copy is stale.
 - `docs/TRADEMARK-EVIDENCE.md`: a dated record of when the names Corruptography and Corruptograph first appeared in the code and on the live site, with commits, pull requests and deploy times.
-- `static/social.png`: the preview image shown when the site is shared. `node tools/make-social.js` redraws it: the name, "The corrupt and powerful have made billions since Trump took office" and the Corruptograph.
+- `static/social.png`: the preview image shown when the site is shared. `node tools/make-social.js` redraws it: the name, "They get billions. We get the bill." and the Corruptograph.
 - `static/robots.txt` and `static/sitemap.xml`: let search engines index every map. `node tools/build-static.js` writes the sitemap from the maps and the date of each one's latest update, and `node tools/check.js` fails if it is out of date. Every page also carries a canonical link and structured data (JSON-LD), built from its data file.
 
 ## Checks
