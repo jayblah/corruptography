@@ -1,6 +1,7 @@
 node_modules/
 ingest/snapshot.json
 ingest/report.md
+ingest/proposal.md
 ingest/leads.md
 ingest/leads-seen.txt
 notes/
