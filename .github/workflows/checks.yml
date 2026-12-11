@@ -7,10 +7,14 @@ on:
   workflow_dispatch:
   workflow_call:          # the deploy workflow runs these first and only publishes if they pass
 
+permissions:
+  contents: read   # the checks only read the repository
+
 jobs:
   data:
     name: Data is consistent
     runs-on: ubuntu-latest
+    timeout-minutes: 20   # a stuck browser or network call fails the run instead of holding it for hours
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -20,6 +24,7 @@ jobs:
   page:
     name: Page works in a browser
     runs-on: ubuntu-latest
+    timeout-minutes: 20   # a stuck browser or network call fails the run instead of holding it for hours
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Run tests/smoke.html in headless Chrome, once for each person's page
@@ -35,6 +40,7 @@ jobs:
   accessibility:
     name: No accessibility violations (axe)
     runs-on: ubuntu-latest
+    timeout-minutes: 20   # a stuck browser or network call fails the run instead of holding it for hours
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -45,6 +51,7 @@ jobs:
   speed:
     name: Lighthouse scores and size budget
     runs-on: ubuntu-latest
+    timeout-minutes: 20   # a stuck browser or network call fails the run instead of holding it for hours
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -56,6 +63,7 @@ jobs:
     name: Wikipedia links resolve
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    timeout-minutes: 20   # a stuck browser or network call fails the run instead of holding it for hours
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
