@@ -6,6 +6,12 @@ Changes before 0.53.0 were not recorded in this format.
 
 ## [Unreleased]
 
+## [0.58.1] - 2026-12-12
+
+### Changed
+
+- The image shown when the site is shared uses a large version of the site's icon (the hub with four coloured dots) beside the name and tagline, in place of the Corruptograph™ diagram.
+
 ## [0.58.0] - 2026-12-12
 
 ### Changed
@@ -135,7 +141,8 @@ Changes before 0.53.0 were not recorded in this format.
 - Version numbers are now plain MAJOR.MINOR.PATCH (0.53.0, 0.53.1) with no zero padding, as Semantic Versioning requires. A patch adds one; a minor resets the patch to 0.
 - This changelog is now a tracked file in the repository, in the Keep a Changelog format.
 
-[Unreleased]: https://github.com/jayblah/corruptography/compare/v0.58.0...HEAD
+[Unreleased]: https://github.com/jayblah/corruptography/compare/v0.58.1...HEAD
+[0.58.1]: https://github.com/jayblah/corruptography/compare/v0.58.0...v0.58.1
 [0.58.0]: https://github.com/jayblah/corruptography/compare/v0.57.1...v0.58.0
 [0.57.1]: https://github.com/jayblah/corruptography/compare/v0.57.0...v0.57.1
 [0.57.0]: https://github.com/jayblah/corruptography/compare/v0.56.0...v0.57.0
