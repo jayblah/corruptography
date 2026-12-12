@@ -6,6 +6,20 @@ Changes before 0.53.0 were not recorded in this format.
 
 ## [Unreleased]
 
+## [0.57.0] - 2026-12-12
+
+### Changed
+
+- The home page is the tutorial: a made-up map (John Doe and a handful of invented people) under a short intro. The hub text teaches the filter, the name menu, the Corruptograph™ button and the search box, and the small cards teach, in order, the groups, badges, the details, arrows, line thickness, dashed and plain lines, and the pills for cards off screen. The text shows the instructions that fit the device (computer or touch), and the names of the parts of the page are in the accent colour.
+- The tutorial is first in the name menu, as "John Doe (tutorial)". A new Options choice, "Hide the tutorial in the name menu", removes it.
+- A badge on a card names itself at once when the pointer rests on it, instead of after the browser's delay.
+- The Corruptograph™ now carries its ™ everywhere it appears, including the text copy of each page and the Options.
+- An old link to a card of the Trump map on the home address (#card=...) goes on to the Trump map.
+
+### Removed
+
+- The landing page's list of maps, its how-to text, its "Open the Trump map" button and the sample-map frame. The help panel keeps only the legend.
+
 ## [0.56.0] - 2026-12-12
 
 ### Added
@@ -105,7 +119,8 @@ Changes before 0.53.0 were not recorded in this format.
 - Version numbers are now plain MAJOR.MINOR.PATCH (0.53.0, 0.53.1) with no zero padding, as Semantic Versioning requires. A patch adds one; a minor resets the patch to 0.
 - This changelog is now a tracked file in the repository, in the Keep a Changelog format.
 
-[Unreleased]: https://github.com/jayblah/corruptography/compare/v0.56.0...HEAD
+[Unreleased]: https://github.com/jayblah/corruptography/compare/v0.57.0...HEAD
+[0.57.0]: https://github.com/jayblah/corruptography/compare/v0.56.0...v0.57.0
 [0.56.0]: https://github.com/jayblah/corruptography/compare/v0.55.2...v0.56.0
 [0.55.2]: https://github.com/jayblah/corruptography/compare/v0.55.1...v0.55.2
 [0.55.1]: https://github.com/jayblah/corruptography/compare/v0.55.0...v0.55.1

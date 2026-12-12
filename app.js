@@ -7,9 +7,11 @@
 
   // ---------- configuration ----------
   const HUB = DATA.hub; // id of the central card, set in the data file
+  // The Trump map used to be the home page: an old link to one of its cards (#card=Carr) goes on to it from the tutorial, which has no such card.
+  if (typeof TUTORIAL !== 'undefined' && HUB === TUTORIAL.hub) { const c = new URLSearchParams(location.hash.slice(1)).get('card'); if (c && !N[c]) { location.replace('maps/trump.html' + location.search + location.hash); return; } }
   const NET_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M12 7l-6 9M12 7l6 9M7 18h10"/></svg>'; // the Corruptograph button's icon, on the hub card and on every card's details
   const BEND = { max: 120, ratio: .25 };   // how far connection lines curve
-  const STORE = { theme: 'corruptographyTheme', details: 'corruptographyDetails', text: 'corruptographyText', compact: 'corruptographyCompact', contrast: 'corruptographyContrast', motion: 'corruptographyMotion', names: 'corruptographyNames', plain: 'corruptographyPlain', palette: 'corruptographyPalette', photos: 'corruptographyPhotos', panel: 'corruptographyPanel', readable: 'corruptographyReadable', remember: 'corruptographyRemember', filter: 'corruptographyFilter' }; // keep in step with the inline script in index.html
+  const STORE = { theme: 'corruptographyTheme', details: 'corruptographyDetails', text: 'corruptographyText', compact: 'corruptographyCompact', contrast: 'corruptographyContrast', motion: 'corruptographyMotion', names: 'corruptographyNames', plain: 'corruptographyPlain', palette: 'corruptographyPalette', notutorial: 'corruptographyNoTutorial', photos: 'corruptographyPhotos', panel: 'corruptographyPanel', readable: 'corruptographyReadable', remember: 'corruptographyRemember', filter: 'corruptographyFilter' }; // keep in step with the inline script in index.html
   const REPO = DATA.repo; // where corrections are reported
   const WIKI = 'https://en.wikipedia.org/';
   const NEW_TAB = ' (opens in a new tab)';
@@ -62,7 +64,14 @@
   // People are set in bold wherever the text names them: every card on this map, the central person of every map, and the names under `people` in the data file.
   const PEOPLE = [...new Set([...Object.values(N).map(n => n.name), ...(typeof DIRECTORY === 'undefined' ? [] : DIRECTORY.map(p => p.name)), ...(DATA.people || [])])].filter(nm => nm.includes(' ')).sort((a, b) => b.length - a.length);
   const PEOPLERE = PEOPLE.length ? new RegExp('(?<![A-Za-z0-9])(' + PEOPLE.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![A-Za-z0-9])', 'g') : null;
-  const bold = s => PEOPLERE ? s.split(/(<[^>]*>)/).map((t, i) => i % 2 ? t : t.replace(PEOPLERE, '<b class="pn">$1</b>')).join('') : s;
+  // The tutorial map's own text markup (data/tutorial.js): {{a|b}} shows a on a computer and b on a touch screen; the words under `bold` are set in bold and the words under `terms`
+  // (the names of the parts of the page: badge, card, filter...) in the accent colour, so the glossary stands out wherever the text uses it.
+  const device = s => s.replace(/\{\{([^|}]*)\|([^}]*)\}\}/g, '<span class="mouse">$1</span><span class="touch">$2</span>');
+  const wordRe = list => (list || []).length ? new RegExp('(?<![A-Za-z0-9])(' + [...list].sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![A-Za-z0-9])', 'gi') : null;
+  const TERMRE = wordRe(DATA.terms), BOLDRE = wordRe(DATA.bold);
+  const wrap = (s, re, open) => re ? s.split(/(<[^>]*>)/).map((t, i) => i % 2 ? t : t.replace(re, open + '$1</b>')).join('') : s;
+  const rich = s => wrap(wrap(device(s), TERMRE, '<b class="term">'), BOLDRE, '<b>');
+  const bold = s => wrap(rich(s), PEOPLERE, '<b class="pn">');
   const fmt = s => bold(money(linkNames(esc(s))));  // body text: links, money and people
   const plain = s => money(esc(s));             // no links (source titles, facts, text inside buttons)
   const plainb = s => bold(plain(s));           // card text with no links: money and people
@@ -88,7 +97,7 @@
   // A badge, for display only. `compact` is the card form: icon only, with the words in the tooltip and screen-reader label.
   function pill(label, color, { icon: ic, title = '', compact = false } = {}) {
     const cls = `pill c-${color}${compact ? ' only' : ''}`;
-    if (compact) return `<span class="${cls}" role="img" aria-label="${esc(label)}" title="${esc(title || label)}">${iconed(ic, '')}</span>`;
+    if (compact) return `<span class="${cls}" role="img" aria-label="${esc(label)}" data-tip="${esc(title || label)}">${iconed(ic, '')}</span>`; // the words show at once in a bubble when the pointer rests on it (styles.css), not after the browser's delay
     const tip = title ? ` title="${esc(title)}"` : '';
     return `<span class="${cls}"${tip}>${iconed(ic, esc(label))}</span>`;
   }
@@ -228,11 +237,14 @@
       ]);
   }
   // everyone with a map, for the name menu in the sentence: listed by last name (a "Jr." does not count), then by full name, so the Trump family sit together;
-  // people.js keeps its own order because the first entry is the home page
+  // The tutorial (TUTORIAL in people.js) always comes first, unless the reader hid it in Options; on the tutorial itself it stays, so the menu can show where you are.
   const peopleList = () => {
     const last = p => p.name.replace(/\s+(Jr|Sr)\.?$/, '').split(' ').pop();
-    return (typeof DIRECTORY === 'undefined' ? [] : [...DIRECTORY]).sort((a, b) => last(a).localeCompare(last(b)) || a.name.localeCompare(b.name));
+    const list = (typeof DIRECTORY === 'undefined' ? [] : [...DIRECTORY]).sort((a, b) => last(a).localeCompare(last(b)) || a.name.localeCompare(b.name));
+    return typeof TUTORIAL !== 'undefined' && (!on('notutorial') || TUTORIAL.hub === HUB) ? [TUTORIAL, ...list] : list;
   };
+  // the name menu in the sentence: one option per map, this one selected
+  const whoHtml = () => { const people = peopleList(), me = people.find(p => p.hub === HUB); return people.map(p => `<option value="${esc(p.href)}"${p === me ? ' selected' : ''}>${esc(p.name)}</option>`).join(''); };
   // A key to the badges on the cards: the same coloured badges, with their words, for the ones this map uses (in the order a card shows them).
   function renderKey() {
     const used = new Set();
@@ -249,7 +261,7 @@
     const blank = sl => `<select class="slot" data-slot="${sl.id}" aria-label="${esc(sl.label)}"><option value="">${sl.id === 'given' ? `${VERB} something` : 'something'}</option>${sl.options.map(k => `<option value="${k}">${esc(sl.id === 'given' ? GIVEN[k] : phrase(k))}</option>`).join('')}</select>`;
     const given = slots.find(sl => sl.id === 'given'), got = slots.find(sl => sl.id === 'got');
     const people = peopleList(), me = people.find(p => p.hub === HUB);
-    const who = people.length && me ? `<select class="slot who" data-who aria-label="Whose map to show">${people.map(p => `<option value="${esc(p.href)}"${p === me ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select>` : `<span class="sname">${esc(N[HUB].name)}</span>`;
+    const who = people.length && me ? `<select class="slot who" data-who aria-label="Whose map to show">${whoHtml()}</select>` : `<span class="sname">${esc(N[HUB].name)}</span>`;
     // the people who match are counted in the sentence itself (see showCount): this person, these 23 people, no one
     const count = `<span class="scount" id="scount">${countPhrase(Object.keys(N).length - 1)}</span>`;
     return `<p class="sentence">${who}${given ? ' ' + blank(given) + ' and ' : ' is tied to '}${count}${got ? ' ' + blank(got) : ''}.</p>`;
@@ -300,7 +312,7 @@
       + tail + '</div>';
   }
   // the headline under the hub's name: plain sentences, each {figure} in braces picked out
-  const headline = n => !n.totals ? '' : `<p class="totals">${n.totals.map(t => esc(t).replace(/\{([^}]*)\}/g, '<b class="fig">$1</b>').replace(/\([^)]*\)|[A-Z][a-z]{2} \d{1,2}, \d{4}/g, '<span class="nw">$&</span>')).join(' ')}</p>`;
+  const headline = n => !n.totals ? '' : `<p class="totals">${n.totals.map(t => rich(device(esc(t)).replace(/\{([^}]*)\}/g, '<b class="fig">$1</b>').replace(/\([^)]*\)|[A-Z][a-z]{2} \d{1,2}, \d{4}/g, '<span class="nw">$&</span>'))).join(' ')}</p>`;
 
   function renderStage() {
     const hub = N[HUB];
@@ -918,8 +930,8 @@
   // The display choices are saved on this device and applied as attributes on the page, which the stylesheet reads.
   // The on/off checkboxes in Options: the input's name and the saved choice it sets (STORE). One line here adds an option, and it shows on the page as a data-<flag> attribute for the
   // stylesheet to read, unless the script alone uses it (NOT_ON_PAGE) or applyPrefs handles it by hand (palette).
-  const OPTION_FLAGS = { optCompact: 'compact', optContrast: 'contrast', optMotion: 'motion', optNames: 'names', optPlain: 'plain', optPalette: 'palette', optReadable: 'readable', optRemember: 'remember' };
-  const NOT_ON_PAGE = ['names', 'remember', 'palette'];
+  const OPTION_FLAGS = { optCompact: 'compact', optContrast: 'contrast', optMotion: 'motion', optNames: 'names', optNoTutorial: 'notutorial', optPlain: 'plain', optPalette: 'palette', optReadable: 'readable', optRemember: 'remember' };
+  const NOT_ON_PAGE = ['names', 'remember', 'palette', 'notutorial'];
   const PAGE_FLAGS = Object.values(OPTION_FLAGS).filter(f => !NOT_ON_PAGE.includes(f));
   const applyPrefs = () => {
     if (textSize() === 'normal') delete root.dataset.text; else root.dataset.text = textSize();
@@ -941,6 +953,7 @@
     if (e.target.name === 'optTheme') { root.dataset.theme = e.target.value; storage.set(STORE.theme, e.target.value); }
     const flag = OPTION_FLAGS[e.target.name];
     if (flag) { storage.set(STORE[flag], e.target.checked ? 'on' : 'off'); applyPrefs(); }
+    if (e.target.name === 'optNoTutorial') { const w = document.querySelector('select[data-who]'); if (w) w.innerHTML = whoHtml(); } // the name menu follows at once
     if (e.target.name === 'optRemember') { if (e.target.checked) syncUrl(); else storage.remove(STORE.filter); }
     if (e.target.name === 'optPanel') storage.set(STORE.panel, e.target.value);
     if (e.target.name === 'optPhotos') { storage.set(STORE.photos, e.target.checked ? 'off' : 'on'); location.reload(); } // the photos are chosen when the cards are built
@@ -953,6 +966,7 @@
     Object.values(STORE).forEach(k => storage.remove(k));
     delete root.dataset.theme;
     applyPrefs(); sections().forEach(d => { d.open = false; }); syncToggleAll(); syncOptions(); relayout();
+    const w = document.querySelector('select[data-who]'); if (w) w.innerHTML = whoHtml();
     if (hidPhotos) location.reload();
   });
   const relayout = () => { cancelAnimationFrame(resizeFrame); resizeFrame = requestAnimationFrame(paintSelection); };

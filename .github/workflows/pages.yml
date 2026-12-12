@@ -30,7 +30,7 @@ jobs:
       - name: Collect only the files the site needs
         run: |
           mkdir _site
-          cp index.html landing.css landing.js styles.css people.js facets.js app.js _site/
+          cp index.html styles.css people.js facets.js app.js _site/
           cp static/* _site/
           cp -r img _site/img
           cp -r data _site/data

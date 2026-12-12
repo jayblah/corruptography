@@ -43,7 +43,7 @@ check('a figure on a card above the listed gifts is found', P.figures('He gave m
 
 // ---------- part 2: a whole run in a scratch copy ----------
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'propose-'));
-for (const f of ['data', 'tools', 'ingest', 'ingest-log', 'sources-log', 'maps', 'static', 'img', 'people.js', 'site.js', 'facets.js', 'index.html', 'landing.css', 'landing.js', 'app.js', 'styles.css', 'package.json', 'tests']) fs.cpSync(path.join(ROOT, f), path.join(tmp, f), { recursive: true });
+for (const f of ['data', 'tools', 'ingest', 'ingest-log', 'sources-log', 'maps', 'static', 'img', 'people.js', 'site.js', 'facets.js', 'index.html', 'app.js', 'styles.css', 'package.json', 'tests']) fs.cpSync(path.join(ROOT, f), path.join(tmp, f), { recursive: true });
 const stub = path.join(tmp, 'tests', 'propose-stub.js');
 const run = (...args) => execFileSync('node', ['--require', stub, 'ingest/propose.js', ...args], { cwd: tmp, encoding: 'utf8', env: { ...process.env, FEC_API_KEY: 'TESTKEY' } });
 const logFile = path.join(tmp, 'ingest-log', 'trump.txt');

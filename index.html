@@ -1,89 +1,164 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<!-- Only this site's own files. Nothing is fetched from elsewhere. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; frame-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
-<title>Corruptography: Sourced Maps of the Money Around the Powerful</title>
-<meta name="description" content="Sourced maps of the money, favors and relationships around the people in power. Start here to learn how to read a map, then open one.">
+<!-- Only this site's own files, plus the one inline script below (allowed by its hash; check.js verifies the hash). Nothing is fetched from elsewhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-jQ4s/m7OJ10J7e7jLIs4DOVtcd58s41U0BlQQLc/TDg='; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<title>Sourced Maps of Money and Power: How to Read One | Corruptography™</title>
+<meta name="description" content="Sourced maps of the money, favors and relationships around people in power. Start with this made-up tutorial map, then open a real one.">
 <link rel="canonical" href="https://jayblah.github.io/corruptography/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Corruptography">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="Corruptography: Sourced Maps of the Money Around the Powerful">
-<meta property="og:description" content="Sourced maps of the money, favors and relationships around the people in power. Start here to learn how to read a map, then open one.">
+<meta property="og:title" content="Sourced Maps of Money and Power: How to Read One | Corruptography™">
+<meta property="og:description" content="Sourced maps of the money, favors and relationships around people in power. Start with this made-up tutorial map, then open a real one.">
 <meta property="og:url" content="https://jayblah.github.io/corruptography/">
 <meta property="og:image" content="https://jayblah.github.io/corruptography/social.png">
-<meta property="og:image:alt" content="Corruptography: sourced maps of the money, power and corruption around Donald Trump and his circle. A ring of coloured dots, one for each person, joined by lines with the money lines in green">
+<meta property="og:image:alt" content="Corruptography: sourced maps of the money, power and corruption around Donald Trump and his circle. A ring of coloured dots, one for each person, joined by lines with the money lines in green, beside the headline figure of the Trump map">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Corruptography: Sourced Maps of the Money Around the Powerful">
-<meta name="twitter:description" content="Sourced maps of the money, favors and relationships around the people in power. Start here to learn how to read a map, then open one.">
+<meta name="twitter:title" content="Sourced Maps of Money and Power: How to Read One | Corruptography™">
+<meta name="twitter:description" content="Sourced maps of the money, favors and relationships around people in power. Start with this made-up tutorial map, then open a real one.">
 <meta name="twitter:image" content="https://jayblah.github.io/corruptography/social.png">
 <meta name="theme-color" content="#1d2433">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d2433'/%3E%3Cpath d='M16 16 7 8M16 16l10-8M16 16v10' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='3.4' fill='%23fff'/%3E%3C/svg%3E">
-<!-- Applies a saved light/dark choice before the first paint, and sends an old link to a card or filter (the Trump map used to be this page) on to the Trump map. -->
-<script src="landing.js?v=0.56.0"></script>
-<link rel="stylesheet" href="styles.css?v=0.56.0">
-<link rel="stylesheet" href="landing.css?v=0.56.0">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://jayblah.github.io/corruptography/#site","url":"https://jayblah.github.io/corruptography/","name":"Corruptography"},{"@type":"WebPage","@id":"https://jayblah.github.io/corruptography/#page","url":"https://jayblah.github.io/corruptography/","name":"Corruptography: Sourced Maps of the Money Around the Powerful","inLanguage":"en","isPartOf":{"@id":"https://jayblah.github.io/corruptography/#site"}}]}</script>
-</head><body class="landing">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d2433'/%3E%3Cpath d='M16 16 7 8M16 16l10-8M16 16l-8 9M16 16l9 9' stroke='%239995ff' stroke-width='2' fill='none'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23fff'/%3E%3Ccircle cx='7' cy='8' r='3' fill='%2352ae64'/%3E%3Ccircle cx='26' cy='8' r='3' fill='%23e38623'/%3E%3Ccircle cx='8' cy='25' r='3' fill='%23e3689b'/%3E%3Ccircle cx='25' cy='25' r='3' fill='%2335ada5'/%3E%3C/svg%3E">
+<!-- Applies a saved light/dark choice before the first paint (no flash of the wrong theme) and marks the page as scripted,
+     so the main area can stay hidden until it is built (no layout shift). Keep the storage key in step with STORE.theme in app.js. -->
+<script>try { var t = localStorage.getItem('corruptographyTheme'); if (t === 'light' || t === 'dark' || t === 'system') document.documentElement.dataset.theme = t; } catch (e) { /* storage blocked */ } document.documentElement.classList.add('js');</script>
+<!-- The ?v= on these three files is the page version (shown in the header). Change it with: node tools/bump-version.js <version> -->
+<link rel="stylesheet" href="styles.css?v=0.57.0">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://jayblah.github.io/corruptography/#site","url":"https://jayblah.github.io/corruptography/","name":"Corruptography"},{"@type":"WebPage","@id":"https://jayblah.github.io/corruptography/#page","url":"https://jayblah.github.io/corruptography/","name":"Sourced Maps of Money and Power: How to Read One | Corruptography™","description":"Sourced maps of the money, favors and relationships around people in power. Start with this made-up tutorial map, then open a real one.","inLanguage":"en","isPartOf":{"@id":"https://jayblah.github.io/corruptography/#site"},"dateModified":"2026-12-12"}]}</script>
+</head><body>
+<div class="top">
 <header>
  <div class="brand">
-  <h1><a href="./">Corruptogr<span class="la"><span class="vh">a</span><svg class="ica" viewBox="1.5 1.5 21 21" aria-hidden="true" focusable="false"><circle cx="12" cy="5.5" r="3.5"/><circle cx="5.5" cy="18" r="3.5"/><circle cx="18.5" cy="18" r="3.5"/><path d="M12 8l-6.5 10M12 8l6.5 10M8.5 18h7"/></svg></span>phy<span class="tm">™</span></a></h1>
+  <h1><a href="./">Corruptogr<span class="la"><span class="vh">a</span><svg class="ica" viewBox="1.5 1.5 21 21" aria-hidden="true" focusable="false"><circle cx="12" cy="5.5" r="3.5"/><circle cx="5.5" cy="18" r="3.5"/><circle cx="18.5" cy="18" r="3.5"/><path d="M12 8l-6.5 10M12 8l6.5 10M8.5 18h7"/></svg></span>phy<span class="tm">™</span></a><span class="vh"> Trump Corruption Map</span></h1>
   <p class="tagline">Sourced maps of the money, favors, and relationships around the people ruining our democracy.</p>
  </div>
+ <div class="tools">
+  <div class="search">
+   <input type="search" id="q" placeholder="Search..." aria-label="Search a name or company">
+   <button type="button" id="qClear" aria-label="Clear search" title="Clear search" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <button id="helpBtn" class="btn" title="How to read this map and legend (?)" aria-label="How to read this map, and legend" aria-haspopup="dialog">?</button>
+ </div>
 </header>
-<main class="lp">
- <section class="intro">
-  <p class="lead"><!-- tagline:start -->They get <span class="money">billions</span>. We get the bill.<!-- tagline:end --></p>
-  <p>Each map follows the money around one powerful person: who paid them, what the payer got, and where a government decision followed. Every claim has a source you can open.</p>
-  <p><a class="go" href="maps/trump.html">Open the Trump map</a></p>
- </section>
-
- <section aria-labelledby="demoTitle" class="demo">
-  <h2 id="demoTitle">Try a sample map</h2>
-  <p>Everyone in this map is made up. It works exactly like a real one, so try it: change the filter, hover over a card or press and hold it, open a card, and open the Corruptograph.</p>
-  <iframe class="demoframe" src="maps/tutorial.html" title="A sample map with made-up people. It works like the real maps." loading="lazy"></iframe>
- </section>
-
- <section aria-labelledby="mapsTitle">
-  <h2 id="mapsTitle">Choose a map</h2>
-  <!-- maps:start -->
-<ul class="maps">
-<li><a class="mapcard" href="maps/trump.html"><img class="mp" src="img/Trump.webp" alt="" width="56" height="56"><span class="mt"><b>Donald Trump</b></span><span class="mh">The most corrupt President in American history. Trump has made at least <span class="money">$2.3B</span> since the start of his second term. This number accounts only for the money we can see in public records.</span></a></li>
-<li><a class="mapcard" href="maps/trumpjr.html"><img class="mp" src="img/TrumpJr.webp" alt="" width="56" height="56"><span class="mt"><b>Donald Trump Jr.</b><span class="mr">Son of Donald Trump</span></span><span class="mh">1789 Capital topped <span class="money">$1B</span> in assets by September 2025</span></a></li>
-<li><a class="mapcard" href="maps/erictrump.html"><img class="mp" src="img/EricTrump.webp" alt="" width="56" height="56"><span class="mt"><b>Eric Trump</b><span class="mr">Son of Donald Trump</span></span><span class="mh">American Bitcoin stake: up to <span class="money">$600M</span> on its Sep 3, 2025 stock-market debut</span></a></li>
-<li><a class="mapcard" href="maps/thiel.html"><img class="mp" src="img/T.webp" alt="" width="56" height="56"><span class="mt"><b>Peter Thiel</b></span><span class="mh">Political spending of <span class="money">$50.7M</span> has earned federal contracts to his companies totaling <span class="money">$9.1B</span></span></a></li>
-<li><a class="mapcard" href="maps/kushner.html"><img class="mp" src="img/Kushner.webp" alt="" width="56" height="56"><span class="mt"><b>Jared Kushner</b><span class="mr">Trump's Son-in-law</span></span><span class="mh">Affinity Partners reported more than <span class="money">$6.1B</span> in assets in April 2026, about 99% from non-US investors</span></a></li>
-<li><a class="mapcard" href="maps/lutnick.html"><img class="mp" src="img/Lutnick.webp" alt="" width="56" height="56"><span class="mt"><b>Howard Lutnick</b><span class="mr">Secretary of Commerce</span></span><span class="mh">Lutnick made more than <span class="money">$250M</span> since Trump returned to office, and sold his Cantor interest to trusts for his four adult children</span></a></li>
-<li><a class="mapcard" href="maps/ellison.html"><img class="mp" src="img/LarryEllison.webp" alt="" width="56" height="56"><span class="mt"><b>Larry Ellison</b><span class="mr">Co-founder and Executive Chairman, Oracle</span></span><span class="mh">Larry Ellison gave about <span class="money">$45M</span> to a nonprofit backing Trump's 2024 campaign.</span></a></li>
-<li><a class="mapcard" href="maps/musk.html"><img class="mp" src="img/Musk.webp" alt="" width="56" height="56"><span class="mt"><b>Elon Musk</b><span class="mr">CEO, Tesla and SpaceX</span></span><span class="mh">Musk spent more than <span class="money">$290M</span> on the 2024 election. On Inauguration Day his companies faced at least 65 federal actions and <span class="money">$2.37B</span> in potential liability.</span></a></li>
-</ul>
-  <!-- maps:end -->
- </section>
-
- <section aria-labelledby="howTitle" class="how">
-  <h2 id="howTitle">How to read a map</h2>
-  <h3>The cards</h3>
-  <p>Each card is a person, company or project connected to the map's central figure. The line under each name says how. A card's colour is its group: Family, Government, Money, Foreign Money or Legal Favors, and the relatives of the central figure come first. The round badges on a card show the kinds of money or power it carries. The <b>?</b> button on every map opens the legend for the badges, colours and lines.</p>
-  <h3>The filter</h3>
-  <p>The sentence in the first card is the filter. The name is a menu that switches to another person's map. The first blank is what the person was given, or what they gave on a map about someone who mostly pays: money, foreign money, or being courted through the family. The second blank is what each of the people on the map got: a pardon, a dropped case, regulatory relief, a government post or a government contract. The sentence counts the people who match. The search box filters by name and by the words on a card.</p>
-  <h3>Connections</h3>
-  <p><b>On a computer:</b> hover over or focus a card to draw its connections and dim the rest. Click a card to open its details.</p>
-  <p><b>On a phone or tablet:</b> press and hold a card to draw its connections. Connections to cards off screen are named in rows at the top and bottom, which you swipe sideways, and you can tap a name to open that card. Touch anywhere else to clear them. Tap a card to open its details.</p>
-  <h3>Details and sources</h3>
-  <p>A card's details show the money, the power, the companies, every connection with its date, and the sources cited for key claims, so you can check them. <b>Show on the Corruptograph</b> lights a card's connections on the whole map. The version number at the foot of a map opens the updates log, and the gear sets the theme, text size and more.</p>
-  <h3>The Corruptograph™</h3>
-  <p><b>On a computer:</b> the Corruptograph button on the first card, or the <b>O</b> key, shows the whole map at once. Hover a dot to see its photo and its links, scroll or use the slider to zoom, drag to move, and click a dot to open its card. More names show as you zoom in. Other shortcuts: <b>/</b> searches, <b>?</b> opens the legend, and <b>Esc</b> closes a card or panel.</p>
-  <p><b>On a phone or tablet:</b> the Corruptograph button on the first card shows the whole map at once. Pinch to zoom, drag with one finger to move, tap a dot to open its card, and press and hold a dot to see its photo. More names show as you zoom in. The key to its colours and lines is in the legend.</p>
- </section>
-
- <section aria-labelledby="corrTitle" class="how">
-  <h2 id="corrTitle">How the maps use the word "corruption"</h2>
-  <p>A card shows documented money, access and government action, each with a source. Where a watchdog, an official or a court has called a pattern an appearance of corruption or a conflict of interest, the card quotes them by name and links the source. The maps do not decide whether a law was broken.</p>
-  <p>The standards differ by setting. Executive branch employees must avoid actions that create the appearance of violating ethics rules (5 C.F.R. 2635.101(b)(14)). In campaign finance law, courts have limited the corruption Congress may target to quid pro quo corruption or its appearance (<i>McCutcheon v. FEC</i>, <i>Citizens United v. FEC</i>). The Justice Department has long read the federal conflict of interest statute, 18 U.S.C. 208, not to apply to the president.</p>
- </section>
+<section class="bar" aria-label="Badge key">
+ <div class="key" id="key"></div>
+</section>
+</div>
+<!-- intro:start -->
+<section class="intro" aria-label="Introduction"><p class="lead">They get <span class="money">billions</span>. We get the bill.</p><p>Each map follows the money around one powerful person: who paid them, what the payer got, and where a government decision followed. Every claim has a source you can open.</p></section>
+<!-- intro:end -->
+<main>
+ <div id="offUp" class="off up" aria-hidden="true" hidden></div>
+ <div id="offDown" class="off down" aria-hidden="true" hidden></div>
+ <button type="button" id="toTop" class="totop" aria-label="Back to top" title="Back to top"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+ <div id="view"><noscript>
+<!-- static-content:start -->
+<div class="nojs">
+<h2>John Doe's Corruptograph™</h2>
+<p>This map is interactive and needs JavaScript. Without it, this page lists everything on the map as text.</p>
+<h3>John Doe</h3>
+<ul><li><strong>John Doe</strong> (Senator (made up))<br>Money: In this made-up example, Doe's campaign took $250,000 from Hollis Brandt in May 2023.<br>Companies: Doe Strategies (made up)<br>Power: A made-up senator. The Power section of a card tells what office the person holds and what it controls.<br>Connected to: Jane Doe (Jane is Doe's daughter, and Harbor Light Capital paid her $2,000,000 in 2024.); Jack Doe (Jack is Doe's son, and Brandt Marine hired his firm in 2023.); Imani Sorel (Doe appointed Sorel chair of the Port Authority in June 2024.); Hollis Brandt (Brandt gave Doe's campaign $250,000 in May 2023.); Walt Kessler (Kessler was treasurer of Doe's 2022 campaign.); Desmond Pike (Pike was pardoned in April 2025, eleven months after his company gave $500,000 to a committee that backs Doe.); Dot Whitfield (Whitfield lobbied the Port Authority that Doe's appointee runs.)</li></ul>
+<h3>Family</h3>
+<ul><li><strong>Jane Doe</strong> (Daughter of John Doe)<br>Summary: Each small card is one person tied to John Doe. The gold tab above this one names its group: family. The text under a name says how the person is tied to Doe.<br>Money: In this made-up example, Harbor Light Capital paid Jane Doe $2,000,000 in consulting fees in March 2024, five months before her father's committee voted on a harbor bill.<br>Companies: Harbor Light Capital (made up)<br>Connected to: John Doe (Jane is Doe's daughter, and Harbor Light Capital paid her $2,000,000 in 2024.); Prince Tarek of Vellora (Prince Tarek's fund bought 49% of Harbor Light Capital, which paid Jane, in January 2024.)</li>
+<li><strong>Jack Doe</strong> (Son of John Doe)<br>Summary: The round badge at the foot of a card is a kind of money or power. This coin means money. Hover over a badge to read its name or Open the legend, the ? button, to read every badge.<br>Money: In this made-up example, Jack Doe's firm received a $75,000 consulting contract from Brandt Marine in 2023.<br>Companies: Doe &amp; Doe Advisers (made up)<br>Connected to: John Doe (Jack is Doe's son, and Brandt Marine hired his firm in 2023.); Hollis Brandt (Brandt Marine hired Jack's firm for $75,000 in 2023.)</li></ul>
+<h3>Government</h3>
+<ul><li><strong>Imani Sorel</strong> (Chair, Port Authority (made up))<br>Summary: The blue columns mean a government post or contract. Click or Tap a card to open its details: the money, the power, the companies, every connection with its date, and the sources.<br>Power: In this made-up example, Doe appointed Imani Sorel chair of the Port Authority in June 2024. The authority awards harbor contracts. A card's Power section says what the office controls.<br>Connected to: John Doe (Doe appointed Sorel chair of the Port Authority in June 2024.); Hollis Brandt (Brandt Marine won a $12,000,000 dredging contract from Sorel's Port Authority in October 2024.); Dot Whitfield (Whitfield lobbied Sorel's Port Authority for Northgate Shipping in 2024.)</li></ul>
+<h3>Money</h3>
+<ul><li><strong>Hollis Brandt</strong> (Chairman, Brandt Marine (made up))<br>Summary: A line joins this card to John Doe, and its arrow points the way the money runs: Brandt paid Doe, so it points at Doe. A thick line is a close tie. Hover over or Press and hold this card to draw its lines.<br>Money: In this made-up example, Brandt gave Doe's campaign $250,000 in May 2023.<br>Companies: Brandt Marine (made up)<br>Power: In this made-up example, Brandt Marine won a $12,000,000 harbor dredging contract from the Port Authority in October 2024.<br>Connected to: John Doe (Brandt gave Doe's campaign $250,000 in May 2023.); Walt Kessler (Kessler joined the board of Brandt Marine in 2023.); Imani Sorel (Brandt Marine won a $12,000,000 dredging contract from Sorel's Port Authority in October 2024.); Jack Doe (Brandt Marine hired Jack's firm for $75,000 in 2023.)</li>
+<li><strong>Walt Kessler</strong> (Treasurer of Doe's 2022 campaign (made up))<br>Summary: A thin dashed line is a looser tie, such as a past job. A plain line with no arrow joins two people who deal with each other, like Kessler and Brandt.<br>Money: In this made-up example, Kessler ran Doe's 2022 campaign accounts and later joined the board of Brandt Marine.<br>Connected to: John Doe (Kessler was treasurer of Doe's 2022 campaign.); Hollis Brandt (Kessler joined the board of Brandt Marine in 2023.)</li></ul>
+<h3>Foreign Money</h3>
+<ul><li><strong>Prince Tarek of Vellora</strong> (Investor from Vellora (made up))<br>Summary: The light green globe means money from abroad. Amounts show in green and percentages in orange, so they are easy to find.<br>Foreign Money: In this made-up example, a fund run by Prince Tarek bought 49% of Harbor Light Capital in January 2024 for $40,000,000.<br>Connected to: Jane Doe (Prince Tarek's fund bought 49% of Harbor Light Capital, which paid Jane, in January 2024.)</li></ul>
+<h3>Legal Favors</h3>
+<ul><li><strong>Desmond Pike</strong> (Former CEO, Northgate Shipping (made up))<br>Summary: The orange scales mean a favor from the law, such as a pardon or a dropped case. Sequence is not cause: a card gives the dates and lets you judge.<br>Pardon: In this made-up example, Pike was convicted of fraud in 2021 and pardoned in April 2025, eleven months after Northgate Shipping gave $500,000 to a committee that backs Doe.<br>Connected to: John Doe (Pike was pardoned in April 2025, eleven months after his company gave $500,000 to a committee that backs Doe.)</li>
+<li><strong>Dot Whitfield</strong> (Lobbyist for Northgate Shipping (made up))<br>Summary: Hover over or Press and hold a card when its connections have scrolled off screen, and pills at the top or bottom of the page name them, with arrows for the way each tie runs. Click or Tap a pill to open that card.<br>Regulatory Relief: In this made-up example, the Port Authority eased a dock rule for Northgate Shipping in September 2024, after Whitfield's firm lobbied it for $180,000.<br>Connected to: John Doe (Whitfield lobbied the Port Authority that Doe's appointee runs.); Imani Sorel (Whitfield lobbied Sorel's Port Authority for Northgate Shipping in 2024.)</li></ul>
+<h3>Other maps</h3>
+<ul><li><a href="./maps/trump.html">Donald Trump's Corruptograph™</a></li><li><a href="./maps/trumpjr.html">Donald Trump Jr.'s Corruptograph™</a></li><li><a href="./maps/erictrump.html">Eric Trump's Corruptograph™</a></li><li><a href="./maps/thiel.html">Peter Thiel's Corruptograph™</a></li><li><a href="./maps/kushner.html">Jared Kushner's Corruptograph™</a></li><li><a href="./maps/lutnick.html">Howard Lutnick's Corruptograph™</a></li><li><a href="./maps/ellison.html">Larry Ellison's Corruptograph™</a></li><li><a href="./maps/musk.html">Elon Musk's Corruptograph™</a></li></ul>
+</div>
+<!-- static-content:end -->
+</noscript><div id="stage"><svg id="ov"></svg></div></div>
 </main>
-<footer class="lpfoot">
- <a href="https://github.com/jayblah/corruptography/issues/new">Report a correction</a>
+<footer>
+ <span class="left"><button type="button" class="ver" id="ver" title="Updates, by date" aria-haspopup="dialog"></button> <a id="report" target="_blank" rel="noopener">Report a correction</a></span>
+ <button type="button" class="btn opts" id="optionsBtn" aria-label="Options" aria-haspopup="dialog" title="Options: theme and details view"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="lbl">Options</span></button>
 </footer>
+
+<dialog id="helpPanel" aria-labelledby="helpTitle">
+ <button class="btn x" aria-label="Close" title="Close (Esc)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+ <h2 id="helpTitle">Legend</h2>
+ <p class="helplink"><a href="./">How to use this site</a></p>
+ <div id="legend"></div>
+ <section class="helpphone"><h3>Badges on cards</h3><div class="key" id="helpKey"></div><h3>The Corruptograph™</h3><div class="ovkey" id="helpOv"></div></section>
+</dialog>
+
+<dialog id="overview" aria-labelledby="overviewTitle">
+ <button class="btn x" aria-label="Close" title="Close (Esc)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+ <button type="button" class="btn x xhelp" id="ovHelp" aria-haspopup="dialog" aria-label="Help and legend" title="Help and legend (?)">?</button>
+ <h2 id="overviewTitle">The Corruptograph™</h2>
+ <p class="ovhow">Hover or focus a dot to see its photo and its links. Select it to open the card. Scroll or use the slider to zoom, drag to move. More names show as you zoom in.</p>
+ <div class="ovstage">
+  <section id="ovLegend" class="ovlegend" aria-label="Legend"><h3>Legend</h3><div id="ovKey" class="ovkey"></div></section>
+  <div class="ovwrap"><p id="ovCap" class="ovcap" aria-live="polite"></p><div id="ovMap"></div><div id="ovBalloon" class="ovballoon" aria-hidden="true" hidden></div></div>
+ </div>
+ <div class="ovtools" role="group" aria-label="Zoom">
+  <div class="ovctl">
+   <button type="button" class="btn" id="ovOut" aria-label="Zoom out" title="Zoom out"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+   <input type="range" id="ovZoom" min="1" max="4" step="0.05" value="1" aria-label="Zoom">
+   <button type="button" class="btn" id="ovIn" aria-label="Zoom in" title="Zoom in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>
+   <button type="button" class="linkbtn" id="ovReset">Reset</button>
+  </div>
+ </div>
+</dialog>
+
+<dialog id="updates" aria-labelledby="updatesTitle">
+ <button class="btn x" aria-label="Close" title="Close (Esc)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+ <div id="updatesBody"></div>
+</dialog>
+
+<dialog id="options" aria-labelledby="optionsTitle">
+ <button class="btn x" aria-label="Close" title="Close (Esc)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+ <h2 id="optionsTitle">Options</h2>
+ <p class="hint">Saved on this device only.</p>
+ <fieldset><legend>Theme</legend>
+  <label><input type="radio" name="optTheme" value="dark"> Dark</label>
+  <label><input type="radio" name="optTheme" value="light"> Light</label>
+  <label><input type="radio" name="optTheme" value="system"> Match my device</label>
+ </fieldset>
+ <fieldset><legend>Sections in a card's details</legend>
+  <label><input type="radio" name="optDetails" value="closed"> Collapsed</label>
+  <label><input type="radio" name="optDetails" value="open"> Expanded</label>
+ </fieldset>
+ <fieldset><legend>Card details and help on a wide screen</legend>
+  <label><input type="radio" name="optPanel" value="side"> Side panel</label>
+  <label><input type="radio" name="optPanel" value="window"> Full window</label>
+ </fieldset>
+ <fieldset><legend>Text size</legend>
+  <label><input type="radio" name="optText" value="small"> Small</label>
+  <label><input type="radio" name="optText" value="normal"> Normal</label>
+  <label><input type="radio" name="optText" value="large"> Large</label>
+ </fieldset>
+ <fieldset><legend>Display</legend>
+  <label><input type="checkbox" name="optCompact"> Compact cards (hide the badges row)</label>
+  <label><input type="checkbox" name="optContrast"> High contrast</label>
+  <label><input type="checkbox" name="optMotion"> Reduce motion <span class="hint">(always on if your device asks for it)</span></label>
+  <label><input type="checkbox" name="optNames"> Show every name on the Corruptograph™ <span class="hint">(they may crowd)</span></label>
+  <label><input type="checkbox" name="optNoTutorial"> Hide the tutorial in the name menu</label>
+  <label><input type="checkbox" name="optPlain"> Plain figures <span class="hint">(no colour on amounts)</span></label>
+  <label><input type="checkbox" name="optPalette"> Colour-blind friendly colours</label>
+  <label><input type="checkbox" name="optReadable"> Readable text <span class="hint">(wider spacing)</span></label>
+  <label><input type="checkbox" name="optPhotos"> Hide photos <span class="hint">(initials only; the page reloads)</span></label>
+  <label><input type="checkbox" name="optRemember"> Remember my filter <span class="hint">(on this device)</span></label>
+ </fieldset>
+ <p class="optsend"><button type="button" class="linkbtn" id="optReset">Reset to defaults</button></p>
+</dialog>
+
+<dialog id="card" aria-labelledby="cardTitle">
+ <button class="btn x" aria-label="Close" title="Close (Esc)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+ <div id="cardBody"></div>
+</dialog>
+
+<script src="people.js?v=0.57.0"></script>
+<script src="facets.js?v=0.57.0"></script>
+<script src="data/tutorial.js?v=0.57.0"></script>
+<script src="app.js?v=0.57.0"></script>
 </body></html>

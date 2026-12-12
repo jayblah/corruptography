@@ -513,3 +513,18 @@ footer .opts { display: inline-flex; align-items: center; gap: 6px; min-height: 
 footer .opts .ic { width: 1.15em; height: 1.15em; }
 @media (max-width: 27.5em) { footer .opts .lbl { display: none; } } /* too narrow for the word beside the icon (in em, so a larger text size switches sooner); the button keeps its name from aria-label */
 @media (max-width: 480px) { .dhead.haspic { grid-template-columns: 1fr; justify-items: center; } .dhead.haspic .dtext { justify-self: stretch; margin-top: 8px; text-align: center; } .dhead.haspic .dtitle { justify-content: center; margin-right: 0; } .dhead.haspic .dactions { align-items: center; } .dhead.haspic .dlinks { justify-content: center; } } /* on a phone the portrait sits above the name instead of squeezing the text */
+
+/* the tutorial map's text (app.js: rich()): the parts of the page named in the text are in the accent colour, and {{computer|touch}} text shows the one that fits the device */
+.term { color: var(--accent); font-weight: 700; }
+.card.hero .term { color: var(--hero-accent); } /* the hub card is dark in both themes */
+.touch { display: none; }
+@media (hover: none) { .touch { display: inline; } .mouse { display: none; } }
+
+/* a badge on a card names itself at once when the pointer rests on it (the browser's own tooltip waits, and a touch screen has none) */
+.card .pills .pill.only { position: relative; }
+.card .pills .pill.only[data-tip]:hover::after, .card .pills .pill.only[data-tip]:focus-visible::after { content: attr(data-tip); position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 6; padding: 3px 8px; border-radius: 6px; background: var(--ink); color: var(--bg); font-size: .75rem; font-weight: 600; line-height: 1.2; white-space: nowrap; pointer-events: none; }
+
+/* the intro above the home page's hub: the tagline and a line on what the maps are */
+.intro { width: 100%; max-width: 1700px; margin: 0 auto; padding: 26px 20px 0; }
+.intro p { margin: 0 0 10px; line-height: 1.55; max-width: 46rem; }
+.intro .lead { font-size: clamp(1.6rem, 5vw, 2.4rem); font-weight: 800; line-height: 1.15; margin: 0 0 12px; max-width: none; }

@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Run tests/smoke.html in headless Chrome, once for each person's page
         run: |
-          for who in $(node -p "require('./people').map(p => p.id).join(' ')"); do
+          for who in $(node -p "['tutorial'].concat(require('./people').map(p => p.id)).join(' ')"); do
             echo "== $who"
             google-chrome --headless --no-sandbox --disable-gpu --allow-file-access-from-files \
               --virtual-time-budget=15000 --dump-dom "file://$PWD/tests/smoke.html?p=$who" > "result-$who.html"
