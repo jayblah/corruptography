@@ -11,6 +11,7 @@ Changes before 0.53.0 were not recorded in this format.
 ### Changed
 
 - The image shown when the site is shared uses a large version of the site's icon (the hub with four evenly spaced coloured dots, with no box around it) beside the name and tagline, in place of the Corruptograph™ diagram.
+- The site's icon (the favicon) has its four dots evenly spaced and in the colours of the groups on the cards: money green, government blue, legal favors orange and foreign money lime.
 
 ## [0.58.0] - 2026-12-12
 

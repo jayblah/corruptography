@@ -1,7 +1,7 @@
 // Usage: node tools/make-social.js        (set CHROME_PATH to use a different browser binary)
 // Rewrites static/social.png, the 1200 x 630 preview shown when the site is shared: the name and the tagline (TAGLINE in site.js, "They get billions. You get the bill.") in large type,
 // so it reads in a messaging preview a third of the size (the platform prints the page's title and description under the image), beside a large version of the site's icon,
-// the hub with four coloured dots (the favicon's drawing in tools/map-shell.html, without its box, and with the dots evenly spaced).
+// the hub with four dots in the colours of the groups on the cards and the Corruptograph™: money green, government blue, legal favors orange and foreign money lime (the favicon's drawing in tools/map-shell.html, without its box).
 // It says billions, not a figure, so it does not go stale as a headline's number moves, and no name or date, so it covers every map; the documented totals are well past two billion.
 // Run it when the tagline or the icon changes. If the documented totals ever fell below two billion, the line here would need to change too.
 const { chromium } = require('playwright-core');
@@ -21,7 +21,7 @@ const { taglineParts } = require('../site'); // the tagline is defined once, in 
     const art = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     art.setAttribute('viewBox', '3 3 26 26');
     art.innerHTML = '<path d="M16 16 7 7M16 16l9-9M16 16l-9 9M16 16l9 9" stroke="#9995ff" stroke-width="1.7" stroke-linecap="round" fill="none"/>'
-      + '<circle cx="16" cy="16" r="4.6" fill="#fff"/><circle cx="7" cy="7" r="3" fill="#52ae64"/><circle cx="25" cy="7" r="3" fill="#e38623"/><circle cx="7" cy="25" r="3" fill="#e3689b"/><circle cx="25" cy="25" r="3" fill="#35ada5"/>';
+      + '<circle cx="16" cy="16" r="4.6" fill="#fff"/><circle cx="7" cy="7" r="3" fill="#2e9d44"/><circle cx="25" cy="7" r="3" fill="#3b6fc9"/><circle cx="7" cy="25" r="3" fill="#e0780b"/><circle cx="25" cy="25" r="3" fill="#8ab800"/>';
     set(art, { position: 'absolute', width: '450px', height: '450px', left: '705px', top: '90px', display: 'block' });
 
     // the name, with the Corruptograph's icon (three joined dots, which reads as an A) in place of the "a"
