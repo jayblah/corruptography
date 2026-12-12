@@ -2,11 +2,12 @@
 // Writes a plain-HTML copy of everything on each map (people, what the sources say about them, their connections) into the page,
 // inside <noscript>. Search engines and social-media crawlers that do not run scripts read it, and so do visitors with JavaScript off.
 // tools/map-shell.html is the master page of a map. Every map's page (maps/<id>.html) is generated from it: same shell, that person's data file, description and text copy.
-// index.html is the landing page, written by hand; this fills its list of maps (from people.js and the data files).
+// index.html is the landing page, written by hand; this fills its tagline (site.js) and its list of maps (from people.js and the data files).
 // Rerun this after changing a data file, people.js, tools/map-shell.html or index.html; `node tools/check.js` fails if a page is out of date.
 const fs = require('fs');
 const { loadData, PAGES, TEXT_FIELDS, eolOf } = require('./data-loader');
 const PEOPLE = require('../people');
+const { TAGLINE } = require('../site');
 
 const SHELL = 'tools/map-shell.html';
 const LANDING = 'index.html';
@@ -101,11 +102,19 @@ function renderMaps() {
   return `<ul class="maps">\n${items.join('\n')}\n</ul>`;
 }
 
-// Replaces whatever sits between the two markers of the landing page.
-function injectMaps(html, block) {
-  const S = '<!-- maps:start -->', E = '<!-- maps:end -->', a = html.indexOf(S), b = html.indexOf(E);
-  if (a < 0 || b < a) throw new Error('index.html has no maps markers');
-  return html.slice(0, a + S.length) + '\n' + block + '\n  ' + html.slice(b);
+// The tagline (site.js) as HTML: the {figure} in the money green.
+const renderTagline = () => esc(TAGLINE).replace(/\{([^}]+)\}/, '<span class="money">$1</span>');
+
+// Fills the landing page's generated parts: the tagline and the list of maps, each between its own pair of markers.
+function injectLanding(html) {
+  const fill = (name, block, pad) => {
+    const S = `<!-- ${name}:start -->`, E = `<!-- ${name}:end -->`, a = html.indexOf(S), b = html.indexOf(E);
+    if (a < 0 || b < a) throw new Error(`index.html has no ${name} markers`);
+    html = html.slice(0, a + S.length) + block + html.slice(b);
+  };
+  fill('tagline', renderTagline());
+  fill('maps', '\n' + renderMaps() + '\n  ');
+  return html;
 }
 
 // sitemap.xml: the landing page and every map's address, each map with the date of its latest update
@@ -118,7 +127,7 @@ function sitemap() {
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.join('\n') + '\n</urlset>\n';
 }
 
-module.exports = { render, inject, pageFor, sitemap, renderMaps, injectMaps, SHELL, LANDING };
+module.exports = { render, inject, pageFor, sitemap, injectLanding, SHELL, LANDING };
 
 if (require.main === module) {
   const raw = fs.readFileSync(SHELL, 'utf8');
@@ -130,7 +139,7 @@ if (require.main === module) {
     fs.writeFileSync(page.html, eol === '\n' ? html : html.replace(/\n/g, eol));
     console.log(`wrote ${page.html} (${html.length} characters)`);
   }
-  const landing = fs.readFileSync(LANDING, 'utf8'), landingEol = eolOf(landing), landingHtml = injectMaps(landing.replace(/\r\n/g, '\n'), renderMaps());
+  const landing = fs.readFileSync(LANDING, 'utf8'), landingEol = eolOf(landing), landingHtml = injectLanding(landing.replace(/\r\n/g, '\n'));
   fs.writeFileSync(LANDING, landingEol === '\n' ? landingHtml : landingHtml.replace(/\n/g, landingEol));
   console.log(`wrote ${LANDING}`);
   fs.writeFileSync('static/sitemap.xml', sitemap());
