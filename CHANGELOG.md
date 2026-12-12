@@ -6,6 +6,16 @@ Changes before 0.53.0 were not recorded in this format.
 
 ## [Unreleased]
 
+## [0.58.0] - 2026-12-12
+
+### Changed
+
+- The tagline is "They get billions. You get the bill." The share image follows.
+- The tutorial's hub text is rewritten as three short paragraphs, and the word "blank" in it has the dashed outline of the sentence's blanks.
+- The number of cards that match in the filter's sentence is bold, on every map.
+- The tutorial's hub is John Doe, President of Corruptopia. Its text says "fictional" instead of "made up", and its roles are in Title Case.
+- The tutorial's cards name their own badge ("This card's badge marks a post or a contract") and draw it, and draw the sample lines, inline in the text, as the key and the legend do. The "Sequence is not cause" sentence is gone from Desmond Pike's card.
+
 ## [0.57.1] - 2026-12-12
 
 ### Changed
@@ -125,7 +135,8 @@ Changes before 0.53.0 were not recorded in this format.
 - Version numbers are now plain MAJOR.MINOR.PATCH (0.53.0, 0.53.1) with no zero padding, as Semantic Versioning requires. A patch adds one; a minor resets the patch to 0.
 - This changelog is now a tracked file in the repository, in the Keep a Changelog format.
 
-[Unreleased]: https://github.com/jayblah/corruptography/compare/v0.57.1...HEAD
+[Unreleased]: https://github.com/jayblah/corruptography/compare/v0.58.0...HEAD
+[0.58.0]: https://github.com/jayblah/corruptography/compare/v0.57.1...v0.58.0
 [0.57.1]: https://github.com/jayblah/corruptography/compare/v0.57.0...v0.57.1
 [0.57.0]: https://github.com/jayblah/corruptography/compare/v0.56.0...v0.57.0
 [0.56.0]: https://github.com/jayblah/corruptography/compare/v0.55.2...v0.56.0
