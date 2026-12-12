@@ -6,6 +6,17 @@ Changes before 0.53.0 were not recorded in this format.
 
 ## [Unreleased]
 
+## [0.53.5] - 2026-12-12
+
+### Fixed
+
+- On a touch screen, holding a second card while another is held now keeps the second card's off-screen pills and lines after the finger lifts. They used to appear and then vanish.
+- A tap on an off-screen pill straight after a hold is no longer swallowed, and a long press on a pill no longer opens the browser menu.
+
+### Added
+
+- A touch test (tests/touch.js) that sends real touch events: hold, hold another card, swipe, tap elsewhere, swipe along the strip and tap a pill.
+
 ## [0.53.4] - 2026-12-11
 
 ### Added
@@ -48,7 +59,8 @@ Changes before 0.53.0 were not recorded in this format.
 - Version numbers are now plain MAJOR.MINOR.PATCH (0.53.0, 0.53.1) with no zero padding, as Semantic Versioning requires. A patch adds one; a minor resets the patch to 0.
 - This changelog is now a tracked file in the repository, in the Keep a Changelog format.
 
-[Unreleased]: https://github.com/jayblah/corruptography/compare/v0.53.4...HEAD
+[Unreleased]: https://github.com/jayblah/corruptography/compare/v0.53.5...HEAD
+[0.53.5]: https://github.com/jayblah/corruptography/compare/v0.53.4...v0.53.5
 [0.53.4]: https://github.com/jayblah/corruptography/compare/v0.53.3...v0.53.4
 [0.53.3]: https://github.com/jayblah/corruptography/compare/v0.53.2...v0.53.3
 [0.53.2]: https://github.com/jayblah/corruptography/compare/v0.53.1...v0.53.2
