@@ -6,6 +6,18 @@ Changes before 0.53.0 were not recorded in this format.
 
 ## [Unreleased]
 
+## [0.53.3] - 2026-12-11
+
+### Changed
+
+- The trademark sign beside the title is larger on a phone.
+- Foreign Money sits next to Money in the badge key and on cards.
+
+### Fixed
+
+- On a touch screen, the pills for off-screen connections stay while you scroll, and clear only on a tap elsewhere.
+- Tapping an off-screen pill opens that person's card instead of the card behind it.
+
 ## [0.53.2] - 2026-12-11
 
 ### Changed

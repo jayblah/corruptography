@@ -111,8 +111,8 @@
   // The badges are standard: one per group of favour, whatever the specific kind (a pardon, a dropped case and a rule eased all earn Legal Favors). The kind goes in the tooltip.
   const BADGES = {
     money: { label: 'Money', color: 'green', icon: 'fund', desc: 'Money given or paid, including a settlement' },
-    gov: { label: 'Government', color: 'blue', icon: 'official', desc: 'A government post or contract' },
     foreign: { label: 'Foreign Money', color: 'lime', icon: 'abroad', desc: 'Money from a foreign government or its funds' },
+    gov: { label: 'Government', color: 'blue', icon: 'official', desc: 'A government post or contract' },
     legal: { label: 'Legal Favors', color: 'orange', icon: 'scales', desc: 'A pardon, a dropped case or a rule eased' },
   };
   const badgeSpec = (kind, sub) => ({ ...BADGES[kind], kind, subs: [sub] });
@@ -855,6 +855,7 @@
   [['mouseover', 'focusin', previewCard], ['mouseout', 'focusout', reset]].forEach(([pointerEvt, focusEvt, handler]) => {
     [pointerEvt, focusEvt].forEach(type => document.addEventListener(type, e => {
       const c = cardOf(e.target);
+      if (held || (e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.off'))) return; // a held card keeps its lines until a tap elsewhere, and moving onto a pill must not clear them (the pill would vanish before the tap lands)
       if (c && !pinned && c !== cardOf(e.relatedTarget)) handler(c.dataset.id);
     }));
   });
@@ -862,18 +863,18 @@
   // Press and hold a card (touch) to see its connections without opening it: the lines and the off-screen pills show as they do under a mouse,
   // the click that follows the release is swallowed, and the next touch elsewhere clears them. A tap still opens the card.
   const HOLD_MS = 450, HOLD_SLOP = 10;
-  let hold = null, held = null, heldClickUntil = 0;
+  let hold = null, held = null, heldClickUntil = 0, clearTap = null;
   document.addEventListener('pointerdown', e => {
     if (e.pointerType !== 'touch' || e.target.closest('.off')) return; // a touch on a strip of pills (to swipe it) leaves the lines as they are
     const c = cardOf(e.target);
-    if (held && c !== els[held]) { held = null; reset(); } // a touch anywhere else clears the connections
+    clearTap = held && c !== els[held] ? { x: e.clientX, y: e.clientY } : null; // a touch elsewhere clears the connections only if it ends as a tap: a swipe to scroll keeps them
     if (hold) clearTimeout(hold.timer);
     hold = null;
     if (!c || pinned || e.target.closest('select, a, button:not(.n)')) return;
     hold = { x: e.clientX, y: e.clientY, timer: setTimeout(() => { held = c.dataset.id; heldClickUntil = Infinity; previewCard(held); hold = null; }, HOLD_MS) };
   }, { passive: true });
-  document.addEventListener('pointermove', e => { if (hold && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > HOLD_SLOP) { clearTimeout(hold.timer); hold = null; } }, { passive: true });
-  ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { if (hold) { clearTimeout(hold.timer); hold = null; } if (heldClickUntil === Infinity) heldClickUntil = Date.now() + 700; }, { passive: true }));
+  document.addEventListener('pointermove', e => { if (clearTap && Math.hypot(e.clientX - clearTap.x, e.clientY - clearTap.y) > HOLD_SLOP) clearTap = null; if (hold && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > HOLD_SLOP) { clearTimeout(hold.timer); hold = null; } }, { passive: true });
+  ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, ev => { if (clearTap && ev.type === 'pointerup') { held = null; reset(); } clearTap = null; if (hold) { clearTimeout(hold.timer); hold = null; } if (heldClickUntil === Infinity) heldClickUntil = Date.now() + 700; }, { passive: true }));
   document.addEventListener('click', e => { if (Date.now() < heldClickUntil) { heldClickUntil = 0; e.preventDefault(); e.stopImmediatePropagation(); } }, true); // the click after a hold is not a tap
   document.addEventListener('contextmenu', e => { if (TOUCH.matches && cardOf(e.target)) e.preventDefault(); }); // no browser menu over a card on a touch screen
 
@@ -884,6 +885,8 @@
     if (e.target.closest('[data-toggleall]')) { const open = !sections().some(d => d.open); sections().forEach(d => { d.open = open; }); syncToggleAll(); return; }
     const onOv = e.target.closest('[data-ov]');
     if (onOv) { openOverview(onOv.dataset.ov); return; } // a card's Connections: light them on the Corruptograph
+    const pill = e.target.closest('[data-pill]'); // an off-screen pill: open that person's card
+    if (pill) { held = null; reset(); pin(pill.dataset.pill); return; }
     const go = e.target.closest('[data-go]');
     if (go) { pin(go.dataset.go); return; }
     if (e.target.closest('a')) return; // external links
