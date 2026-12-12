@@ -7,7 +7,7 @@
 const fs = require('fs');
 const { loadData, PAGES, TEXT_FIELDS, eolOf } = require('./data-loader');
 const PEOPLE = require('../people');
-const { TAGLINE } = require('../site');
+const { TAGLINE, TUTORIAL } = require('../site');
 
 const SHELL = 'tools/map-shell.html';
 const LANDING = 'index.html';
@@ -91,6 +91,17 @@ function pageFor(master, page, data) {
   return inject(html, render(data));
 }
 
+// The sample map's page: a map's page, with a title in place of the brand (it sits in a frame on the landing page, under the site's own header), its links opening in the whole window,
+// and a note to search engines to leave it out.
+function tutorialPage(master, page, data) {
+  let html = pageFor(master, page, data);
+  html = html.replace('<meta charset="utf-8">', () => '<meta charset="utf-8">\n<meta name="robots" content="noindex">');
+  html = html.replace(/<base href="([^"]*)">/, (_, h) => `<base href="${h}" target="_top">`);
+  html = html.replace(/<h1>[\s\S]*?<\/h1>/, '<h1>Sample map</h1>');
+  html = html.replace(/<p class="tagline">[^<]*<\/p>/, '<p class="tagline">Made-up people, real controls. Try everything on this page.</p>');
+  return html;
+}
+
 // The landing page's list of maps: a card for each person with a map, in the order of people.js (the headline under the name is the map's own, without its {$...} markers).
 function renderMaps() {
   const plain = s => esc(s.replace(/\{(\$[^}]*)\}/g, '$1')).replace(/(\$[\d.,]+[KMBT]?\b)/g, '<span class="money">$1</span>');
@@ -127,7 +138,7 @@ function sitemap() {
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.join('\n') + '\n</urlset>\n';
 }
 
-module.exports = { render, inject, pageFor, sitemap, injectLanding, SHELL, LANDING };
+module.exports = { render, inject, pageFor, tutorialPage, sitemap, injectLanding, SHELL, LANDING, TUTORIAL };
 
 if (require.main === module) {
   const raw = fs.readFileSync(SHELL, 'utf8');
@@ -139,6 +150,7 @@ if (require.main === module) {
     fs.writeFileSync(page.html, eol === '\n' ? html : html.replace(/\n/g, eol));
     console.log(`wrote ${page.html} (${html.length} characters)`);
   }
+  { const html = tutorialPage(master, TUTORIAL, loadData(TUTORIAL.data)); fs.writeFileSync(TUTORIAL.html, eol === '\n' ? html : html.replace(/\n/g, eol)); console.log(`wrote ${TUTORIAL.html} (${html.length} characters)`); }
   const landing = fs.readFileSync(LANDING, 'utf8'), landingEol = eolOf(landing), landingHtml = injectLanding(landing.replace(/\r\n/g, '\n'));
   fs.writeFileSync(LANDING, landingEol === '\n' ? landingHtml : landingHtml.replace(/\n/g, landingEol));
   console.log(`wrote ${LANDING}`);

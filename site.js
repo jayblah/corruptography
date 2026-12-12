@@ -12,4 +12,8 @@ function taglineParts(text = TAGLINE) {
   return { before: m[1], figure: m[2], after: m[3], rest: m[4] };
 }
 
-module.exports = { TAGLINE, taglineParts };
+// The sample map on the landing page (data/tutorial.js): a made-up map the landing page shows in a frame, so a visitor can try the real controls. It is not one of the maps in people.js:
+// it is built and checked for its shape, but it needs no sources, and it stays out of the sitemap, the name menu and the list of maps.
+const TUTORIAL = { html: 'maps/tutorial.html', data: 'data/tutorial.js' };
+
+module.exports = { TAGLINE, taglineParts, TUTORIAL };

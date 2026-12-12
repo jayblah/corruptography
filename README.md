@@ -21,6 +21,7 @@ Expect change. Cards are added, merged and removed, badges and groups are rename
 ## Files
 
 - `index.html`, `landing.css`, `landing.js`: the landing page. It teaches how to read a map and lists the maps (the list is written into it by `build-static.js`). An old link with a `#card=` or `#filter=` goes on to the Trump map.
+- `data/tutorial.js`: the sample map shown in a frame on the landing page. Everyone in it is made up, and its card text teaches how to read a map. It is not in `people.js`, so the digest, the source audit and the hook-editing file skip it; `build-static.js` builds `maps/tutorial.html` from it (not in the sitemap, marked noindex).
 - `tools/map-shell.html`: the master shell of a map. Every map's page in `maps/` is generated from it by `build-static.js` (same shell, each person's data file, description, title and text copy). Open a page in a browser; no build or internet needed. The pages load the files below from the site's root, so keep them together.
 - `people.js`: the one list of people with a map (name, hub card, portrait, page, data file). The name menu in the sentence reads it in the browser and `data-loader.js` reads it in Node, so adding a person starts here.
 - `data/<id>.js`: the map content for each person (cards, connections, sources, Wikipedia names, summary facts). Edit content here.

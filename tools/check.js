@@ -4,7 +4,7 @@
 const fs = require('fs');
 const crypto = require('crypto');
 const { loadData, isWikipedia, PAGES, TEXT_FIELDS } = require('./data-loader');
-const { render, inject, pageFor, injectLanding, SHELL, LANDING } = require('./build-static');
+const { render, inject, pageFor, tutorialPage, injectLanding, SHELL, LANDING, TUTORIAL } = require('./build-static');
 const DIRECTORY = require('../people');
 
 const appSource = fs.readFileSync('app.js', 'utf8');
@@ -154,7 +154,7 @@ const master = inject(readPage(SHELL), render(loadData(PAGES[0].data)));
   if (!/<script type="application\/ld\+json">/.test(html)) bad(`${page.html} has no structured data`);
   if (page.html === PAGES[0].html && !(fs.existsSync('static/sitemap.xml') && fs.readFileSync('static/sitemap.xml', 'utf8') === require('./build-static').sitemap())) bad('static/sitemap.xml is out of date: run node tools/build-static.js');
 }
-if (pageFor(master, page, DATA) !== html) bad(`${page.html} is out of date (text copy, data file or description): run node tools/build-static.js`);
+if ((page === TUTORIAL ? tutorialPage : pageFor)(master, page, DATA) !== html) bad(`${page.html} is out of date (text copy, data file or description): run node tools/build-static.js`);
 if (/\sstyle="/.test(html) || /style="/.test(appSource)) bad('inline style attributes are blocked by the Content-Security-Policy; set the property from script instead');
 
 // text links: each must be a Wikipedia address or a source the map already cites (an essay, an article), and must actually be used somewhere in the text
@@ -172,6 +172,7 @@ if (!problems.some(p => p.startsWith(page.data))) console.log(`${page.data} ok: 
 }
 
 PAGES.forEach(checkPage);
+checkPage(TUTORIAL); // the sample map: checked for its shape like a map, and listed in no sitemap or menu
 // the landing page (index.html): its list of maps is current, and it has what a page needs to be found, shared and kept safe
 {
   const html = readPage(LANDING);
@@ -189,11 +190,11 @@ PAGES.forEach(checkPage);
   console.log(`${LANDING} ok: ${DIRECTORY.length} maps listed`);
 }
 // every map's files are registered in people.js, and no file is left behind by a removed map
-for (const f of fs.readdirSync('data')) if (!DIRECTORY.some(p => p.data === `data/${f}`)) problems.push(`data/${f} is not listed in people.js (run node tools/new-map.js, or remove the file)`);
+for (const f of fs.readdirSync('data')) if (!DIRECTORY.some(p => p.data === `data/${f}`) && `data/${f}` !== TUTORIAL.data) problems.push(`data/${f} is not listed in people.js (run node tools/new-map.js, or remove the file)`);
 for (const f of fs.readdirSync('.')) {
   if (/\.html$/.test(f) && !/^(index|trump|google.*)\.html$/.test(f)) problems.push(`${f} should live in maps/ (the root keeps only the home page and its stubs)`);
 }
-for (const f of fs.readdirSync('maps')) if (!DIRECTORY.some(p => p.href === `./maps/${f}`)) problems.push(`maps/${f} is not a page listed in people.js (a removed map's page, or one added by hand)`);
+for (const f of fs.readdirSync('maps')) if (!DIRECTORY.some(p => p.href === `./maps/${f}`) && `maps/${f}` !== TUTORIAL.html) problems.push(`maps/${f} is not a page listed in people.js (a removed map's page, or one added by hand)`);
 // the source audit trail: every source on a card has a row in sources-log/, and none comes from an aggregator (see sources-log.js)
 const sourcesLog = require('./sources-log');
 sourcesLog.check().forEach(m => problems.push(m));

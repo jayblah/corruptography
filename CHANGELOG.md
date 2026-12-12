@@ -6,6 +6,12 @@ Changes before 0.53.0 were not recorded in this format.
 
 ## [Unreleased]
 
+## [0.56.0] - 2026-12-12
+
+### Added
+
+- A sample map on the landing page, in a frame under the introduction. Everyone in it is made up. It works exactly like a real map, and its hub text and small-card text teach the filter, the Corruptograph, the search box, the badges, the arrows, the dashed and plain lines, the details, and the pills for cards off screen.
+
 ## [0.55.2] - 2026-12-12
 
 ### Changed
@@ -99,7 +105,8 @@ Changes before 0.53.0 were not recorded in this format.
 - Version numbers are now plain MAJOR.MINOR.PATCH (0.53.0, 0.53.1) with no zero padding, as Semantic Versioning requires. A patch adds one; a minor resets the patch to 0.
 - This changelog is now a tracked file in the repository, in the Keep a Changelog format.
 
-[Unreleased]: https://github.com/jayblah/corruptography/compare/v0.55.2...HEAD
+[Unreleased]: https://github.com/jayblah/corruptography/compare/v0.56.0...HEAD
+[0.56.0]: https://github.com/jayblah/corruptography/compare/v0.55.2...v0.56.0
 [0.55.2]: https://github.com/jayblah/corruptography/compare/v0.55.1...v0.55.2
 [0.55.1]: https://github.com/jayblah/corruptography/compare/v0.55.0...v0.55.1
 [0.55.0]: https://github.com/jayblah/corruptography/compare/v0.54.1...v0.55.0
