@@ -4,7 +4,7 @@
 const fs = require('fs');
 const crypto = require('crypto');
 const { loadData, isWikipedia, PAGES, TEXT_FIELDS } = require('./data-loader');
-const { render, inject, pageFor } = require('./build-static');
+const { render, inject, pageFor, renderMaps, injectMaps, SHELL, LANDING } = require('./build-static');
 const DIRECTORY = require('../people');
 
 const appSource = fs.readFileSync('app.js', 'utf8');
@@ -145,7 +145,7 @@ else {
   }
 }
 // the plain-text copy of the map (for crawlers and visitors without scripts) must match its data file
-const master = inject(readPage(PAGES[0].html), render(loadData(PAGES[0].data)));
+const master = inject(readPage(SHELL), render(loadData(PAGES[0].data)));
 {
   const ti = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || '', de = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '';
   if (ti.length < 20 || ti.length > 75) bad(`${page.html}: the title is ${ti.length} characters, which search results cut off or ignore (aim for 30 to 70)`);
@@ -172,6 +172,22 @@ if (!problems.some(p => p.startsWith(page.data))) console.log(`${page.data} ok: 
 }
 
 PAGES.forEach(checkPage);
+// the landing page (index.html): its list of maps is current, and it has what a page needs to be found, shared and kept safe
+{
+  const html = readPage(LANDING);
+  if (injectMaps(html, renderMaps()) !== html) problems.push(`${LANDING} is out of date (its list of maps): run node tools/build-static.js`);
+  const ti = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || '', de = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '';
+  if (ti.length < 20 || ti.length > 75) problems.push(`${LANDING}: the title is ${ti.length} characters (aim for 30 to 70)`);
+  if (de.length < 70 || de.length > 170) problems.push(`${LANDING}: the description is ${de.length} characters (aim for 100 to 160)`);
+  if (!/<link rel="canonical" href="https:\/\/[^"]+">/.test(html)) problems.push(`${LANDING} has no canonical link`);
+  if (!/<script type="application\/ld\+json">/.test(html)) problems.push(`${LANDING} has no structured data`);
+  if (!/http-equiv="Content-Security-Policy"/.test(html) || /<script>/.test(html)) problems.push(`${LANDING} needs a Content-Security-Policy and no inline script (its script is landing.js)`);
+  if (/\sstyle="/.test(html)) problems.push(`${LANDING}: inline style attributes are blocked by the Content-Security-Policy`);
+  const v = f => (readPage(f).match(/styles\.css\?v=([\d.]+)/) || [])[1];
+  if (v(LANDING) !== v(SHELL)) problems.push(`${LANDING} is at version ${v(LANDING)} and ${SHELL} at ${v(SHELL)}: run node tools/bump-version.js`);
+  for (const m of html.matchAll(/(?:href|src)="([^"#:?]+)(?:\?[^"]*)?"/g)) if (!fs.existsSync(m[1])) problems.push(`${LANDING} links to ${m[1]}, which does not exist`);
+  console.log(`${LANDING} ok: ${DIRECTORY.length} maps listed`);
+}
 // every map's files are registered in people.js, and no file is left behind by a removed map
 for (const f of fs.readdirSync('data')) if (!DIRECTORY.some(p => p.data === `data/${f}`)) problems.push(`data/${f} is not listed in people.js (run node tools/new-map.js, or remove the file)`);
 for (const f of fs.readdirSync('.')) {

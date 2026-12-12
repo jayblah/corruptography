@@ -308,8 +308,8 @@ dialog h2 { margin: 0 0 8px; font-size: 1.15rem; }
 .x:hover { border-color: transparent; background: color-mix(in srgb, var(--ink) 14%, transparent); }
 #ovHelp { display: none; font: 700 .95rem/1 Georgia, serif; right: calc(var(--xin) * 2 + var(--xs)); }
 dialog:not(#card, #overview) > .x { position: sticky; top: calc(var(--xin) - 20px); right: auto; float: right; z-index: 2; margin: calc(var(--xin) - 20px) calc(var(--xin) - 24px) 0 8px; } /* a dialog that scrolls keeps its close button in view: the margins cancel the dialog's padding so it sits where it does in a card */
-.helpphone, #helpPanel .touch { display: none; }
-@media (max-width: 700px), (hover: none) { #helpPanel .touch { display: inline; } #helpPanel .mouse { display: none; } } /* the help names taps and pinches on a phone or tablet, clicks and keys on a desktop */
+.helpphone { display: none; }
+.helplink { margin: 0 0 6px; font-size: .9rem; }
 .helpphone .key { display: flex; }
 /* the overview: every card as a dot on a ring, grouped by category, every link a thin line; a dot's own links are drawn bold when it is hovered or focused */
 #overview { width: calc(100vw - 32px); max-width: 1500px; height: calc(100vh - 32px); height: calc(100dvh - 32px); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow: auto; overscroll-behavior: contain; } /* the plain vh lines are for a browser without dvh; contain keeps a scroll in the map from moving the page behind */ /* most of the screen, never more than it, so the close button is always in view */

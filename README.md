@@ -6,7 +6,7 @@ Live site: https://jayblah.github.io/corruptography/
 
 ## Status
 
-This is a work in progress. It began as a map of Peter Thiel's network. The home page shows the Donald Trump map (`data/trump.js`), and every other person's map is a page in `maps/`. Cards, figures and connections come from public records (FEC filings, USAspending, court and agency documents) and press reporting. Each person has their own map.
+This is a work in progress. It began as a map of Peter Thiel's network. The home page is a landing page that explains how to read a map and lists every map. Each person's map, the Donald Trump map (`data/trump.js`) included, is a page in `maps/`. Cards, figures and connections come from public records (FEC filings, USAspending, court and agency documents) and press reporting. Each person has their own map.
 
 Expect change. Cards are added, merged and removed, badges and groups are renamed, and figures are corrected as better sources turn up. Each card lists its sources, and every dollar figure should cite one. The version in the footer opens a dated log of the content and sources that changed. Report an error from the link on any card.
 
@@ -20,7 +20,8 @@ Expect change. Cards are added, merged and removed, badges and groups are rename
 
 ## Files
 
-- `index.html`: the interactive page, showing the Trump map. It is the master shell. Every other map's page is generated from it by `build-static.js` (same shell, each person's data file, description, title and text copy). Open either in a browser; no build or internet needed. They load the files below from the same folder, so keep them together.
+- `index.html`, `landing.css`, `landing.js`: the landing page. It teaches how to read a map and lists the maps (the list is written into it by `build-static.js`). An old link with a `#card=` or `#filter=` goes on to the Trump map.
+- `tools/map-shell.html`: the master shell of a map. Every map's page in `maps/` is generated from it by `build-static.js` (same shell, each person's data file, description, title and text copy). Open a page in a browser; no build or internet needed. The pages load the files below from the site's root, so keep them together.
 - `people.js`: the one list of people with a map (name, hub card, portrait, page, data file). The name menu in the sentence reads it in the browser and `data-loader.js` reads it in Node, so adding a person starts here.
 - `data/<id>.js`: the map content for each person (cards, connections, sources, Wikipedia names, summary facts). Edit content here.
 - `app.js`: behaviour. Each detail block and filter choice is one entry in `facets.js`, which also names the standard badge it earns; kinds of government reach are in each data file's `govKinds`.
@@ -32,7 +33,7 @@ Expect change. Cards are added, merged and removed, badges and groups are rename
 - `facets.js`: the kinds of fact a card can carry (key, label, colour, icon, heading, choice name). `app.js` builds the detail blocks, the badges (four standard ones) and the sentence's choices from it, and `data-loader.js` builds the text-copy field list from it.
 - `tools/data-loader.js`: how the Node tools (`check.js`, `check-links.js`, `build-static.js`) read the data files.
 - `img/`: portraits of the people on the maps (Wikimedia Commons, freely licensed; credits live in each data file under `portraits`). People without a free photo show initials.
-- `tools/build-static.js`: `node tools/build-static.js` writes a plain-text copy of the whole map into `index.html` (inside `<noscript>`) for search engines, social-media crawlers and visitors with JavaScript off. Rerun it after changing a data file; `node tools/check.js` fails if the copy is stale.
+- `tools/build-static.js`: `node tools/build-static.js` writes a plain-text copy of the whole map into every page in `maps/` (inside `<noscript>`) and the list of maps into `index.html` for search engines, social-media crawlers and visitors with JavaScript off. Rerun it after changing a data file; `node tools/check.js` fails if the copy is stale.
 - `CHANGELOG.md`: every notable change, by version, in the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format. Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `docs/TRADEMARK-EVIDENCE.md`: a dated record of when the names Corruptography and Corruptograph first appeared in the code and on the live site, with commits, pull requests and deploy times.
 - `static/social.png`: the preview image shown when the site is shared. `node tools/make-social.js` redraws it: the name, "They get billions. We get the bill." and the Corruptograph.
@@ -66,7 +67,7 @@ Expect change. Cards are added, merged and removed, badges and groups are rename
 
 ## Security
 
-`index.html` carries a Content-Security-Policy: scripts and styles may come only from the site's own files plus the single inline script (allowed by its hash), and nothing may be fetched from elsewhere. `node tools/check.js` verifies that hash, so changing that inline script means updating the hash in the meta tag. Inline `style="…"` attributes are not allowed; set properties from script instead.
+Every page carries a Content-Security-Policy: scripts and styles may come only from the site's own files plus, on a map, the single inline script (allowed by its hash), and nothing may be fetched from elsewhere. `node tools/check.js` verifies that hash, so changing that inline script means updating the hash in the meta tag. Inline `style="…"` attributes are not allowed; set properties from script instead.
 
 
 ## License
