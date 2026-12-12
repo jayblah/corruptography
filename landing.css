@@ -1,0 +1,24 @@
+/* The landing page (index.html). It shares the colours, the header and the brand with the maps through styles.css; this file is only what the landing page adds. */
+body.landing { display: block; }
+.landing header { padding: 14px 18px; }
+.landing .brand { flex: 1 1 auto; }
+main.lp { display: block; max-width: 62rem; margin: 0 auto; padding: 8px 18px 40px; }
+.lp h2 { margin: 36px 0 10px; font-size: 1.35rem; }
+.lp h3 { margin: 22px 0 6px; font-size: 1.05rem; }
+.lp p { margin: 0 0 12px; line-height: 1.55; max-width: 46rem; }
+.lp a { color: var(--accent); }
+.intro { padding: 34px 0 6px; }
+.lead { font-size: clamp(1.6rem, 5vw, 2.4rem); font-weight: 800; line-height: 1.15; margin: 0 0 14px; max-width: none; }
+.go { display: inline-block; padding: 12px 22px; border-radius: 999px; background: var(--accent); color: var(--on-accent) !important; font-weight: 700; text-decoration: none; }
+.go:hover { filter: brightness(1.08); }
+.maps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
+.mapcard { display: grid; grid-template-columns: 56px 1fr; gap: 4px 12px; align-items: start; height: 100%; padding: 14px; border: 2px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--ink) !important; text-decoration: none; }
+.mapcard:hover { border-color: var(--accent); }
+.mapcard .mp { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid var(--line); background: var(--bg); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; color: var(--ink); }
+.mapcard .mt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mapcard b { font-size: 1.05rem; }
+.mapcard .mr { color: var(--mute); font-size: .85rem; }
+.mapcard .mh { grid-column: 1 / -1; font-size: .92rem; line-height: 1.45; }
+.how { max-width: 46rem; }
+.lpfoot { max-width: 62rem; margin: 0 auto; padding: 18px; border-top: 1px solid var(--line); font-size: .85rem; }
+.lpfoot a { color: var(--accent); }

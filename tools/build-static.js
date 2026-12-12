@@ -1,12 +1,15 @@
 // Usage: node tools/build-static.js
 // Writes a plain-HTML copy of everything on each map (people, what the sources say about them, their connections) into the page,
 // inside <noscript>. Search engines and social-media crawlers that do not run scripts read it, and so do visitors with JavaScript off.
-// index.html is the master page (Donald Trump). Every other person's page is generated from it: same shell, their own data file, description and text copy.
-// Rerun this after changing a data file or index.html; `node tools/check.js` fails if a page is out of date.
+// tools/map-shell.html is the master page of a map. Every map's page (maps/<id>.html) is generated from it: same shell, that person's data file, description and text copy.
+// index.html is the landing page, written by hand; this fills its list of maps (from people.js and the data files).
+// Rerun this after changing a data file, people.js, tools/map-shell.html or index.html; `node tools/check.js` fails if a page is out of date.
 const fs = require('fs');
 const { loadData, PAGES, TEXT_FIELDS, eolOf } = require('./data-loader');
 const PEOPLE = require('../people');
 
+const SHELL = 'tools/map-shell.html';
+const LANDING = 'index.html';
 const START = '<!-- static-content:start -->';
 const END = '<!-- static-content:end -->';
 
@@ -50,7 +53,7 @@ function render(data) {
 // Replaces whatever sits between the two markers in the page.
 function inject(html, block) {
   const a = html.indexOf(START), b = html.indexOf(END);
-  if (a < 0 || b < a) throw new Error('index.html has no static-content markers');
+  if (a < 0 || b < a) throw new Error('the page has no static-content markers');
   return html.slice(0, a + START.length) + '\n' + block + '\n' + html.slice(b);
 }
 
@@ -66,7 +69,7 @@ function pageFor(master, page, data) {
   let html = master.split(PAGES[0].data + '?v=').join(page.data + '?v=');
   if (page.html.includes('/')) html = html.replace('<meta charset="utf-8">', () => '<meta charset="utf-8">\n<base href="' + '../'.repeat(page.html.split('/').length - 1) + '">'); // a page in a folder finds styles.css, the scripts, data/ and img/ at the site's root
   const brand = ' | Corruptography™', title = data.pageTitle.length + brand.length <= 72 ? data.pageTitle + brand : data.pageTitle; // the keywords first, the brand after them when it fits
-  const url = page.html === PAGES[0].html ? siteUrl : siteUrl + page.html; // the home page (the master) is the site's own address
+  const url = siteUrl + page.html;
   html = html.replace(/<title>[^<]*<\/title>/, () => '<title>' + title.replace(/&/g, '&amp;') + '</title>');
   html = setContent(html, '<meta property="og:title" content="', title);
   html = setContent(html, '<meta name="description" content="', data.description);
@@ -87,20 +90,38 @@ function pageFor(master, page, data) {
   return inject(html, render(data));
 }
 
-// sitemap.xml: every map's address with the date of its latest update
-function sitemap() {
-  const siteUrl = fs.readFileSync(PAGES[0].html, 'utf8').match(/<meta property="og:url" content="([^"]*)"/)[1];
-  const urls = PAGES.map(p => {
-    const d = loadData(p.data), last = d.updates && d.updates[0] && d.updates[0].date;
-    return `  <url><loc>${p.html === PAGES[0].html ? siteUrl : siteUrl + p.html}</loc>${last ? `<lastmod>${last}</lastmod>` : ''}</url>`;
+// The landing page's list of maps: a card for each person with a map, in the order of people.js (the headline under the name is the map's own, without its {$...} markers).
+function renderMaps() {
+  const plain = s => esc(s.replace(/\{(\$[^}]*)\}/g, '$1')).replace(/(\$[\d.,]+[KMBT]?\b)/g, '<span class="money">$1</span>');
+  const items = PEOPLE.map(p => {
+    const d = loadData(p.data), hub = d.nodes[d.hub], role = (hub.sub && hub.sub[0]) || hub.role || '', head = (hub.totals && hub.totals[0]) || hub.hook || '';
+    const pic = p.pic ? `<img class="mp" src="img/${esc(p.hub)}.webp" alt="" width="56" height="56">` : `<span class="mp" aria-hidden="true">${esc(p.name.split(' ').map(w => w[0]).join('').slice(0, 2))}</span>`;
+    return `<li><a class="mapcard" href="${esc(p.href.slice(2))}">${pic}<span class="mt"><b>${esc(p.name)}</b>${role ? `<span class="mr">${esc(role)}</span>` : ''}</span><span class="mh">${plain(head)}</span></a></li>`;
   });
+  return `<ul class="maps">\n${items.join('\n')}\n</ul>`;
+}
+
+// Replaces whatever sits between the two markers of the landing page.
+function injectMaps(html, block) {
+  const S = '<!-- maps:start -->', E = '<!-- maps:end -->', a = html.indexOf(S), b = html.indexOf(E);
+  if (a < 0 || b < a) throw new Error('index.html has no maps markers');
+  return html.slice(0, a + S.length) + '\n' + block + '\n  ' + html.slice(b);
+}
+
+// sitemap.xml: the landing page and every map's address, each map with the date of its latest update
+function sitemap() {
+  const siteUrl = fs.readFileSync(SHELL, 'utf8').match(/<meta property="og:url" content="([^"]*)"/)[1];
+  const urls = [`  <url><loc>${siteUrl}</loc></url>`].concat(PAGES.map(p => {
+    const d = loadData(p.data), last = d.updates && d.updates[0] && d.updates[0].date;
+    return `  <url><loc>${siteUrl + p.html}</loc>${last ? `<lastmod>${last}</lastmod>` : ''}</url>`;
+  }));
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.join('\n') + '\n</urlset>\n';
 }
 
-module.exports = { render, inject, pageFor, sitemap };
+module.exports = { render, inject, pageFor, sitemap, renderMaps, injectMaps, SHELL, LANDING };
 
 if (require.main === module) {
-  const raw = fs.readFileSync(PAGES[0].html, 'utf8');
+  const raw = fs.readFileSync(SHELL, 'utf8');
   const eol = eolOf(raw);
   const master = inject(raw.replace(/\r\n/g, '\n'), render(loadData(PAGES[0].data))); // the master first, so the others copy its fresh shell
   for (const page of PAGES) {
@@ -109,6 +130,9 @@ if (require.main === module) {
     fs.writeFileSync(page.html, eol === '\n' ? html : html.replace(/\n/g, eol));
     console.log(`wrote ${page.html} (${html.length} characters)`);
   }
+  const landing = fs.readFileSync(LANDING, 'utf8'), landingEol = eolOf(landing), landingHtml = injectMaps(landing.replace(/\r\n/g, '\n'), renderMaps());
+  fs.writeFileSync(LANDING, landingEol === '\n' ? landingHtml : landingHtml.replace(/\n/g, landingEol));
+  console.log(`wrote ${LANDING}`);
   fs.writeFileSync('static/sitemap.xml', sitemap());
   console.log('wrote static/sitemap.xml');
 }

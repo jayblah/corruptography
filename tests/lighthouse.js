@@ -12,6 +12,7 @@ const zlib = require('zlib');
 const TARGETS = { performance: 90, accessibility: 100, 'best-practices': 95, seo: 90 };
 const MAX_TRANSFER_KB = 200;
 const RUNS = 3;
+const PAGES = ['/maps/trump.html', '/']; // the heaviest map, and the landing page
 
 const root = path.resolve(__dirname, '..');
 const TYPES = { '.txt': 'text/plain', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp' };
@@ -47,10 +48,12 @@ async function launchChrome(chromeLauncher, attempts = 3) {
   const { default: lighthouse } = await import('lighthouse');
   const chromeLauncher = await import('chrome-launcher');
   const server = await serve();
-  const url = `http://127.0.0.1:${server.address().port}/`;
+  const base = `http://127.0.0.1:${server.address().port}`;
   const chrome = await launchChrome(chromeLauncher);
   let failed = false;
   try {
+   for (const page of PAGES) {
+    const url = base + page; console.log(`--- ${page}`);
     // A shared CI machine sometimes stalls for a moment, which can cost a run ten points for no fault of the page.
     // So audit three times and judge the median run.
     const runs = [];
@@ -88,6 +91,7 @@ async function launchChrome(chromeLauncher, attempts = 3) {
     console.log(`${sizeOk ? 'ok  ' : 'FAIL'} ${'transfer size'.padEnd(15)} ${String(kb).padStart(3)} KB (budget ${MAX_TRANSFER_KB} KB)`);
     const m = lhr.audits;
     console.log(`     first contentful paint ${m['first-contentful-paint'].displayValue}, largest ${m['largest-contentful-paint'].displayValue}, blocking time ${m['total-blocking-time'].displayValue}, layout shift ${m['cumulative-layout-shift'].displayValue}`);
+   }
   } finally {
     await chrome.kill();
     server.close();
