@@ -865,18 +865,20 @@
   const HOLD_MS = 450, HOLD_SLOP = 10;
   let hold = null, held = null, heldClickUntil = 0, clearTap = null;
   document.addEventListener('pointerdown', e => {
-    if (e.pointerType !== 'touch' || e.target.closest('.off')) return; // a touch on a strip of pills (to swipe it) leaves the lines as they are
+    if (e.pointerType !== 'touch') return;
+    if (heldClickUntil !== Infinity) heldClickUntil = 0; // a new touch ends the wait to swallow the click of the last hold (a phone sends none), so a quick tap on a pill is not lost
+    if (e.target.closest('.off')) return; // a touch on a strip of pills (to swipe it) leaves the lines as they are
     const c = cardOf(e.target);
     clearTap = held && c !== els[held] ? { x: e.clientX, y: e.clientY } : null; // a touch elsewhere clears the connections only if it ends as a tap: a swipe to scroll keeps them
     if (hold) clearTimeout(hold.timer);
     hold = null;
     if (!c || pinned || e.target.closest('select, a, button:not(.n)')) return;
-    hold = { x: e.clientX, y: e.clientY, timer: setTimeout(() => { held = c.dataset.id; heldClickUntil = Infinity; previewCard(held); hold = null; }, HOLD_MS) };
+    hold = { x: e.clientX, y: e.clientY, timer: setTimeout(() => { held = c.dataset.id; heldClickUntil = Infinity; clearTap = null; previewCard(held); hold = null; }, HOLD_MS) };
   }, { passive: true });
   document.addEventListener('pointermove', e => { if (clearTap && Math.hypot(e.clientX - clearTap.x, e.clientY - clearTap.y) > HOLD_SLOP) clearTap = null; if (hold && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > HOLD_SLOP) { clearTimeout(hold.timer); hold = null; } }, { passive: true });
   ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, ev => { if (clearTap && ev.type === 'pointerup') { held = null; reset(); } clearTap = null; if (hold) { clearTimeout(hold.timer); hold = null; } if (heldClickUntil === Infinity) heldClickUntil = Date.now() + 700; }, { passive: true }));
   document.addEventListener('click', e => { if (Date.now() < heldClickUntil) { heldClickUntil = 0; e.preventDefault(); e.stopImmediatePropagation(); } }, true); // the click after a hold is not a tap
-  document.addEventListener('contextmenu', e => { if (TOUCH.matches && cardOf(e.target)) e.preventDefault(); }); // no browser menu over a card on a touch screen
+  document.addEventListener('contextmenu', e => { if (TOUCH.matches && (cardOf(e.target) || e.target.closest('.off'))) e.preventDefault(); }); // no browser menu over a card or a pill on a touch screen
 
   document.addEventListener('click', e => {
     if (e.target.closest('#overviewBtn')) return; // the Corruptograph button opens the overview and nothing else, though it sits on the hub card
