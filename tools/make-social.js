@@ -1,5 +1,5 @@
 // Usage: node tools/make-social.js        (set CHROME_PATH to use a different browser binary)
-// Rewrites static/social.png, the 1200 x 630 preview shown when the site is shared: the name and the tagline (TAGLINE in site.js, "They get billions. We get the bill.") in large type, so it reads in a messaging preview a third of the size (no tagline: the platform prints the page's title and description under the image).
+// Rewrites static/social.png, the 1200 x 630 preview shown when the site is shared: the name and the tagline (TAGLINE in site.js, "They get billions. You get the bill.") in large type, so it reads in a messaging preview a third of the size (no tagline: the platform prints the page's title and description under the image).
 // It says billions, not a figure, so it does not go stale as a headline's number moves, and no name or date, so it covers every map; the documented totals are well past two billion. The picture is the Corruptograph itself (the ring of dots and the lines between them), drawn by the page's own code from the Trump map's data, with the money lines in green.
 // Run it when the Corruptograph's design changes. If the documented totals ever fell below two billion, the line here would need to change too.
 const { chromium } = require('playwright-core');

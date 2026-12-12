@@ -3,12 +3,12 @@
 //
 // TAGLINE: the line at the top of the home page and on the share image. The word in braces is the figure, shown in the money green, the way a headline marks its {$ amounts}.
 // It has two sentences: the first holds the {figure}, the second is the rest. After changing it, run node tools/build-static.js (the home page) and node tools/make-social.js (the share image).
-const TAGLINE = 'They get {billions}. We get the bill.';
+const TAGLINE = 'They get {billions}. You get the bill.';
 
 // The pieces of the TAGLINE: the words before the figure, the figure, the full stop after it, and the second sentence.
 function taglineParts(text = TAGLINE) {
   const m = text.match(/^(.*?)\s*\{([^}]+)\}(\S*)\s+(.+)$/);
-  if (!m) throw new Error('TAGLINE must look like "They get {billions}. We get the bill."');
+  if (!m) throw new Error('TAGLINE must look like "They get {billions}. You get the bill."');
   return { before: m[1], figure: m[2], after: m[3], rest: m[4] };
 }
 

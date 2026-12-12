@@ -24,7 +24,7 @@ function render(data) {
 
   const facts = n => [
     ['Summary', n.hook], ['Story', n.story], ...TEXT_FIELDS.map(([key, label]) => [label, n[key]]), ['Power', n.gov && n.gov.text],
-  ].filter(([, v]) => v).map(([k, v]) => `<br>${k}: ${esc(String(v).replace(/\{\{([^|}]*)\|([^}]*)\}\}/g, '$1 or $2'))}`).join(''); // the tutorial's {{computer|touch}} text reads "computer or touch" here
+  ].filter(([, v]) => v).map(([k, v]) => `<br>${k}: ${esc(String(v).replace(/\[\[(?:badge|line):\w+\]\]/g, '').replace(/ {2,}/g, ' ').replace(/\{\{([^|}]*)\|([^}]*)\}\}/g, '$1 or $2'))}`).join(''); // the tutorial's {{computer|touch}} text reads "computer or touch" here
 
   const person = n => {
     const name = n.wiki ? `<a href="${esc(n.wiki)}">${esc(n.name)}</a>` : esc(n.name);

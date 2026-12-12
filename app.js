@@ -67,10 +67,15 @@
   // The tutorial map's own text markup (data/tutorial.js): {{a|b}} shows a on a computer and b on a touch screen; the words under `bold` are set in bold and the words under `terms`
   // (the names of the parts of the page: badge, card, filter...) in the accent colour, so the glossary stands out wherever the text uses it.
   const device = s => s.replace(/\{\{([^|}]*)\|([^}]*)\}\}/g, '<span class="mouse">$1</span><span class="touch">$2</span>');
-  const wordRe = list => (list || []).length ? new RegExp('(?<![A-Za-z0-9])(' + [...list].sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![A-Za-z0-9])', 'gi') : null;
+  const wordRe = list => (list || []).length ? new RegExp('(?<![A-Za-z0-9])((?:' + [...list].sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ")(?:'s)?)(?![A-Za-z0-9])", 'gi') : null;
   const TERMRE = wordRe(DATA.terms), BOLDRE = wordRe(DATA.bold);
-  const wrap = (s, re, open) => re ? s.split(/(<[^>]*>)/).map((t, i) => i % 2 ? t : t.replace(re, open + '$1</b>')).join('') : s;
-  const rich = s => wrap(wrap(device(s), TERMRE, '<b class="term">'), BOLDRE, '<b>');
+  const wrap = (s, re, open, close = '</b>') => re ? s.split(/(<[^>]*>)/).map((t, i) => i % 2 ? t : t.replace(re, open + '$1' + close)).join('') : s;
+  const BLANKRE = wordRe(DATA.blanks);
+  // [[line:strong]] draws the legend's sample of a connection line, [[badge:gov]] a badge as the key shows it (used by the tutorial's text)
+  let inlineN = 0;
+  const inline = s => s.replace(/\[\[(badge|line):(\w+)\]\]/g, (m, type, k) => type === 'line' && ['strong', 'normal', 'weak', 'plain'].includes(k) ? sampleLine(k, 'il' + ++inlineN)
+    : type === 'badge' && BADGES[k] ? pill(BADGES[k].label, BADGES[k].color, { icon: BADGES[k].icon }).replace('class="pill ', 'class="pill ip ') : m);
+  const rich = s => wrap(wrap(wrap(inline(device(s)), TERMRE, '<b class="term">'), BOLDRE, '<b>'), BLANKRE, '<span class="blankpill">', '</span>');
   const bold = s => wrap(rich(s), PEOPLERE, '<b class="pn">');
   const fmt = s => bold(money(linkNames(esc(s))));  // body text: links, money and people
   const plain = s => money(esc(s));             // no links (source titles, facts, text inside buttons)
@@ -209,8 +214,8 @@
   // An arrowhead as an SVG marker. It scales with the line's stroke width, so a close tie's head is twice the size of a tie's.
   const markerSvg = (id, head, cat) => `<marker id="${id}" class="cat-${cat} ${head}" viewBox="0 0 10 10" refX="${head === 'solid' ? 8 : 9}" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="${arrowPath[head]}"/></marker>`;
   // a small drawing of one connection style for the legend, built from the same markers and CSS as the map so it always matches
-  const sampleLine = kind => {
-    const head = HEAD[kind], id = `lg-${kind}`;
+  const sampleLine = (kind, tag = 'lg') => {
+    const head = HEAD[kind], id = `${tag}-${kind}`;
     return `<svg class="ln" viewBox="0 0 48 20" aria-hidden="true">${head ? `<defs>${markerSvg(id, head, 'other')}</defs>` : ''}`
       + `<path class="edge ${kind} cat-other" d="M2,10 H${kind === 'strong' ? 42 : 46}"${head ? ` marker-end="url(#${id})"` : ''}/></svg>`;
   };
@@ -254,7 +259,7 @@
     $('#helpKey').innerHTML = pills; // the same badges in the help panel, for a phone, where the bar is hidden
   }
   // how the sentence names the people who match: none, one, or a number ("each" keeps the menu's "a pardon" right in the plural)
-  const countPhrase = n => n === 0 ? 'no one got' : n === 1 ? 'this person got' : `these ${n} people each got`;
+  const countPhrase = n => n === 0 ? 'no one got' : n === 1 ? 'this person got' : `these <b>${n}</b> people each got`; // the number is bold: it is the filter's answer
   // the sentence in the hub card; its blanks are native menus, so a keyboard and a screen reader work without extra code
   function sentence() {
     const slots = SLOTS.map(sl => ({ ...sl, options: sl.keys.filter(k => countWhere(FILTERS[k].test)) })).filter(sl => sl.options.length);
@@ -312,7 +317,7 @@
       + tail + '</div>';
   }
   // the headline under the hub's name: plain sentences, each {figure} in braces picked out
-  const headline = n => !n.totals ? '' : `<p class="totals">${n.totals.map(t => rich(device(esc(t)).replace(/\{([^}]*)\}/g, '<b class="fig">$1</b>').replace(/\([^)]*\)|[A-Z][a-z]{2} \d{1,2}, \d{4}/g, '<span class="nw">$&</span>'))).join(' ')}</p>`;
+  const headline = n => !n.totals ? '' : n.totals.map(t => `<p class="totals">${rich(device(esc(t)).replace(/\{([^}]*)\}/g, '<b class="fig">$1</b>').replace(/\([^)]*\)|[A-Z][a-z]{2} \d{1,2}, \d{4}/g, '<span class="nw">$&</span>'))}</p>`).join('');
 
   function renderStage() {
     const hub = N[HUB];
@@ -455,12 +460,13 @@
   function neighbours(id) { const s = new Set([id]); mapConsOf(id).forEach(e => s.add(other(e, id))); return s; }
   // everything a search can match on a card, including its connection labels and badge names
   const HAYSTACKS = {};
-  const haystack = n => HAYSTACKS[n.id] ||= [n.name, n.hook, n.story, n.sub.join(' '), n.role, rel[n.id], ...consOf(n.id).map(e => e.label),
+  const unmark = s => (s || '').replace(/\[\[(?:badge|line):\w+\]\]/g, '').replace(/\{\{([^|}]*)\|([^}]*)\}\}/g, '$1 $2'); // the tutorial's markup is not text to search
+  const haystack = n => HAYSTACKS[n.id] ||= [n.name, unmark(n.hook), unmark(n.story), n.sub.join(' '), n.role, rel[n.id], ...consOf(n.id).map(e => e.label),
     ...FACETS.filter(f => f.has(n)).map(f => f.text(n)), ...FACETS.filter(f => f.has(n) && f.label).map(f => f.label), ...FACETS.flatMap(f => f.badges ? f.badges(n).map(s => s.label) : [])].filter(Boolean).join(' ').toLowerCase();
   const TOTAL = Object.keys(N).length;
   const showCount = (k, ids = []) => {
     const named = ids.filter(id => id !== HUB);
-    $('#scount').textContent = countPhrase(k === null ? TOTAL - 1 : named.length);
+    $('#scount').innerHTML = countPhrase(k === null ? TOTAL - 1 : named.length);
     // the result line: a Reset link whenever a filter or a search is on (the cards themselves show the matches), and a note when nothing matches
     $('#count').innerHTML = k === null ? '' : `${named.length ? '' : '<span>No matches. Choose something in a blank, or change the search.</span> '}<button type="button" class="linkbtn rst" data-resetfilter>Reset</button>`;
   };

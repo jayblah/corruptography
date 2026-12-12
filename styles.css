@@ -517,6 +517,9 @@ footer .opts .ic { width: 1.15em; height: 1.15em; }
 /* the tutorial map's text (app.js: rich()): the parts of the page named in the text are in the accent colour, and {{computer|touch}} text shows the one that fits the device */
 .term { color: var(--accent); font-weight: 700; }
 .card.hero .term { color: var(--hero-accent); } /* the hub card is dark in both themes */
+.blankpill { display: inline-block; padding: 0 8px; border: 2px dashed color-mix(in srgb, currentColor 55%, transparent); border-radius: 99px; font-weight: 600; line-height: 1.3; } /* the word "blank" in the tutorial's text looks like the blanks of the sentence */
+.pill.ip { font-size: .72rem; padding: 2px 8px; margin: 0 1px; vertical-align: .08em; } /* a badge drawn inside a sentence */
+.card p .ln, .totals .ln { display: inline-block; width: 40px; height: 16px; vertical-align: middle; } /* a sample line drawn inside a sentence */
 .touch { display: none; }
 @media (hover: none) { .touch { display: inline; } .mouse { display: none; } }
 
