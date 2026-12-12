@@ -1,9 +1,10 @@
 // Usage: node tools/make-social.js        (set CHROME_PATH to use a different browser binary)
-// Rewrites static/social.png, the 1200 x 630 preview shown when the site is shared: the name and "They get billions. We get the bill." in large type, so it reads in a messaging preview a third of the size (no tagline: the platform prints the page's title and description under the image).
+// Rewrites static/social.png, the 1200 x 630 preview shown when the site is shared: the name and the tagline (TAGLINE in site.js, "They get billions. We get the bill.") in large type, so it reads in a messaging preview a third of the size (no tagline: the platform prints the page's title and description under the image).
 // It says billions, not a figure, so it does not go stale as a headline's number moves, and no name or date, so it covers every map; the documented totals are well past two billion. The picture is the Corruptograph itself (the ring of dots and the lines between them), drawn by the page's own code from the Trump map's data, with the money lines in green.
 // Run it when the Corruptograph's design changes. If the documented totals ever fell below two billion, the line here would need to change too.
 const { chromium } = require('playwright-core');
 const path = require('path');
+const { taglineParts } = require('../site'); // the tagline is defined once, in site.js
 
 (async () => {
   const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
@@ -13,7 +14,7 @@ const path = require('path');
   await page.evaluate(() => document.getElementById('overviewBtn').click()); // the page draws the Corruptograph when it opens
   await page.waitForSelector('#ovMap svg .ovn');
   await page.waitForTimeout(300);
-  const rects = await page.evaluate(() => { // script may set styles; the page's policy only blocks inline style attributes in the markup
+  const rects = await page.evaluate(tag => { // script may set styles; the page's policy only blocks inline style attributes in the markup
     const set = (el, css) => { Object.assign(el.style, css); return el; };
 
     // the drawing: the page's own, without names, with heavier dots and lines, larger than the frame's right edge so it bleeds off (a preview is small: the dots must be big)
@@ -44,11 +45,11 @@ const path = require('path');
     title.append('Corruptogr', icon, 'phy', tm);
     // the message is the picture: big enough to read in a messaging preview a third of the size; the full stop is smaller so it does not crowd the dots
     const fig = set(document.createElement('div'), { fontSize: '168px', fontWeight: '800', lineHeight: '1', letterSpacing: '-4px' }); fig.className = 'money'; // the figure's green, as on the cards
-    fig.append('billions', side('span', { fontSize: '0.62em', letterSpacing: '0' }, '.'));
+    fig.append(tag.figure, side('span', { fontSize: '0.62em', letterSpacing: '0' }, tag.after));
     const line = text => side('div', { fontSize: '64px', fontWeight: '700', lineHeight: '1.1' }, text);
     const left = set(document.createElement('div'), { position: 'absolute', left: '60px', top: '0', bottom: '0', display: 'flex', flexDirection: 'column', justifyContent: 'center', width: '660px' });
-    const bill = line('We get the bill.'); bill.style.marginTop = '6px';
-    left.append(title, line('They get'), fig, bill);
+    const bill = line(tag.rest); bill.style.marginTop = '6px';
+    left.append(title, line(tag.before), fig, bill);
     const root = set(document.createElement('div'), { position: 'fixed', inset: '0', overflow: 'hidden', background: 'var(--bg)', color: 'var(--ink)' });
     root.append(svg, left);
     set(document.body, { margin: '0', overflow: 'hidden' });
@@ -56,7 +57,7 @@ const path = require('path');
     document.documentElement.style.overflow = 'hidden';
     const box = el => { const r = el.getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom) }; };
     return { children: [...left.children].map(box), ring: box(svg) }; // for SOCIAL_DEBUG: where everything sits
-  });
+  }, taglineParts());
   if (process.env.SOCIAL_DEBUG) console.log(JSON.stringify(rects));
   await page.waitForTimeout(300);
   await page.screenshot({ path: path.resolve(__dirname, '..', 'static', 'social.png') });

@@ -4,7 +4,7 @@
 const fs = require('fs');
 const crypto = require('crypto');
 const { loadData, isWikipedia, PAGES, TEXT_FIELDS } = require('./data-loader');
-const { render, inject, pageFor, renderMaps, injectMaps, SHELL, LANDING } = require('./build-static');
+const { render, inject, pageFor, injectLanding, SHELL, LANDING } = require('./build-static');
 const DIRECTORY = require('../people');
 
 const appSource = fs.readFileSync('app.js', 'utf8');
@@ -175,7 +175,7 @@ PAGES.forEach(checkPage);
 // the landing page (index.html): its list of maps is current, and it has what a page needs to be found, shared and kept safe
 {
   const html = readPage(LANDING);
-  if (injectMaps(html, renderMaps()) !== html) problems.push(`${LANDING} is out of date (its list of maps): run node tools/build-static.js`);
+  if (injectLanding(html) !== html) problems.push(`${LANDING} is out of date (its tagline or list of maps): run node tools/build-static.js`);
   const ti = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || '', de = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '';
   if (ti.length < 20 || ti.length > 75) problems.push(`${LANDING}: the title is ${ti.length} characters (aim for 30 to 70)`);
   if (de.length < 70 || de.length > 170) problems.push(`${LANDING}: the description is ${de.length} characters (aim for 100 to 160)`);
