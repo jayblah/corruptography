@@ -352,6 +352,6 @@ frame.addEventListener('load', async () => {
   out.dataset.result = failed.length ? 'FAIL' : 'PASS';
   document.title = failed.length ? 'FAIL' : 'PASS';
 });
-frame.src = '../' + (WHO.href === './' ? 'index.html' : WHO.href.slice(2)); // after the listener is attached
+frame.src = '../' + WHO.href.slice(2); // after the listener is attached
 </script>
 </body></html>

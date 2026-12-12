@@ -25,7 +25,7 @@
      so the main area can stay hidden until it is built (no layout shift). Keep the storage key in step with STORE.theme in app.js. -->
 <script>try { var t = localStorage.getItem('corruptographyTheme'); if (t === 'light' || t === 'dark' || t === 'system') document.documentElement.dataset.theme = t; } catch (e) { /* storage blocked */ } document.documentElement.classList.add('js');</script>
 <!-- The ?v= on these three files is the page version (shown in the header). Change it with: node tools/bump-version.js <version> -->
-<link rel="stylesheet" href="styles.css?v=0.54.0">
+<link rel="stylesheet" href="styles.css?v=0.55.0">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://jayblah.github.io/corruptography/#site","url":"https://jayblah.github.io/corruptography/","name":"Corruptography"},{"@type":"WebPage","@id":"https://jayblah.github.io/corruptography/maps/musk.html#page","url":"https://jayblah.github.io/corruptography/maps/musk.html","name":"Elon Musk Corruption Map: DOGE, Tesla and SpaceX Cases | Corruptography™","description":"Sourced map of Elon Musk's 2024 election spending, his DOGE role, and the federal cases, reviews and rules that affected Tesla, SpaceX and Starlink.","inLanguage":"en","isPartOf":{"@id":"https://jayblah.github.io/corruptography/#site"},"dateModified":"2026-12-11","about":{"@type":"Person","name":"Elon Musk","sameAs":"https://en.wikipedia.org/wiki/Elon_Musk"}}]}</script>
 </head><body>
 <div class="top">
@@ -65,7 +65,7 @@
 <li><strong>Catherine Eschbach</strong> (Director, Labor Department Office of Federal Contract Compliance Programs)<br>Summary: A former SpaceX lawyer was named to run the Labor Department office whose planned civil rights review of Tesla was canceled in 2025.<br>Party: Republican appointee.<br>Regulatory Relief: The Labor Department canceled a planned civil rights review of Tesla in early 2025, NBC News reported. Tesla was one of 2,000 federal contractors on the Office of Federal Contract Compliance Programs' list for scheduled audits, and Trump's Jan 21, 2025 executive order halted the office's work. Eschbach, named to run the office, had been a lawyer for SpaceX in its suit against the National Labor Relations Board, NPR reported in Mar 2025, and a plan sent to the acting Labor Secretary proposed cutting its workforce by 90 percent. NPR wrote that her appointment could raise conflict-of-interest concerns.<br>Power: Director of the Labor Department's Office of Federal Contract Compliance Programs, which reviews federal contractors for compliance with civil rights laws. Before that she was a lawyer for SpaceX in its suit against the National Labor Relations Board.<br>Connected to: Elon Musk (The Labor Department canceled a planned civil rights review of Tesla in 2025, and the office's new director had been a SpaceX lawyer.)</li>
 <li><strong><a href="https://en.wikipedia.org/wiki/Howard_Lutnick">Howard Lutnick</a></strong> (Commerce Secretary)<br>Summary: His Commerce Department rewrote the $42 billion rural broadband program in June 2025 so satellite service like Musk's Starlink can win grants.<br>Party: Republican donor and appointee.<br>Regulatory Relief: Lutnick announced in Mar 2025 that the Commerce Department would revamp the $42B Broadband Equity, Access and Deployment (BEAD) program, which had favored fiber, and industry experts told NPR they saw it as a gift to Musk. CNN reported that the program had given preference to fiber, which shut out services like Starlink. The June 6, 2025 rules made the program technology neutral, which opened grants to satellite service such as Starlink, Stateline reported.<br>Power: Commerce Secretary since Feb 2025, over the department that runs the BEAD program.<br>Connected to: Elon Musk (The Commerce Department rewrote the $42 billion BEAD broadband rules in June 2025 so satellite providers such as Starlink can win grants.); Donald Trump (Lutnick has been Trump's Commerce Secretary since February 2025.)</li></ul>
 <h3>Other maps</h3>
-<ul><li><a href="./">Donald Trump's Corruptograph</a></li><li><a href="./maps/trumpjr.html">Donald Trump Jr.'s Corruptograph</a></li><li><a href="./maps/erictrump.html">Eric Trump's Corruptograph</a></li><li><a href="./maps/thiel.html">Peter Thiel's Corruptograph</a></li><li><a href="./maps/kushner.html">Jared Kushner's Corruptograph</a></li><li><a href="./maps/lutnick.html">Howard Lutnick's Corruptograph</a></li><li><a href="./maps/ellison.html">Larry Ellison's Corruptograph</a></li></ul>
+<ul><li><a href="./maps/trump.html">Donald Trump's Corruptograph</a></li><li><a href="./maps/trumpjr.html">Donald Trump Jr.'s Corruptograph</a></li><li><a href="./maps/erictrump.html">Eric Trump's Corruptograph</a></li><li><a href="./maps/thiel.html">Peter Thiel's Corruptograph</a></li><li><a href="./maps/kushner.html">Jared Kushner's Corruptograph</a></li><li><a href="./maps/lutnick.html">Howard Lutnick's Corruptograph</a></li><li><a href="./maps/ellison.html">Larry Ellison's Corruptograph</a></li></ul>
 </div>
 <!-- static-content:end -->
 </noscript><div id="stage"><svg id="ov"></svg></div></div>
@@ -75,24 +75,10 @@
  <button type="button" class="btn opts" id="optionsBtn" aria-label="Options" aria-haspopup="dialog" title="Options: theme and details view"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="lbl">Options</span></button>
 </footer>
 
-<template id="howto">
- Each card is a person, company or project connected to {hub}. Relatives of {hub} come first, under the Family tab. The line under each name is how that card relates to {hub}. The legend below explains the marks and lines.
- <h3>The filter</h3>
- <p>The sentence in the first card is the filter. The name is a menu that switches to another person's map. The first blank is what {hub} was given, or what {hub} gave on a map about someone who mostly pays: money, foreign money, or being courted through the family (the relatives in the Family group). The second blank is what each of the people on the map got: a pardon, a dropped case, regulatory relief, a government post or a government contract. The sentence counts the people who match. The page opens with both blanks on something. The search box filters by name and by the words on a card.</p>
- <h3>Cards and details</h3>
- <p><span class="mouse">Hover over or focus a card to draw its connections and dim the rest. Click</span><span class="touch">Press and hold a card to draw its connections and name the ones off screen in the rows at the top and bottom, which you swipe sideways, then touch anywhere else to clear them. Tap</span> a card to open its details: the money, the power, the companies, every connection with its date, and the <b>sources</b> cited for key claims, so they can be fact-checked. A card's Connections section lists each tie, and <b>Show on the Corruptograph</b> lights them on the map. The version number at the foot of the page opens the updates log, and the gear sets the theme, text size and more.</p>
- <h3>The Corruptograph™</h3>
- <p><span class="mouse">The Corruptograph button on the first card, or <b>O</b>, shows the whole map at once. Hover a dot to see its photo and its links, scroll or use the slider to zoom, drag to move, and click a dot to open its card. More names show as you zoom in. Other shortcuts: <b>/</b> search, <b>?</b> this panel, <b>Esc</b> close a card or panel.</span><span class="touch">The Corruptograph button on the first card shows the whole map at once. Pinch to zoom, drag with one finger to move, tap a dot to open its card, and press and hold a dot to see its photo. More names show as you zoom in. The key to its colours and lines is at the end of this panel.</span></p>
- <h3>How this map uses the word "corruption"</h3>
- <p>A card shows documented money, access and government action, each with a source. Where a watchdog, an official or a court has called a pattern an appearance of corruption or a conflict of interest, the card quotes them by name and links the source. The map does not decide whether a law was broken.</p>
- <p>The standards differ by setting. Executive branch employees must avoid actions that create the appearance of violating ethics rules (5 C.F.R. 2635.101(b)(14)). In campaign finance law, courts have limited the corruption Congress may target to quid pro quo corruption or its appearance (<i>McCutcheon v. FEC</i>, <i>Citizens United v. FEC</i>). The Justice Department has long read the federal conflict of interest statute, 18 U.S.C. 208, not to apply to the president.</p>
-</template>
-
 <dialog id="helpPanel" aria-labelledby="helpTitle">
  <button class="btn x" aria-label="Close" title="Close (Esc)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
- <h2 id="helpTitle">How to Read This</h2>
- <div id="helpBody"></div>
- <h3>Legend</h3>
+ <h2 id="helpTitle">Legend</h2>
+ <p class="helplink"><a href="./">How to use this site</a></p>
  <div id="legend"></div>
  <section class="helpphone"><h3>Badges on cards</h3><div class="key" id="helpKey"></div><h3>The Corruptograph™</h3><div class="ovkey" id="helpOv"></div></section>
 </dialog>
@@ -162,8 +148,8 @@
  <div id="cardBody"></div>
 </dialog>
 
-<script src="people.js?v=0.54.0"></script>
-<script src="facets.js?v=0.54.0"></script>
-<script src="data/musk.js?v=0.54.0"></script>
-<script src="app.js?v=0.54.0"></script>
+<script src="people.js?v=0.55.0"></script>
+<script src="facets.js?v=0.55.0"></script>
+<script src="data/musk.js?v=0.55.0"></script>
+<script src="app.js?v=0.55.0"></script>
 </body></html>

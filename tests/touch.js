@@ -5,7 +5,7 @@
 // through the browser's own input protocol, so the page sees the pointer events a phone sends.
 const { chromium } = require('playwright-core');
 const path = require('path');
-const url = 'file://' + path.join(__dirname, '..', 'index.html').replace(/\\/g, '/');
+const url = 'file://' + path.join(__dirname, '..', 'maps/trump.html').replace(/\\/g, '/');
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 (async () => {

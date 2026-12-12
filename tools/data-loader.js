@@ -1,6 +1,6 @@
 // Reads a map's data file for the Node tools (check.js, check-links.js, build-static.js). The page itself loads its data file with a <script> tag.
 // PAGES: one entry per person's map (the page and its data file), taken from people.js, which the browser reads too.
-const PAGES = require('../people').map(p => ({ html: p.href === './' ? 'index.html' : p.href.slice(2), data: p.data }));
+const PAGES = require('../people').map(p => ({ html: p.href.slice(2), data: p.data }));
 const fs = require('fs');
 const vm = require('vm');
 

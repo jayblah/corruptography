@@ -8,7 +8,6 @@
   // ---------- configuration ----------
   const HUB = DATA.hub; // id of the central card, set in the data file
   const NET_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M12 7l-6 9M12 7l6 9M7 18h10"/></svg>'; // the Corruptograph button's icon, on the hub card and on every card's details
-  const HUB_SHORT = DATA.hubShort || DATA.nodes[HUB].name; // how the central person is named in running text ("Thiel")
   const BEND = { max: 120, ratio: .25 };   // how far connection lines curve
   const STORE = { theme: 'corruptographyTheme', details: 'corruptographyDetails', text: 'corruptographyText', compact: 'corruptographyCompact', contrast: 'corruptographyContrast', motion: 'corruptographyMotion', names: 'corruptographyNames', plain: 'corruptographyPlain', palette: 'corruptographyPalette', photos: 'corruptographyPhotos', panel: 'corruptographyPanel', readable: 'corruptographyReadable', remember: 'corruptographyRemember', filter: 'corruptographyFilter' }; // keep in step with the inline script in index.html
   const REPO = DATA.repo; // where corrections are reported
@@ -843,7 +842,6 @@
   addEventListener('click', e => { if (e.target === document.body && cardDlg.open && !cardDlg.matches(':modal')) cardDlg.close(); }); // a click on the scrim behind the card
   overview.addEventListener('close', () => { if (overview.open) return; ovPtrs.clear(); ovPinch = null; ovDrag = null; ovSuppress = false; ovHideBalloon(); }); // a gesture cut short by closing leaves nothing behind
   cardDlg.addEventListener('close', () => { if (pinned && !cardDlg.open) clearSelection(); }); // closed by the reader, not reopened for another card (the event arrives after the new card is already open when the address changes)
-  $('#helpBody').innerHTML = $('#howto').innerHTML.replace(/{hub}/g, esc(HUB_SHORT)); // the how-to text names this map's person
   $('#helpBtn').addEventListener('click', toggleHelp);
   $('#ovHelp').addEventListener('click', () => { toggleHelp(); if (helpPanel.open) $('#helpOv').scrollIntoView({ block: 'start' }); }); // on a phone the Corruptograph's key is in the help, so open it there
 

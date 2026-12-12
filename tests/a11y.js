@@ -28,11 +28,11 @@ const contentStates = id => [
   ['filtered by a choice in the sentence', async p => { await p.selectOption('select.slot[data-slot=given]', 'fund'); }],
   ['the Corruptograph open', async p => { await p.click('#overviewBtn'); }],
 ];
-// Every map in people.js: its page, and the states worth scanning on it.
-const PAGES = DIRECTORY.map((person, i) => {
+// The landing page, then every map in people.js: its page, and the states worth scanning on it.
+const PAGES = [{ file: 'index.html', states: [['home', async () => {}]] }].concat(DIRECTORY.map((person, i) => {
   const data = loadData(person.data), firstCard = Object.keys(data.nodes).find(id => id !== data.hub);
-  return { file: person.href === './' ? 'index.html' : person.href.slice(2), states: contentStates(firstCard).concat(i === 0 ? CHROME_STATES : []) };
-});
+  return { file: person.href.slice(2), states: contentStates(firstCard).concat(i === 0 ? CHROME_STATES : []) };
+}));
 
 // Opens the page in the given scheme and reaches the given state; returns the page and any errors it logged.
 async function visit(browser, file, scheme, setup, extra = {}) {
@@ -43,7 +43,7 @@ async function visit(browser, file, scheme, setup, extra = {}) {
   p.on('pageerror', e => errors.push(String(e)));
   await p.addInitScript(() => document.addEventListener('securitypolicyviolation', e => console.error(`CSP violation: ${e.violatedDirective} ${e.blockedURI}`)));
   await p.goto(pageUrl(file));
-  await p.waitForSelector('.card');
+  await p.waitForSelector('.card, .mapcard'); // a map's cards, or the landing page's list of maps
   await setup(p);
   await p.waitForTimeout(250);
   return { context, p, errors };

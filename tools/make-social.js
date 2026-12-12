@@ -8,7 +8,7 @@ const path = require('path');
 (async () => {
   const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
   const page = await (await browser.newContext({ viewport: { width: 1200, height: 630 }, colorScheme: 'dark', deviceScaleFactor: 1 })).newPage();
-  await page.goto('file://' + path.resolve(__dirname, '..', 'index.html').replace(/\\/g, '/'));
+  await page.goto('file://' + path.resolve(__dirname, '..', 'maps', 'trump.html').replace(/\\/g, '/'));
   await page.waitForSelector('.card');
   await page.evaluate(() => document.getElementById('overviewBtn').click()); // the page draws the Corruptograph when it opens
   await page.waitForSelector('#ovMap svg .ovn');
