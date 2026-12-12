@@ -6,6 +6,12 @@ Changes before 0.53.0 were not recorded in this format.
 
 ## [Unreleased]
 
+## [0.53.4] - 2026-12-11
+
+### Added
+
+- Git tags for versions 0.53.0 to 0.53.3, and compare links at the foot of this file.
+
 ## [0.53.3] - 2026-12-11
 
 ### Changed
@@ -41,3 +47,10 @@ Changes before 0.53.0 were not recorded in this format.
 
 - Version numbers are now plain MAJOR.MINOR.PATCH (0.53.0, 0.53.1) with no zero padding, as Semantic Versioning requires. A patch adds one; a minor resets the patch to 0.
 - This changelog is now a tracked file in the repository, in the Keep a Changelog format.
+
+[Unreleased]: https://github.com/jayblah/corruptography/compare/v0.53.4...HEAD
+[0.53.4]: https://github.com/jayblah/corruptography/compare/v0.53.3...v0.53.4
+[0.53.3]: https://github.com/jayblah/corruptography/compare/v0.53.2...v0.53.3
+[0.53.2]: https://github.com/jayblah/corruptography/compare/v0.53.1...v0.53.2
+[0.53.1]: https://github.com/jayblah/corruptography/compare/v0.53.0...v0.53.1
+[0.53.0]: https://github.com/jayblah/corruptography/releases/tag/v0.53.0
