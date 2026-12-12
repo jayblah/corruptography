@@ -68,8 +68,12 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html, body { height: 100%; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.4 system-ui, "Segoe UI", sans-serif; display: flex; flex-direction: column; overflow: hidden; }
+/* The page itself scrolls (not an inner box), so a phone's browser can pull down to refresh and fold its address bar away. The header and badge key stay at the top and the footer at the bottom (sticky); the strips of off-screen pills and the Back to top button are fixed between them.
+   app.js measures the header and footer into --top-h and --foot-h; --side is the room a slide-out panel takes on the right. */
+html { scroll-padding-top: var(--top-h, 0px); scroll-padding-bottom: var(--foot-h, 0px); scrollbar-gutter: stable; }
+html:has(dialog:modal) { overflow: hidden; } /* a window over the page holds the page still behind it, so a drag in the window cannot scroll the page or pull it to refresh */
+body { margin: 0; min-height: 100vh; min-height: 100dvh; background: var(--bg); color: var(--ink); font: 15px/1.4 system-ui, "Segoe UI", sans-serif; display: flex; flex-direction: column; }
+.top { position: sticky; top: 0; z-index: 15; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 .btn { border: 1px solid var(--ctl); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 5px 14px; }
 .btn:hover { border-color: var(--accent); }
@@ -164,24 +168,24 @@ input[type=search] { box-sizing: border-box; height: 2.4rem; padding: 0 12px; bo
 .lg > :first-child { flex: none; }
 
 /* footer */
-footer { flex: none; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 16px; padding: 6px 18px; border-top: 1px solid var(--line); background: var(--panel); color: var(--mute); font-size: .78rem; }
+footer { position: sticky; bottom: 0; z-index: 15; flex: none; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 16px; padding: 6px 18px; border-top: 1px solid var(--line); background: var(--panel); color: var(--mute); font-size: .78rem; }
 footer a { color: var(--accent); }
 footer .ver, footer a { min-height: 24px; display: inline-flex; align-items: center; } /* a phone tap target is at least 24px */
 footer .left { display: inline-flex; align-items: center; gap: 12px; }
 
 /* layout */
-main { flex: 1; display: flex; min-height: 0; position: relative; }
+main { flex: 1 0 auto; display: flex; position: relative; }
 /* Until the script has built the page, keep the badge key and main area hidden: they would otherwise jump around as the legend and cards appear. */
 .js:not(.ready) :is(.bar, main) { visibility: hidden; animation: reveal 0s 3s forwards; } /* safety net if the script never finishes */
 @keyframes reveal { to { visibility: visible; } }
-#view { flex: 1; overflow: auto; position: relative; }
-div.off { position: absolute; left: 0; right: 0; z-index: 5; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 8px 16px; pointer-events: none; }
-.totop { position: absolute; left: 14px; bottom: 14px; z-index: 4; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1.5px solid var(--ctl); background: var(--panel); color: var(--ink); cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.35); opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; } /* the round button that returns to the top of a long page: it fades in after a couple of screens of scrolling and stays out of the way of the strips of pills */
+#view { flex: 1; min-width: 0; position: relative; }
+div.off { position: fixed; left: 0; right: var(--side, 0px); z-index: 5; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 8px 16px; pointer-events: none; }
+.totop { position: fixed; left: 14px; bottom: calc(var(--foot-h, 0px) + 14px); z-index: 4; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1.5px solid var(--ctl); background: var(--panel); color: var(--ink); cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.35); opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; } /* the round button that returns to the top of a long page: it fades in after a couple of screens of scrolling and stays out of the way of the strips of pills */
 .totop.show { opacity: 1; visibility: visible; }
 .totop .ic { width: 1.3rem; height: 1.3rem; stroke-width: 2.2; }
 .totop:hover { border-color: var(--accent); color: var(--accent); }
-.off.up { top: 0; }
-.off.down { bottom: 0; }
+.off.up { top: var(--top-h, 0px); }
+.off.down { bottom: var(--foot-h, 0px); }
 .offpill { display: inline-flex; align-items: center; gap: 9px; max-width: 100%; padding: 5px 16px 5px 5px; border-radius: 999px; background: var(--panel); border: 2px solid var(--c, var(--line)); box-shadow: 0 2px 8px rgba(0,0,0,.35); font-size: 1.05rem; color: var(--ink); }
 .offpill.cat-center { --c: var(--hero-faint); --t: var(--ink); } /* the hub's own colour is near-black: no visible border on the dark theme */
 .offpill b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -290,7 +294,7 @@ button.pill:hover { filter: brightness(1.12); }
 .netbtn:hover { filter: brightness(1.1); }
 @media (max-width: 900px) { .card.hero { padding-top: 48px; } }
 @media (max-width: 640px) { .card.hero { display: flex; flex-direction: column; padding-top: 11px; } .card.hero .netbtn { position: static; order: 9; align-self: stretch; justify-content: center; margin: 14px 0 22px; padding: 11px 16px; font-size: .95rem; } } /* on a phone the button is a full-width bar at the foot of the card, above the party badge, not a pill over the portrait */
-dialog { background: var(--panel); color: var(--ink); border: 2px solid var(--accent); border-radius: 16px; padding: 20px 24px 22px; width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow: auto; line-height: 1.5; box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+dialog { overscroll-behavior: contain; background: var(--panel); color: var(--ink); border: 2px solid var(--accent); border-radius: 16px; padding: 20px 24px 22px; width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow: auto; line-height: 1.5; box-shadow: 0 20px 60px rgba(0,0,0,.4); }
 dialog::backdrop { background: rgba(10, 14, 24, .55); }
 dialog h2 { margin: 0 0 8px; font-size: 1.15rem; }
 #helpPanel h3 { margin: 18px 0 8px; font-size: 1rem; }
@@ -361,9 +365,9 @@ dialog:not(#card, #overview) > .x { position: sticky; top: calc(var(--xin) - 20p
 /* the help panel and a card's details: on a wide screen (1000px and up) each slides in from the right and the page makes room for it (not modal, so the map stays usable); on a smaller screen, or with the Options "Full window" choice, they are ordinary modals (WIDE in app.js) */
 @media (min-width: 1000px) {
   #helpPanel { position: fixed; inset: 0 0 0 auto; margin: 0; z-index: 20; width: min(380px, 100vw); height: 100dvh; max-height: none; border-width: 0 0 0 2px; border-radius: 0; animation: panel-in .2s ease-out; }
-  body:has(#helpPanel[open]:not(:modal)) { padding-right: min(380px, 100vw); }
+  body:has(#helpPanel[open]:not(:modal)) { padding-right: min(380px, 100vw); --side: min(380px, 100vw); }
   #card:not(:modal) { position: fixed; inset: 0 0 0 auto; margin: 0; z-index: 20; width: min(520px, 100vw); height: 100dvh; max-height: none; border-width: 0 0 0 2px; border-radius: 0; animation: panel-in .2s ease-out; }
-  body:has(#card[open]:not(:modal)) { padding-right: min(520px, 100vw); }
+  body:has(#card[open]:not(:modal)) { padding-right: min(520px, 100vw); --side: min(520px, 100vw); }
 }
 @keyframes panel-in { from { transform: translateX(100%); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { #helpPanel, #card { animation: none; } }
@@ -480,6 +484,7 @@ marker.line path, marker.hollow path { fill: none; stroke: var(--c); stroke-widt
   :root, :root[data-theme=dark], :root[data-theme=system] { color-scheme: light; }
   html, body { height: auto; overflow: visible; display: block; background: #fff; color: #000; }
   .tools, footer, svg#ov, .ver, .wp, .linkbtn, #count { display: none !important; }
+  .top, footer { position: static; }
   header, .bar { background: none; border: 0; padding: 0 0 6px; }
   #legend { border: 1px solid #999; }
   main { display: block; }

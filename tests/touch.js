@@ -34,7 +34,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   // two cards in the middle of the page whose connections reach cards out of view
   const centre = id => page.evaluate(id => { const r = document.querySelector(`.card[data-id="${id}"] .n`).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, id);
   const ids = await page.evaluate(() => [...document.querySelectorAll('.card:not(.hero)')].map(c => c.dataset.id));
-  await page.evaluate(() => { document.querySelector('#view').scrollTop = 2400; });
+  await page.evaluate(() => scrollTo(0, 2400));
   await wait(300);
   const inView = await page.evaluate(() => [...document.querySelectorAll('.card:not(.hero)')].filter(c => { const r = c.querySelector('.n').getBoundingClientRect(); return r.top > 120 && r.bottom < 640; }).map(c => c.dataset.id));
   const bad = [];
@@ -67,7 +67,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   check((await pills()).length === 0 && !(await page.evaluate(() => document.querySelector('#ov path, #ov line'))), 'a tap elsewhere clears the pills and lines');
 
   // hold again, then tap a pill: it opens that person's card, not the card behind the pill
-  await page.evaluate(() => { document.querySelector('#view').scrollTop = 2400; }); await wait(300);
+  await page.evaluate(() => scrollTo(0, 2400)); await wait(300);
   const A2 = await centre(a);
   await press(A2.x, A2.y, 700); await wait(150);
   const target = await page.evaluate(() => { const p = document.querySelector('#offUp .offpill[data-pill], #offDown .offpill[data-pill]'); if (!p) return null; const r = p.getBoundingClientRect(); return { id: p.dataset.pill, x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
