@@ -6,6 +6,12 @@ Changes before 0.53.0 were not recorded in this format.
 
 ## [Unreleased]
 
+## [0.57.1] - 2026-12-12
+
+### Changed
+
+- The intro's sentence under the tagline wraps with the window instead of at a fixed width.
+
 ## [0.57.0] - 2026-12-12
 
 ### Changed
@@ -119,7 +125,8 @@ Changes before 0.53.0 were not recorded in this format.
 - Version numbers are now plain MAJOR.MINOR.PATCH (0.53.0, 0.53.1) with no zero padding, as Semantic Versioning requires. A patch adds one; a minor resets the patch to 0.
 - This changelog is now a tracked file in the repository, in the Keep a Changelog format.
 
-[Unreleased]: https://github.com/jayblah/corruptography/compare/v0.57.0...HEAD
+[Unreleased]: https://github.com/jayblah/corruptography/compare/v0.57.1...HEAD
+[0.57.1]: https://github.com/jayblah/corruptography/compare/v0.57.0...v0.57.1
 [0.57.0]: https://github.com/jayblah/corruptography/compare/v0.56.0...v0.57.0
 [0.56.0]: https://github.com/jayblah/corruptography/compare/v0.55.2...v0.56.0
 [0.55.2]: https://github.com/jayblah/corruptography/compare/v0.55.1...v0.55.2

@@ -526,5 +526,5 @@ footer .opts .ic { width: 1.15em; height: 1.15em; }
 
 /* the intro above the home page's hub: the tagline and a line on what the maps are */
 .intro { width: 100%; max-width: 1700px; margin: 0 auto; padding: 26px 20px 0; }
-.intro p { margin: 0 0 10px; line-height: 1.55; max-width: 46rem; }
-.intro .lead { font-size: clamp(1.6rem, 5vw, 2.4rem); font-weight: 800; line-height: 1.15; margin: 0 0 12px; max-width: none; }
+.intro p { margin: 0 0 10px; line-height: 1.55; } /* no maximum width: the line wraps only where the window ends */
+.intro .lead { font-size: clamp(1.6rem, 5vw, 2.4rem); font-weight: 800; line-height: 1.15; margin: 0 0 12px; }
