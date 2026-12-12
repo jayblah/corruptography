@@ -654,10 +654,10 @@
     svg.setAttribute('viewBox', `${f1(v.x - w / 2)} ${f1(v.y - h / 2)} ${f1(w)} ${f1(h)}`);
     const k = ovScale(), r = Math.min(18, 6 + 2.2 * (v.z - 1)) / k, fs = 12 / k;
     // Names are placed best connected first, and one is skipped if it would sit over a name already placed or over a dot, so a wider view shows few names and a close one shows many.
-    // A name also waits its turn: a quarter of them at the start, all of them from 3x zoom.
+    // A name also waits its turn: a quarter of them at the start on a big map, fewer on a small one (a phone starts with about five), and all of them from 3x zoom.
     const rect = svg.getBoundingClientRect(), nodes = [...svg.querySelectorAll('.ovn')], rpx = r * k;
     const scr = p => ({ x: (p.x - v.x) * k + rect.width / 2, y: (p.y - v.y) * k + rect.height / 2 }); // a drawing point on the screen
-    const everyName = on('names'), total = nodes.length, allowed = everyName ? total : Math.ceil(total * Math.min(1, .25 + (v.z - 1) * .375));
+    const everyName = on('names'), total = nodes.length, start = Math.min(.25, Math.max(.06, rect.width * rect.height / 3.4e6)), allowed = everyName ? total : Math.ceil(total * Math.min(1, start + (v.z - 1) * (1 - start) / 2)); // the share shown at the start follows the map's area, then rises to all of them by 3x zoom
     const taken = nodes.map(g => { const s = scr(ovPos[g.dataset.id]); return { x0: s.x - rpx, x1: s.x + rpx, y0: s.y - rpx, y1: s.y + rpx }; }); // every dot is in the way
     const clash = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
     const byRank = [...nodes].sort((a, b) => ovRank[a.dataset.id] - ovRank[b.dataset.id]), keep = new Set();
