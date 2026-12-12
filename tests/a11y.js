@@ -28,8 +28,8 @@ const contentStates = id => [
   ['filtered by a choice in the sentence', async p => { await p.selectOption('select.slot[data-slot=given]', 'fund'); }],
   ['the Corruptograph open', async p => { await p.click('#overviewBtn'); }],
 ];
-// The landing page, then every map in people.js: its page, and the states worth scanning on it.
-const PAGES = [{ file: 'index.html', states: [['home', async () => {}]] }].concat(DIRECTORY.map((person, i) => {
+// The landing page, the sample map, then every map in people.js: its page, and the states worth scanning on it.
+const PAGES = [{ file: 'index.html', states: [['home', async () => {}]] }, { file: 'maps/tutorial.html', states: [['home', async () => {}], ['the Corruptograph open', async p => { await p.click('#overviewBtn'); }]] }].concat(DIRECTORY.map((person, i) => {
   const data = loadData(person.data), firstCard = Object.keys(data.nodes).find(id => id !== data.hub);
   return { file: person.href.slice(2), states: contentStates(firstCard).concat(i === 0 ? CHROME_STATES : []) };
 }));

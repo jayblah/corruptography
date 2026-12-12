@@ -249,7 +249,7 @@
     const blank = sl => `<select class="slot" data-slot="${sl.id}" aria-label="${esc(sl.label)}"><option value="">${sl.id === 'given' ? `${VERB} something` : 'something'}</option>${sl.options.map(k => `<option value="${k}">${esc(sl.id === 'given' ? GIVEN[k] : phrase(k))}</option>`).join('')}</select>`;
     const given = slots.find(sl => sl.id === 'given'), got = slots.find(sl => sl.id === 'got');
     const people = peopleList(), me = people.find(p => p.hub === HUB);
-    const who = people.length ? `<select class="slot who" data-who aria-label="Whose map to show">${people.map(p => `<option value="${esc(p.href)}"${p === me ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select>` : `<span class="sname">${esc(N[HUB].name)}</span>`;
+    const who = people.length && me ? `<select class="slot who" data-who aria-label="Whose map to show">${people.map(p => `<option value="${esc(p.href)}"${p === me ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select>` : `<span class="sname">${esc(N[HUB].name)}</span>`;
     // the people who match are counted in the sentence itself (see showCount): this person, these 23 people, no one
     const count = `<span class="scount" id="scount">${countPhrase(Object.keys(N).length - 1)}</span>`;
     return `<p class="sentence">${who}${given ? ' ' + blank(given) + ' and ' : ' is tied to '}${count}${got ? ' ' + blank(got) : ''}.</p>`;
