@@ -18,7 +18,14 @@ Changes before 0.53.0 were not recorded in this format.
 - The Trump map moved from the home address to maps/trump.html, like every other map. Old links with a #card= or #filter= part go on to it, and the old trump.html address still redirects.
 - The help panel (the ? button) now holds only the legend. A link in it leads to the landing page.
 - A map's page is built from tools/map-shell.html instead of index.html.
- - 2026-12-12
+
+## [0.54.1] - 2026-12-12
+
+### Changed
+
+- Commit ids changed when an email address was removed from the commit metadata. The trademark evidence file now lists the new ids and the old ones. Dates, contents, pull request numbers and tag names are unchanged.
+
+## [0.54.0] - 2026-12-12
 
 ### Changed
 
@@ -79,7 +86,8 @@ Changes before 0.53.0 were not recorded in this format.
 - This changelog is now a tracked file in the repository, in the Keep a Changelog format.
 
 [Unreleased]: https://github.com/jayblah/corruptography/compare/v0.55.0...HEAD
-[0.55.0]: https://github.com/jayblah/corruptography/compare/v0.54.0...v0.55.0
+[0.55.0]: https://github.com/jayblah/corruptography/compare/v0.54.1...v0.55.0
+[0.54.1]: https://github.com/jayblah/corruptography/compare/v0.54.0...v0.54.1
 [0.54.0]: https://github.com/jayblah/corruptography/compare/v0.53.5...v0.54.0
 [0.53.5]: https://github.com/jayblah/corruptography/compare/v0.53.4...v0.53.5
 [0.53.4]: https://github.com/jayblah/corruptography/compare/v0.53.3...v0.53.4
