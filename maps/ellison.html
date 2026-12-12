@@ -25,9 +25,10 @@
      so the main area can stay hidden until it is built (no layout shift). Keep the storage key in step with STORE.theme in app.js. -->
 <script>try { var t = localStorage.getItem('corruptographyTheme'); if (t === 'light' || t === 'dark' || t === 'system') document.documentElement.dataset.theme = t; } catch (e) { /* storage blocked */ } document.documentElement.classList.add('js');</script>
 <!-- The ?v= on these three files is the page version (shown in the header). Change it with: node tools/bump-version.js <version> -->
-<link rel="stylesheet" href="styles.css?v=0.53.5">
+<link rel="stylesheet" href="styles.css?v=0.54.0">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://jayblah.github.io/corruptography/#site","url":"https://jayblah.github.io/corruptography/","name":"Corruptography"},{"@type":"WebPage","@id":"https://jayblah.github.io/corruptography/maps/ellison.html#page","url":"https://jayblah.github.io/corruptography/maps/ellison.html","name":"Larry Ellison Corruption Map: Oracle, TikTok and the Trump Administration","description":"Sourced map of Larry Ellison's money and power: his gifts to Trump's side, Oracle's Stargate and TikTok deals, and his son's Paramount, with dates and sources.","inLanguage":"en","isPartOf":{"@id":"https://jayblah.github.io/corruptography/#site"},"dateModified":"2026-12-11","about":{"@type":"Person","name":"Larry Ellison","sameAs":"https://en.wikipedia.org/wiki/Larry_Ellison"}}]}</script>
 </head><body>
+<div class="top">
 <header>
  <div class="brand">
   <h1><a href="./">Corruptogr<span class="la"><span class="vh">a</span><svg class="ica" viewBox="1.5 1.5 21 21" aria-hidden="true" focusable="false"><circle cx="12" cy="5.5" r="3.5"/><circle cx="5.5" cy="18" r="3.5"/><circle cx="18.5" cy="18" r="3.5"/><path d="M12 8l-6.5 10M12 8l6.5 10M8.5 18h7"/></svg></span>phy<span class="tm">™</span></a><span class="vh"> Trump Corruption Map</span></h1>
@@ -44,6 +45,7 @@
 <section class="bar" aria-label="Badge key">
  <div class="key" id="key"></div>
 </section>
+</div>
 <main>
  <div id="offUp" class="off up" aria-hidden="true" hidden></div>
  <div id="offDown" class="off down" aria-hidden="true" hidden></div>
@@ -165,8 +167,8 @@
  <div id="cardBody"></div>
 </dialog>
 
-<script src="people.js?v=0.53.5"></script>
-<script src="facets.js?v=0.53.5"></script>
-<script src="data/ellison.js?v=0.53.5"></script>
-<script src="app.js?v=0.53.5"></script>
+<script src="people.js?v=0.54.0"></script>
+<script src="facets.js?v=0.54.0"></script>
+<script src="data/ellison.js?v=0.54.0"></script>
+<script src="app.js?v=0.54.0"></script>
 </body></html>

@@ -368,6 +368,12 @@
   // with an arrow showing which way the tie runs (these are cues only: they ignore the pointer).
   let offFor = null;
   const viewEl = $('#view'), offUp = $('#offUp'), offDown = $('#offDown');
+  // The page scrolls, with the header and badge key stuck to the top and the footer to the bottom: their heights go to the stylesheet (--top-h, --foot-h) for the fixed strips and the Back to top button,
+  // and the strip of pills names a card as off screen when it is above the header's foot or below the footer's top.
+  const topEl = $('.top'), footEl = $('footer');
+  const syncChrome = () => { const s = document.documentElement.style; s.setProperty('--top-h', topEl.offsetHeight + 'px'); s.setProperty('--foot-h', footEl.offsetHeight + 'px'); };
+  syncChrome();
+  new ResizeObserver(syncChrome).observe(topEl); new ResizeObserver(syncChrome).observe(footEl);
   const OFF_MAX = 6;
   const offPill = (e, id, up) => {
     const o = other(e, id), n = N[o];
@@ -379,17 +385,17 @@
   // The Back to top button: it shows after about two screens of scrolling. Where the bottom strip is a full-width row to swipe (a phone), the button steps aside while it is up;
   // on a wide screen the pills are centred and the button sits in the corner, so it stays.
   const toTop = $('#toTop'), STRIP_ROW = matchMedia('(pointer: coarse), (max-width: 700px)');
-  function syncToTop() { toTop.classList.toggle('show', viewEl.scrollTop > viewEl.clientHeight * 1.5 && !(STRIP_ROW.matches && !offDown.hidden)); }
-  viewEl.addEventListener('scroll', syncToTop, { passive: true });
+  function syncToTop() { toTop.classList.toggle('show', scrollY > innerHeight * 1.5 && !(STRIP_ROW.matches && !offDown.hidden)); }
+  addEventListener('scroll', syncToTop, { passive: true });
   toTop.addEventListener('click', () => {
     const calm = on('motion') || matchMedia('(prefers-reduced-motion: reduce)').matches; // Options: reduce motion
-    viewEl.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+    scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
     const first = viewEl.querySelector('.card .n'); if (first) first.focus({ preventScroll: true }); // the button hides, so focus moves to the first card
   });
   function showOffscreen() {
     const up = [], down = [];
     if (offFor && !pinned) { // a pinned card has its dialog open: no strips behind it
-      const v = viewEl.getBoundingClientRect();
+      const v = { top: topEl.getBoundingClientRect().bottom, bottom: footEl.getBoundingClientRect().top }; // the part of the page between the header and the footer
       offFor.list.forEach(e => {
         const el = els[other(e, offFor.id)];
         if (!el) return;
@@ -417,7 +423,7 @@
     if (offFor) drawEdges(offFor.list, offPills);
   }
   let offQueued = false;
-  viewEl.addEventListener('scroll', () => { if (offFor && !offQueued) { offQueued = true; requestAnimationFrame(() => { offQueued = false; refreshLines(); }); } }, { passive: true });
+  addEventListener('scroll', () => { if (offFor && !offQueued) { offQueued = true; requestAnimationFrame(() => { offQueued = false; refreshLines(); }); } }, { passive: true });
   // on a small screen a strip is one row the reader can swipe, and the lines follow the pills as they slide
   [offUp, offDown].forEach(box => box.addEventListener('scroll', () => { fadeEnds(box); if (offFor && !offQueued) { offQueued = true; requestAnimationFrame(() => { offQueued = false; drawEdges(offFor.list, offPills); }); } }, { passive: true }));
 

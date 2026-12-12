@@ -6,6 +6,13 @@ Changes before 0.53.0 were not recorded in this format.
 
 ## [Unreleased]
 
+## [0.54.0] - 2026-12-12
+
+### Changed
+
+- The page itself now scrolls, not an inner box. On a phone, pull down to refresh works and the browser's address bar folds away. The header and badge key stay at the top and the footer at the bottom, and the off-screen pill strips and the Back to top button sit between them.
+- A window over the page (a card, the help, the Corruptograph) holds the page still behind it.
+
 ## [0.53.5] - 2026-12-12
 
 ### Fixed
@@ -59,7 +66,8 @@ Changes before 0.53.0 were not recorded in this format.
 - Version numbers are now plain MAJOR.MINOR.PATCH (0.53.0, 0.53.1) with no zero padding, as Semantic Versioning requires. A patch adds one; a minor resets the patch to 0.
 - This changelog is now a tracked file in the repository, in the Keep a Changelog format.
 
-[Unreleased]: https://github.com/jayblah/corruptography/compare/v0.53.5...HEAD
+[Unreleased]: https://github.com/jayblah/corruptography/compare/v0.54.0...HEAD
+[0.54.0]: https://github.com/jayblah/corruptography/compare/v0.53.5...v0.54.0
 [0.53.5]: https://github.com/jayblah/corruptography/compare/v0.53.4...v0.53.5
 [0.53.4]: https://github.com/jayblah/corruptography/compare/v0.53.3...v0.53.4
 [0.53.3]: https://github.com/jayblah/corruptography/compare/v0.53.2...v0.53.3
