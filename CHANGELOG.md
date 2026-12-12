@@ -6,6 +6,17 @@ Changes before 0.53.0 were not recorded in this format.
 
 ## [Unreleased]
 
+## [0.53.5] - 2026-12-12
+
+### Fixed
+
+- On a touch screen, holding a second card while another is held now keeps the second card's off-screen pills and lines after the finger lifts. They used to appear and then vanish.
+- A tap on an off-screen pill straight after a hold is no longer swallowed, and a long press on a pill no longer opens the browser menu.
+
+### Added
+
+- A touch test (tests/touch.js) that sends real touch events: hold, hold another card, swipe, tap elsewhere, swipe along the strip and tap a pill.
+
 ## [0.53.3] - 2026-12-11
 
 ### Changed

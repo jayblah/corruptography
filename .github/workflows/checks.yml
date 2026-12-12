@@ -53,6 +53,8 @@ jobs:
       - run: node tests/a11y.js
       - name: The header lays out cleanly at every window width, text size and panel state
         run: node tests/layout.js
+      - name: A press and hold, a swipe and a tap behave on a touch screen
+        run: node tests/touch.js
 
   speed:
     name: Lighthouse scores and size budget
