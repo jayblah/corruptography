@@ -4,11 +4,11 @@
 //   minor  something a reader can use or notice: a redesign, a feature, a map, a batch of new cards (the patch goes back to 0)
 //   patch  a correction or an addition to what is already there: sources, text, data fixes, small design changes (one more than before)
 // Each version also gets a section in CHANGELOG.md (Keep a Changelog 1.1.0, keepachangelog.com).
-// Rewrites the ?v= suffix on the stylesheet and every script in tools/map-shell.html (build-static.js copies it to every map's page) and in the landing page, index.html; app.js shows it in the footer.
+// Rewrites the ?v= suffix on the stylesheet and every script in tools/map-shell.html (build-static.js copies it to every map's page) (build-static.js writes the version into every page, the home page included); app.js shows it in the footer.
 const fs = require('fs');
 const FORMAT = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/; // no leading zeros, as SemVer requires
 const LEGACY = /^\d+\.\d+\.\d+$/; // the old zero-padded form (0.52.100) can still be read as the starting point
-const files = ['tools/map-shell.html', 'index.html']; // the map pages are built from the shell; the landing page carries the version too
+const files = ['tools/map-shell.html']; // every page, the home page included, is built from the shell
 const file = files[0];
 const html = fs.readFileSync(file, 'utf8');
 const current = (html.match(/styles\.css\?v=([\d.]+)/) || [])[1] || '';

@@ -4,7 +4,7 @@
 const fs = require('fs');
 const crypto = require('crypto');
 const { loadData, isWikipedia, PAGES, TEXT_FIELDS } = require('./data-loader');
-const { render, inject, pageFor, tutorialPage, injectLanding, SHELL, LANDING, TUTORIAL } = require('./build-static');
+const { render, inject, pageFor, homePage, SHELL, TUTORIAL } = require('./build-static');
 const DIRECTORY = require('../people');
 
 const appSource = fs.readFileSync('app.js', 'utf8');
@@ -154,7 +154,7 @@ const master = inject(readPage(SHELL), render(loadData(PAGES[0].data)));
   if (!/<script type="application\/ld\+json">/.test(html)) bad(`${page.html} has no structured data`);
   if (page.html === PAGES[0].html && !(fs.existsSync('static/sitemap.xml') && fs.readFileSync('static/sitemap.xml', 'utf8') === require('./build-static').sitemap())) bad('static/sitemap.xml is out of date: run node tools/build-static.js');
 }
-if ((page === TUTORIAL ? tutorialPage : pageFor)(master, page, DATA) !== html) bad(`${page.html} is out of date (text copy, data file or description): run node tools/build-static.js`);
+if ((page === TUTORIAL ? homePage : pageFor)(master, page, DATA) !== html) bad(`${page.html} is out of date (text copy, data file or description): run node tools/build-static.js`);
 if (/\sstyle="/.test(html) || /style="/.test(appSource)) bad('inline style attributes are blocked by the Content-Security-Policy; set the property from script instead');
 
 // text links: each must be a Wikipedia address or a source the map already cites (an essay, an article), and must actually be used somewhere in the text
@@ -172,23 +172,7 @@ if (!problems.some(p => p.startsWith(page.data))) console.log(`${page.data} ok: 
 }
 
 PAGES.forEach(checkPage);
-checkPage(TUTORIAL); // the sample map: checked for its shape like a map, and listed in no sitemap or menu
-// the landing page (index.html): its list of maps is current, and it has what a page needs to be found, shared and kept safe
-{
-  const html = readPage(LANDING);
-  if (injectLanding(html) !== html) problems.push(`${LANDING} is out of date (its tagline or list of maps): run node tools/build-static.js`);
-  const ti = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || '', de = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '';
-  if (ti.length < 20 || ti.length > 75) problems.push(`${LANDING}: the title is ${ti.length} characters (aim for 30 to 70)`);
-  if (de.length < 70 || de.length > 170) problems.push(`${LANDING}: the description is ${de.length} characters (aim for 100 to 160)`);
-  if (!/<link rel="canonical" href="https:\/\/[^"]+">/.test(html)) problems.push(`${LANDING} has no canonical link`);
-  if (!/<script type="application\/ld\+json">/.test(html)) problems.push(`${LANDING} has no structured data`);
-  if (!/http-equiv="Content-Security-Policy"/.test(html) || /<script>/.test(html)) problems.push(`${LANDING} needs a Content-Security-Policy and no inline script (its script is landing.js)`);
-  if (/\sstyle="/.test(html)) problems.push(`${LANDING}: inline style attributes are blocked by the Content-Security-Policy`);
-  const v = f => (readPage(f).match(/styles\.css\?v=([\d.]+)/) || [])[1];
-  if (v(LANDING) !== v(SHELL)) problems.push(`${LANDING} is at version ${v(LANDING)} and ${SHELL} at ${v(SHELL)}: run node tools/bump-version.js`);
-  for (const m of html.matchAll(/(?:href|src)="([^"#:?]+)(?:\?[^"]*)?"/g)) if (!fs.existsSync(m[1])) problems.push(`${LANDING} links to ${m[1]}, which does not exist`);
-  console.log(`${LANDING} ok: ${DIRECTORY.length} maps listed`);
-}
+checkPage(TUTORIAL); // the tutorial (the home page): checked for its shape like a map, but not in people.js, so no tool that walks the real maps touches it
 // every map's files are registered in people.js, and no file is left behind by a removed map
 for (const f of fs.readdirSync('data')) if (!DIRECTORY.some(p => p.data === `data/${f}`) && `data/${f}` !== TUTORIAL.data) problems.push(`data/${f} is not listed in people.js (run node tools/new-map.js, or remove the file)`);
 for (const f of fs.readdirSync('.')) {
